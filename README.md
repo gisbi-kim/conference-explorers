@@ -10,6 +10,7 @@ This repository collects links to the public 2026 conference explorer sites.
 
 | Conference | Explorer | Repository |
 |---|---|---|
+| RiTA 2026 | [Paper & Programme Explorer](https://gisbi-kim.github.io/rita2026-explorer/) | [rita2026-explorer](https://github.com/gisbi-kim/rita2026-explorer) |
 | ICCAS 2026 | [Paper & Programme Explorer](iccas2026/) | Included in this repository |
 | SSRR 2026 | [Paper Explorer & EDA](ssrr2026/) | Included in this repository |
 | iSpaRo / i-SAIRAS 2026 | [Programme Explorer](isparo2026/) | Included in this repository |
@@ -40,6 +41,10 @@ These figures cover contributed paper submissions, as reported in the official c
 ECCV 2026 and RSS 2026 publish accepted-paper lists (2,865 and 210 papers respectively), but no official submission totals or acceptance rates were found.
 
 The site is a static `index.html` hosted with GitHub Pages.
+
+## RiTA 2026 programme
+
+The [RiTA explorer](https://gisbi-kim.github.io/rita2026-explorer/) indexes public programme metadata for 101 papers, 7 technical sessions and 4 plenary or invited talks. It includes a searchable paper index, official keyword and institution charts, a daily schedule, browser-local saved papers and a CSV export. See the [source and rebuild guide](https://github.com/gisbi-kim/rita2026-explorer#readme).
 
 ## ICCAS 2026 programme
 
