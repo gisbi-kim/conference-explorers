@@ -13,7 +13,7 @@ This repository collects links to the public 2026 conference explorer sites.
 | RiTA 2026 | [Paper & Programme Explorer](https://gisbi-kim.github.io/rita2026-explorer/) | [rita2026-explorer](https://github.com/gisbi-kim/rita2026-explorer) |
 | ICCAS 2026 | [Paper & Programme Explorer](iccas2026/) | Included in this repository |
 | SSRR 2026 | [Paper Explorer & EDA](ssrr2026/) | Included in this repository |
-| iSpaRo / i-SAIRAS 2026 | [Programme Explorer](isparo2026/) | Included in this repository |
+| iSpaRo / i-SAIRAS 2026 | [Programme Explorer](isparo2026/); [Final Programme](isparo2026/program.html) | Included in this repository |
 | ECCV 2026 | https://gisbi-kim.github.io/eccv2026-explorer/ | https://github.com/gisbi-kim/eccv2026-explorer |
 | CoRL 2026 | [Paper Explorer & Trends](corl2026/); [Topic essays](corl2026-analysis/) | Included in this repository |
 | IROS 2026 | https://gisbi-kim.github.io/iros2026-explorer/ (Analysis: https://gisbi-kim.github.io/iros2026-explorer/output/analysis/) | https://github.com/gisbi-kim/iros2026-explorer |

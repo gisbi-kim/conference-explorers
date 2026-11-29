@@ -13,6 +13,12 @@ The user-supplied `i-SAIRAS_iSpaRo_2026_Preliminary_Programme_2026-10-08.pdf` is
 
 The source lists a speaker and affiliation per presentation, not complete author lists. No paper abstracts, acceptance statistics, paper identifiers or PI roles are inferred. Institution charts group exact affiliation strings. Topic tags are explicit title-based regular expressions in `app.js`, not official keywords. Local row IDs are not official paper IDs.
 
+## Final programme archive
+
+The hub's Program button opens the [official final programme snapshot](program.html). The conference dated the [original HTML](https://isairas-isparo.de/archiv/web/userfiles/isairas-isparo2026/261103_1711_i-SAIRAS_iSpaRo_2026_Final_Programme.html) 3 November 2026. The snapshot was captured on 29 November 2026.
+
+The archive contains one unchanged HTML file (194,612 bytes), including the inline stylesheet and the full 3–6 November schedule. The [integrity manifest](program.sha256) records its SHA-256 checksum. Run `sha256sum -c program.sha256` from this directory to verify the saved file.
+
 ## Source discrepancies
 
 - TS33–TS35 say 14:00–15:30 in the detailed tables, while the overview places them after the 14:00 keynote, starting at 14:30.

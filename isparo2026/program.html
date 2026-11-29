@@ -1,0 +1,3716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>i-SAIRAS / iSpaRo 2026 – Final Programme</title>
+    <style>
+        :root {
+            --primary: #1a3a5c;
+            --secondary: #2c6fbb;
+            --accent: #e87722;
+            --success: #2e8b57;
+            --warning: #ffc107;
+            --danger: #c0392b;
+            --purple: #9c27b0;
+            --light: #f5f5f5;
+            --dark: #2c3e50;
+            --gray: #7f8c8d;
+            --border: #ddd;
+            --room-pq: #e3f2fd;
+            --room-m: #fff3e0;
+            --room-n: #e8f5e8;
+            --room-s: #f3e5f5;
+            --room-t: #ffebee;
+            --room-r: #fff8e1;
+            --room-pq-border: #2196f3;
+            --room-m-border: #ff9800;
+            --room-n-border: #4caf50;
+            --room-s-border: #9c27b0;
+            --room-t-border: #f44336;
+            --room-r-border: #ffc107;
+            --workshop-bg: #f0f8ff;
+            --keynote-bg: #fff8e1;
+            --panel-bg: #f0f0f0;
+            --opening-bg: #e8f5e8;
+        }
+
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        body {
+            background: var(--light);
+            color: var(--dark);
+            line-height: 1.5;
+        }
+
+        .page {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            page-break-after: always;
+        }
+
+
+        /* ===== COVER PAGE ===== */
+        .cover {
+            background: linear-gradient(135deg, var(--primary) 0%, #0d1b2a 100%);
+            color: white;
+            padding: 60px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+            min-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .cover h1 {
+            font-size: 3.5em;
+            font-weight: 800;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        .cover h2 {
+            font-size: 1.8em;
+            font-weight: 300;
+            margin-bottom: 20px;
+            opacity: 0.9;
+        }
+
+        .cover .event-info {
+            font-size: 1.2em;
+            margin: 15px 0;
+            opacity: 0.85;
+        }
+
+        .cover .date-badge {
+            background: var(--accent);
+            color: white;
+            padding: 12px 30px;
+            border-radius: 30px;
+            font-size: 1.1em;
+            font-weight: 600;
+            margin: 20px 0;
+        }
+
+        .cover .subtitle {
+            font-size: 1em;
+            opacity: 0.7;
+            margin-top: 30px;
+        }
+
+        .cover .url {
+            font-size: 1em;
+            color: #7ec8e3;
+            margin-top: 10px;
+            text-decoration: none;
+        }
+
+        /* ===== SECTION HEADERS ===== */
+        .section-header {
+            background: var(--primary);
+            color: white;
+            padding: 18px 30px;
+            border-radius: 8px 8px 0 0;
+            margin-top: 30px;
+        }
+
+        .section-header h2 {
+            font-size: 1.5em;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .section-header .section-sub {
+            font-size: 0.9em;
+            opacity: 0.8;
+            margin-top: 4px;
+        }
+
+        .section-body {
+            background: white;
+            border: 1px solid var(--border);
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            padding: 25px 30px;
+        }
+
+        /* ===== TABLE OF CONTENTS ===== */
+        .toc {
+            list-style: none;
+            padding: 20px 0;
+        }
+
+        .toc li {
+            padding: 12px 20px;
+            margin: 6px 0;
+            background: var(--light);
+            border-left: 4px solid var(--secondary);
+            border-radius: 0 6px 6px 0;
+            font-size: 1.05em;
+            font-weight: 500;
+        }
+
+        .toc li a {
+            color: var(--dark);
+            text-decoration: none;
+        }
+
+        .toc li a:hover {
+            text-decoration: underline;
+        }
+
+        /* ===== PROGRAMME OVERVIEW ===== */
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .overview-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .overview-card h3 {
+            color: var(--primary);
+            border-bottom: 2px solid var(--secondary);
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+
+        .overview-card ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .overview-card li {
+            padding: 8px 0;
+            border-bottom: 1px dashed var(--border);
+        }
+
+        .overview-card li:last-child {
+            border-bottom: none;
+        }
+
+        /* ===== DAY HEADER ===== */
+        .day {
+            margin-bottom: 30px;
+            page-break-after: always;
+        }
+
+        .day-header {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 14px 25px;
+            border-radius: 8px;
+            margin: 25px 0 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .day-header .day-num {
+            font-size: 2em;
+            font-weight: 800;
+            opacity: 0.9;
+        }
+
+        .day-header .day-label {
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+
+        .day-note {
+            background: #fff8e1;
+            padding: 10px 15px;
+            border-radius: 6px;
+            margin: 10px 0 20px;
+            font-size: 0.95em;
+            border-left: 4px solid var(--warning);
+        }
+
+        /* ===== TIME BLOCKS ===== */
+        .timeslot {
+            margin-bottom: 25px;
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .timeslot-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            font-weight: bold;
+            color: var(--dark);
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--secondary);
+        }
+
+        .time-badge {
+            background: var(--secondary);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            font-weight: 600;
+        }
+
+        /* ===== PARALLEL SESSIONS GRID ===== */
+        .parallel-sessions {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .parallel-sessions.grid-2 { grid-template-columns: repeat(2, 1fr); }
+        .parallel-sessions.grid-3 { grid-template-columns: repeat(3, 1fr); }
+        .parallel-sessions.grid-5 { grid-template-columns: repeat(5, 1fr); }
+        .parallel-sessions.grid-6 { grid-template-columns: repeat(6, 1fr); }
+
+        /* ===== ROOM COLUMNS ===== */
+        .room-col {
+            border-radius: 8px;
+            overflow: hidden;
+            border: 2px solid;
+            min-height: 100px;
+        }
+
+        .room-col.room-pq { background: var(--room-pq); border-color: var(--room-pq-border); }
+        .room-col.room-m  { background: var(--room-m);  border-color: var(--room-m-border); }
+        .room-col.room-n  { background: var(--room-n);  border-color: var(--room-n-border); }
+        .room-col.room-s  { background: var(--room-s);  border-color: var(--room-s-border); }
+        .room-col.room-t  { background: var(--room-t);  border-color: var(--room-t-border); }
+        .room-col.room-r  { background: var(--room-r);  border-color: var(--room-r-border); }
+	.room-col.foyer   { background: #fff0f5;        border-color: #ff69b4; }
+	.room-col.social  { background: #fff8e1;        border-color: #ffc107; }
+
+	.room-col.foyer .room-header { background: #ff69b4; color: white; border-color: #ff69b4; }
+	.room-col.social .room-header { background: #ffc107; color: #5d4037; border-color: #ffc107; }
+
+	.social-event {
+	    padding: 20px;
+	    text-align: center;
+	}
+	.social-event h4 {
+	    color: #5d4037;
+	    margin-bottom: 10px;
+	}
+	.social-event p {
+	    color: #8d6e63;
+	    font-size: 0.9em;
+	    line-height: 1.5;
+	    margin-top: 8px;
+	}
+
+        .room-header {
+            padding: 10px 12px;
+            font-weight: 700;
+            font-size: 0.85em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid;
+            text-align: center;
+        }
+
+        .room-pq .room-header { background: var(--room-pq-border); color: white; border-color: var(--room-pq-border); }
+        .room-m  .room-header { background: var(--room-m-border);  color: white; border-color: var(--room-m-border); }
+        .room-n  .room-header { background: var(--room-n-border);  color: white; border-color: var(--room-n-border); }
+        .room-s  .room-header { background: var(--room-s-border);  color: white; border-color: var(--room-s-border); }
+        .room-t  .room-header { background: var(--room-t-border);  color: white; border-color: var(--room-t-border); }
+        .room-r  .room-header { background: var(--room-r-border);  color: white; border-color: var(--room-r-border); }
+
+        .session-title {
+            padding: 8px 12px;
+            font-size: 0.85em;
+            font-weight: 700;
+            color: var(--dark);
+            background: rgba(255,255,255,0.6);
+            border-bottom: 1px solid rgba(0,0,0,0.08);
+            text-align: center;
+            line-height: 1.3;
+        }
+
+        .event-item {
+            padding: 8px 12px;
+            border-bottom: 1px dashed rgba(0,0,0,0.1);
+            font-size: 0.85em;
+        }
+
+        .event-item:last-child {
+            border-bottom: none;
+        }
+
+/* Empty time slot */
+.event-item.empty-slot {
+    background: rgba(0,0,0,0.02);
+    color: #aaa;
+    font-style: italic;
+    text-align: center;
+    padding: 12px;
+}
+
+        .event-time {
+            font-weight: 700;
+            color: var(--dark);
+            font-size: 0.9em;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .event-title {
+            font-weight: 600;
+            line-height: 1.35;
+            margin-bottom: 3px;
+            display: block;
+        }
+
+        .event-speaker {
+            color: var(--gray);
+            display: block;
+            font-size: 0.9em;
+        }
+
+        .event-inst {
+            color: #555;
+            font-size: 0.85em;
+            display: block;
+            margin-top: 2px;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 1px 6px;
+            border-radius: 3px;
+            font-size: 0.75em;
+            font-weight: 700;
+            margin-left: 4px;
+            vertical-align: middle;
+        }
+
+        .tag-isairas { background: #dbeafe; color: #1e40af; }
+        .tag-isparo  { background: #fef3c7; color: #92400e; }
+
+/* Session Chairs */
+.session-chairs {
+    padding: 5px 12px;
+    font-size: 0.75em;
+    background: rgba(255,255,255,0.7);
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+    color: #555;
+    line-height: 1.4;
+}
+.session-chairs .chair-label {
+    font-weight: 700;
+    color: var(--secondary, #2c6fbb);
+    font-size: 0.85em;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+.session-chairs .chair-name {
+    font-weight: 600;
+    color: var(--dark, #2c3e50);
+}
+
+
+        /* ===== SPECIAL CARDS ===== */
+        .opening-card, .keynote-card, .panel-card, .workshop-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 15px;
+            margin: 12px 0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .opening-card {
+            border-left: 5px solid var(--success);
+            background: var(--opening-bg);
+        }
+
+        .keynote-card {
+            border-left: 5px solid var(--warning);
+            background: var(--keynote-bg);
+        }
+
+        .panel-card {
+            border-left: 5px solid var(--danger);
+            background: var(--panel-bg);
+        }
+
+        .workshop-card {
+            border-left: 5px solid var(--purple);
+            background: var(--workshop-bg);
+        }
+
+        .card-label {
+            font-size: 0.8em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .keynote-card .card-label { color: var(--warning); }
+        .panel-card .card-label { color: var(--danger); }
+        .workshop-card .card-label { color: var(--purple); }
+        .opening-card .card-label { color: var(--success); }
+
+        .card-time {
+            font-size: 0.85em;
+            color: var(--gray);
+            margin-bottom: 6px;
+        }
+
+        .card-title {
+            font-size: 1.1em;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .card-speaker {
+            font-size: 0.95em;
+            color: var(--dark);
+            margin-bottom: 4px;
+        }
+
+        .card-inst {
+            font-size: 0.9em;
+            color: var(--gray);
+            margin-bottom: 8px;
+        }
+
+        .card-organizers {
+            font-size: 0.85em;
+            color: var(--gray);
+            margin-bottom: 8px;
+        }
+
+        .card-abstract {
+            font-size: 0.9em;
+            color: #444;
+            line-height: 1.6;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px dashed var(--border);
+        }
+
+        .panelists-list {
+            list-style: none;
+            padding: 0;
+            margin-top: 8px;
+        }
+
+        .panelists-list li {
+            padding: 4px 0;
+            font-size: 0.9em;
+            border-bottom: 1px dashed #ddd;
+        }
+
+        .panelists-list li:last-child {
+            border-bottom: none;
+        }
+
+        /* ===== ROOM LEGEND ===== */
+        .room-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 15px 0 25px;
+            padding: 15px 20px;
+            background: var(--light);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            justify-content: center;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85em;
+            font-weight: 500;
+        }
+
+        .legend-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 4px;
+        }
+
+
+/* Special Luncheon */
+.luncheon-block {
+    background: linear-gradient(135deg, #fdf2f8 0%, #fce7f3 100%);
+    border: 2px solid #ec4899;
+    border-radius: 10px;
+    padding: 20px 30px;
+    text-align: center;
+    margin: 15px 0;
+}
+.luncheon-block .luncheon-icon {
+    font-size: 1.8em;
+    margin-bottom: 8px;
+}
+.luncheon-block .luncheon-title {
+    font-size: 1.2em;
+    font-weight: 700;
+    color: #831843;
+    margin-bottom: 4px;
+}
+.luncheon-block .luncheon-subtitle {
+    font-size: 0.9em;
+    color: #9d174d;
+    font-style: italic;
+    margin-bottom: 8px;
+}
+.luncheon-block .luncheon-time {
+    font-size: 0.85em;
+    color: #be185d;
+    font-weight: 600;
+}
+.luncheon-block .luncheon-room {
+    font-size: 0.95em;
+    color: #831843;
+    font-weight: 700;
+    margin-top: 4px;
+}
+.luncheon-block .luncheon-programme {
+    max-width: 640px;
+    margin: 16px auto 0;
+    padding-top: 12px;
+    border-top: 1px dashed #f9a8d4;
+    text-align: left;
+}
+.luncheon-block .luncheon-programme-label {
+    font-size: 0.75em;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 700;
+    color: #8a8a8a;
+    margin-bottom: 6px;
+    text-align: center;
+}
+.luncheon-block .luncheon-programme table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82em;
+    color: #6b6b6b;
+}
+.luncheon-block .luncheon-programme td {
+    padding: 4px 6px;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+    vertical-align: top;
+}
+.luncheon-block .luncheon-programme tr:last-child td {
+    border-bottom: none;
+}
+.luncheon-block .luncheon-programme td.lp-time {
+    white-space: nowrap;
+    width: 1%;
+    font-variant-numeric: tabular-nums;
+}
+.luncheon-block .luncheon-programme td.lp-dur {
+    white-space: nowrap;
+    width: 1%;
+    text-align: right;
+}
+.luncheon-block .luncheon-programme tr.lp-key td {
+    color: #444;
+    font-weight: 600;
+}
+.luncheon-block .luncheon-programme .lp-note {
+    font-weight: 400;
+    color: #8a8a8a;
+}
+@media (max-width: 600px) {
+    .luncheon-block { padding: 16px 12px; }
+    .luncheon-block .luncheon-programme td { padding: 4px 3px; }
+}
+
+/* ===== COMMON POSTER SESSION ===== */
+.poster-session-block {
+    background: #fff0f5;
+    border: 2px solid #ff69b4;
+    border-radius: 10px;
+    padding: 25px;
+}
+.poster-session-header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+.poster-session-header h3 {
+    font-size: 1.3em;
+    color: #831843;
+    margin-bottom: 8px;
+}
+.poster-session-note {
+    font-size: 0.85em;
+    color: #9d174d;
+    font-style: italic;
+    max-width: 800px;
+    margin: 0 auto;
+    line-height: 1.5;
+}
+.poster-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+.poster-card {
+    background: white;
+    border: 1px solid #f9d5e5;
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 0.82em;
+    line-height: 1.4;
+    position: relative;
+}
+.poster-card .poster-num {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    background: #ff69b4;
+    color: white;
+    font-size: 0.75em;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 10px;
+}
+.poster-card .poster-title {
+    font-weight: 600;
+    color: var(--dark, #2c3e50);
+    margin-bottom: 4px;
+    padding-right: 30px;
+    display: block;
+}
+.poster-card .poster-presenter {
+    color: #555;
+    display: block;
+    font-size: 0.95em;
+}
+.poster-card .poster-org {
+    color: #888;
+    font-size: 0.88em;
+    display: block;
+    margin-top: 2px;
+}
+.poster-card .poster-tag {
+    display: inline-block;
+    margin-top: 5px;
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-size: 0.75em;
+    font-weight: 700;
+}
+
+@media (max-width: 1024px) {
+    .poster-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+@media (max-width: 600px) {
+    .poster-grid {
+        grid-template-columns: 1fr;
+    }
+}
+@media print {
+    .poster-grid {
+        grid-template-columns: repeat(3, 1fr);
+        font-size: 0.8em;
+    }
+    .poster-card {
+        padding: 6px 8px;
+        font-size: 0.78em;
+    }
+}
+
+        /* ===== LABTOUR ===== */
+        .labtour-card {
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+            border: 2px solid #86efac;
+            border-radius: 10px;
+            padding: 25px 30px;
+            margin: 20px 0;
+        }
+
+        .labtour-card h3 {
+            color: #166534;
+            margin-bottom: 10px;
+        }
+
+        .labtour-card ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .labtour-card ul li {
+            padding: 6px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .labtour-card ul li::before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: #16a34a;
+            font-weight: bold;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1400px) {
+            .parallel-sessions.grid-6 {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .parallel-sessions.grid-5,
+            .parallel-sessions.grid-6 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .parallel-sessions.grid-2,
+            .parallel-sessions.grid-3,
+            .parallel-sessions.grid-5,
+            .parallel-sessions.grid-6 {
+                grid-template-columns: 1fr;
+            }
+            .cover h1 { font-size: 2.5em; }
+            .cover h2 { font-size: 1.4em; }
+        }
+
+        /* ===== PRINT STYLES ===== */
+        @media print {
+            body { background: white; }
+            .page { padding: 0; max-width: none; }
+            .cover {
+                min-height: auto;
+                padding: 40px;
+                page-break-after: always;
+            }
+            .day { page-break-inside: avoid; }
+            .timeslot { page-break-inside: avoid; }
+            .parallel-sessions.grid-5,
+            .parallel-sessions.grid-6 {
+                grid-template-columns: repeat(5, 1fr);
+                font-size: 0.85em;
+            }
+            .parallel-sessions.grid-3 {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .room-col {
+                break-inside: avoid;
+            }
+            .toc li { background: #f9f9f9; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ============ COVER PAGE ============ -->
+<div class="page">
+    <div class="cover">
+        <h1>i-SAIRAS / iSpaRo</h1>
+        <h2>Joint Symposium</h2>
+        <div class="event-info">
+            Cologne – Germany<br>
+            03 – 06 November 2026<br><br>
+		German Space Agency at DLR<br>
+            DLR Institute of Robotics and Mechatronics<br>
+        </div>
+        <div class="date-badge">FINAL PROGRAMME</div>
+        <p class="subtitle">Date: 03.11.2026</p>
+        <a href="https://www.isairas-isparo.de" class="url">www.isairas-isparo.de</a>
+    </div>
+</div>
+
+<!-- ============ TABLE OF CONTENTS ============ -->
+<div class="page">
+    <div class="section-header">
+        <h2>Table of Contents</h2>
+    </div>
+    <div class="section-body">
+        <ol class="toc">
+            <li><a href="#overview">Programme Overview</a></li>
+            <li><a href="#day1">Tuesday, 03 November – Opening Session & Technical Sessions</a></li>
+            <li><a href="#day2">Wednesday, 04 November – Keynotes, Panel Discussion & Technical Sessions</a></li>
+            <li><a href="#day3">Thursday, 05 November – Keynotes, Panel Discussion, Workshops & Technical Sessions</a></li>
+            <li><a href="#labtour">Friday, 06 November – DLR Labtour</a></li>
+        </ol>
+    </div>
+</div>
+
+<!-- ============ PROGRAMME OVERVIEW ============ -->
+<div class="page">
+    <div class="section-header" id="overview">
+        <h2>Programme Overview</h2>
+    </div>
+    <div class="section-body">
+        <div class="overview-grid">
+            <div class="overview-card">
+                <h3>📅 Tuesday, 03 November</h3>
+                <ul>
+                    <li><strong>09:00–13:00</strong>: Opening Session (Room P+Q)</li>
+                    <li><strong>13:00–14:00</strong>: Lunch Break</li>
+                    <li><strong>14:00–15:30</strong>: Technical Sessions (5 parallel rooms)</li>
+                    <li><strong>15:30–16:00</strong>: Coffee Break</li>
+                    <li><strong>16:00–17:30</strong>: Technical Sessions (5 parallel rooms)</li>
+		    <li><strong>17:30–20:30</strong>: Welcome Reception at Confex (Social Programme)</li>
+                </ul>
+            </div>
+            <div class="overview-card">
+    <h3>📅 Wednesday, 04 November</h3>
+    <ul>
+        <li><strong>09:00–09:30</strong>: Keynote I (Room P+Q)</li>
+        <li><strong>09:30–11:00</strong>: Technical Sessions (6 parallel rooms)</li>
+        <li><strong>11:00–11:30</strong>: Coffee Break</li>
+        <li><strong>11:30–13:00</strong>: Panel Discussion I + Technical Sessions (5 parallel rooms)</li>
+        <li><strong>13:00–14:00</strong>: <em>Women in Space Robotics Luncheon</em> (IEEE RAS CBPRA, Room P+Q)</li>               <li><strong>14:00–14:30</strong>: Keynote II (Room P+Q)</li>
+        <li><strong>14:30–15:30</strong>: Common Poster Session (Foyer)</li>
+        <li><strong>15:30–17:00</strong>: Technical Sessions TS22–TS27 (6 parallel rooms)</li>
+	<li><strong>17:00–22:00</strong>: Galadinner – Exclusive Show & Dine Experience (Social Programme)</li>
+
+    </ul>
+</div>
+            <div class="overview-card">
+                <h3>📅 Thursday, 05 November</h3>
+                <ul>
+                    <li><strong>09:00–09:30</strong>: Keynote III (Room P+Q)</li>
+                    <li><strong>09:30–11:00</strong>: Technical Sessions (3 rooms) + Workshops (3 rooms)</li>
+                    <li><strong>11:00–11:30</strong>: Coffee Break</li>
+                    <li><strong>11:30–13:00</strong>: Panel Discussion II + Technical Sessions (5 parallel rooms)</li>
+                    <li><strong>13:00–14:00</strong>: Lunch Break</li>
+                    <li><strong>14:00–14:30</strong>: Keynote IV (Room P+Q)</li>
+                    <li><strong>14:30–16:00</strong>: Technical Sessions (3 rooms) + Workshops (3 rooms)</li>
+                    <li><strong>16:00–16:30</strong>: Coffee Break</li>
+                    <li><strong>16:30–18:00</strong>: Technical Sessions (3 rooms) + Workshops (3 rooms)</li>
+		    <li><strong>19:00–23:00</strong>: Brewery – Stapelhaus Köln (Social Programme)</li>
+                </ul>
+            </div>
+            <div class="overview-card">
+                <h3>🚀 Friday, 06 November</h3>
+                <ul>
+                    <li><strong>08:00–14:00</strong>: DLR Labtour (Bus Transfer from/to Confex) – <em>fully booked</em></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="room-legend">
+            <div class="legend-item"><div class="legend-dot" style="background:var(--room-pq-border)"></div>Room P+Q</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--room-m-border)"></div>Room M</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--room-n-border)"></div>Room N</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--room-s-border)"></div>Room S</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--room-t-border)"></div>Room T</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--room-r-border)"></div>Room R</div>
+	<div class="legend-item"><div class="legend-dot" style="background: #ff69b4;"></div>Foyer (Poster Session)
+</div>
+	<div class="legend-item"><div class="legend-dot" style="background: #ffc107;"></div>Social Programme
+</div>
+        </div>
+    </div>
+</div>
+
+<!-- ============ DAY 1: TUESDAY ============ -->
+<div class="page">
+    <div class="day" id="day1">
+        <div class="day-header">
+            <div class="day-num">1</div>
+            <div class="day-label">Tuesday, 03 November 2026</div>
+        </div>
+
+        <!-- ===== OPENING SESSION ===== -->
+        <div class="timeslot">
+            <div class="timeslot-header">
+                <span class="time-badge">09:00 – 13:00</span>
+                <span>Opening Session</span>
+            </div>
+            <div class="parallel-sessions grid-1">
+                <div class="room-col room-pq">
+                    <div class="room-header">Room P+Q</div>
+                    <div class="event-item">
+                        <span class="event-time">09:00 – 09:10</span>
+                        <span class="event-title">Opening</span>
+                        <span class="event-speaker">General Chairs: T. Wolf, A. Wedler</span>
+                    </div>
+                    <div class="event-item">
+                        <span class="event-time">09:10 – 09:20</span>
+                        <span class="event-title">Welcome Message - Federal Ministry of Research, Technology and Space</span>
+                        <span class="event-speaker">C. Andree</span>
+                    </div>
+                    <div class="event-item">
+                        <span class="event-time">09:20 – 09:30</span>
+                        <span class="event-title">Welcome Message – German Space Agency at DLR</span>
+                        <span class="event-speaker">General Director W. Pelzer</span>
+                    </div>
+                    <div class="event-item">
+                        <span class="event-time">09:30 – 10:00</span>
+                        <span class="event-title">Presentation: DLR Institute of Robotics and Mechatronics</span>
+                        <span class="event-speaker">Director A. Albu-Schäffer</span>
+                    </div>
+                    <div class="event-item">
+                        <span class="event-time">10:00 – 10:30</span>
+                        <span class="event-title">Presentation: ESA Human and Robotic Exploration</span>
+                        <span class="event-speaker">D. Schmitt</span>
+                    </div>
+                    <div class="event-item">
+                        <span class="event-time">10:30 – 11:00</span>
+                        <span class="event-title">☕ Coffee Break</span>
+                    </div>
+                    <div class="event-item">
+                        <span class="event-time">11:00 – 11:20</span>
+                        <span class="event-title">Agency Update – CSA</span>
+                        <span class="event-speaker">M. Picard</span>
+                    </div>
+                    <div class="event-item">
+                        <span class="event-time">11:20 – 11:40</span>
+                        <span class="event-title">Agency Update – DLR</span>
+                        <span class="event-speaker">T. Wolf</span>
+                    </div>
+                    <div class="event-item">
+                        <span class="event-time">11:40 – 12:00</span>
+                        <span class="event-title">Agency Update – ESA</span>
+                        <span class="event-speaker">M. Azkarate</span>
+                    </div>
+                    <div class="event-item">
+                        <span class="event-time">12:00 – 12:20</span>
+                        <span class="event-title">Agency Update – JAXA</span>
+                        <span class="event-speaker">T. Yoshimitsu</span>
+                    </div>
+                    <div class="event-item">
+                        <span class="event-time">12:20 – 12:40</span>
+                        <span class="event-title">Agency Update – NASA</span>
+                        <span class="event-speaker">R. Castano, A. Rahmani</span>
+                    </div>
+					<div class="event-item">
+                        <span class="event-time">12:40 – 13:00</span>
+                        <span class="event-title">Event Informations</span>
+                        <span class="event-speaker">T. Wolf, A. Wedler</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== TECHNICAL SESSIONS 14:00-15:30 ===== -->
+        <div class="timeslot">
+            <div class="timeslot-header">
+                <span class="time-badge">14:00 – 15:30</span>
+                <span>Technical Sessions</span>
+            </div>
+            <div class="parallel-sessions grid-5">
+                <!-- TS01: INTELLIGENCE AND AUTONOMY FOR ORBITAL SPACE SYSTEMS I -->
+<!-- Room P+Q, 03.11, 14:00-15:30 | Chair: Genya Ishigami | 2nd: Maximo A. Roa -->
+<div class="room-col room-pq">
+    <div class="room-header">Room P+Q</div>
+    <div class="session-title">TS01: Intelligence and Autonomy for Orbital Space Systems I</div>
+    <div class="session-chairs">
+        <span class="chair-label">Chair:</span> <span class="chair-name">Genya Ishigami</span>
+        &nbsp;·&nbsp; <span class="chair-label">2nd Chair:</span> <span class="chair-name">Maximo A. Roa</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">14:00–14:15</span>
+        <span class="event-title">Domain-Aware Conformal Prediction for Trustworthy Spacecraft Pose Estimation under Sim-to-Real Shift</span>
+        <span class="event-speaker">Arunkumar Rathinam</span>
+        <span class="event-inst">University of Luxembourg</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">14:15–14:30</span>
+        <span class="event-title">Resilient Power Pointing for CubeSats under Solar-Array Faults: A Supervisory Reinforcement-Learning Guidance Architecture Validated in an Orbital Digital Twin</span>
+        <span class="event-speaker">Óscar Barberá Sáez</span>
+        <span class="event-inst">Universidad de Alicante</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">14:30–14:45</span>
+        <span class="event-title">An Event-Driven Approach to Satellite Constellation for Continuous Line-of-Sight Access</span>
+        <span class="event-speaker">Alexander Bülow</span>
+        <span class="event-inst">Luleå University of Technology</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">14:45–15:00</span>
+        <span class="event-title">Towards Responsive Autonomy: Edge AI for Novel Observing Strategies</span>
+        <span class="event-speaker">Dr Michele Faragalli</span>
+        <span class="event-inst">Mission Control</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">15:00–15:15</span>
+        <span class="event-title">Privileged Critic Training Enables Sensor-Free Thruster Fault Adaptation in End-to-End RL</span>
+        <span class="event-speaker">Ricard Marsal i Castan</span>
+        <span class="event-inst">University of Luxembourg</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">15:15–15:30</span>
+        <span class="event-title">Transformer-Based Warm-Starting for Feasible and Optimal Terminal Approach to Tumbling Objects with Space Manipulators</span>
+        <span class="event-speaker">Maximilian Adang</span>
+        <span class="event-inst">Stanford University</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+</div>
+
+                <!-- TS02: INTELLIGENCE AND AUTONOMY FOR PLANETARY EXPLORATION ROBOTS I -->
+<!-- Room M, 03.11, 14:00-15:30 | Chair: Miguel Olivares | 2nd: Marcus Müller -->
+<div class="room-col room-m">
+    <div class="room-header">Room M</div>
+    <div class="session-title">TS02: Intelligence and Autonomy for Planetary Exploration Robots I</div>
+    <div class="session-chairs">
+        <span class="chair-label">Chair:</span> <span class="chair-name">Miguel Olivares</span>
+        &nbsp;·&nbsp; <span class="chair-label">2nd Chair:</span> <span class="chair-name">Marcus Müller</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">14:00–14:15</span>
+        <span class="event-title">Software Architecture Overview and Status of a Semi-Autonomous Lunar Rover: Lunis</span>
+        <span class="event-speaker">Hilmi Dogu Kücüker</span>
+        <span class="event-inst">DFKI Robotics Innovation Center Bremen</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item empty-slot">
+        <span class="event-time">14:15–14:30</span>
+        <span class="event-title">– no talk –</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">14:30–14:45</span>
+        <span class="event-title">Large Language Model Explainability for Planning Lunar Rover Trajectories under Uncertainty</span>
+        <span class="event-speaker">Michelle Ho</span>
+        <span class="event-inst">Stanford University / Aeronautics and Astronautics Dept / SISL</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">14:45–15:00</span>
+        <span class="event-title">Multivariate Subspace Analysis for Sensor Fusion in Subsurface Planetary Drilling Fault and Anomaly Detection</span>
+        <span class="event-speaker">Dr Rene Mai</span>
+        <span class="event-inst">University of Michigan</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">15:00–15:15</span>
+        <span class="event-title">LithoSLAM: Object-Based Stereo Visual SLAM for Planetary Rover Localization and Hazard Mapping</span>
+        <span class="event-speaker">Ludovica Cavalieri</span>
+        <span class="event-inst">Sapienza University of Rome</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">15:15–15:30</span>
+        <span class="event-title">Robot-Assisted Deployment and Maintenance of Inflatable Modules for Lunar Habitation: A Field Demonstration</span>
+        <span class="event-speaker">Prof. Kentaro Uno</span>
+        <span class="event-inst">Tohoku University</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+</div>
+
+                <!-- Room N - TS03 -->
+                <div class="room-col room-n">
+                    <div class="room-header">Room N</div>
+                    <div class="session-title">TS03: Prox Ops / Rendezvous / Docking I</div>
+<div class="session-chairs">
+    <span class="chair-label">Chair:</span> <span class="chair-name">Andre Fonseca Prince</span>
+    &nbsp;·&nbsp; <span class="chair-label">2nd Chair:</span> <span class="chair-name">Adam Kaczmarczyk</span>
+</div>
+                    <div class="event-item">
+                        <span class="event-time">14:00–14:15</span>
+                        <span class="event-title">Supplementing the Successfully Proven LIDAR-based RVS® 3000 Product Family by µRVS: Development of a Compact Solution for Space RPO Applications</span>
+                        <span class="event-speaker">Max Moeller</span>
+                        <span class="event-inst">Jena-Optronik GmbH</span>
+                        <span class="tag tag-isairas">i-SAIRAS</span>
+                    </div>
+                    <div class="event-item">
+                        <span class="event-time">14:15–14:30</span>
+                        <span class="event-title">Inflatable Docking Mechanism</span>
+                        <span class="event-speaker">Kai Martin Naito</span>
+                        <span class="event-inst">Tokyo University of Science</span>
+                        <span class="tag tag-isairas">i-SAIRAS</span>
+                    </div>
+                    <div class="event-item">
+                        <span class="event-time">14:30–14:45</span>
+                        <span class="event-title">Time-Adaptive Finite-Burn Trajectory Optimization for Spacecraft Rendezvous and Proximity Operations</span>
+                        <span class="event-speaker">Kosuke Mori</span>
+                        <span class="event-inst">Tohoku University</span>
+                        <span class="tag tag-isparo">iSpaRo</span>
+                    </div>
+                    <div class="event-item">
+                        <span class="event-time">14:45–15:00</span>
+                        <span class="event-title">Robust Vision-Based Pose Estimation Utilizing Shadow Boundaries for Spacecraft Proximity Operations</span>
+                        <span class="event-speaker">Daiki Tsuzuki</span>
+                        <span class="event-inst">The University of Tokyo</span>
+                        <span class="tag tag-isairas">i-SAIRAS</span>
+                    </div>
+                    <div class="event-item">
+                        <span class="event-time">15:00–15:15</span>
+                        <span class="event-title">Simultaneous Thrust and Torque Execution of Shared-Authority Guidance with a Minimal Symmetric Thruster Set</span>
+                        <span class="event-speaker">Dr.-Ing. Gabriele Fedeli</span>
+                        <span class="event-inst">University La Sapienza</span>
+                        <span class="tag tag-isairas">i-SAIRAS</span>
+                    </div>
+                    <div class="event-item empty-slot">
+        <span class="event-time">15:15–15:30</span>
+        <span class="event-title">– no talk –</span>
+    </div>
+                </div>
+
+               <!-- TS04: SPACE ROBOTIC LOCOMOTION I -->
+<!-- Room S, 03.11, 14:00-15:30  -->
+<div class="room-col room-s">
+    <div class="room-header">Room S</div>
+    <div class="session-title">TS04: Space Robotic Locomotion I</div>
+    <div class="session-chairs">
+        <span class="chair-label">Chair:</span> <span class="chair-name">Claudio Semini</span>
+        &nbsp;·&nbsp; <span class="chair-label">2nd Chair:</span> <span class="chair-name">Martin Görner</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">14:00–14:15</span>
+        <span class="event-title">TransRoPorter: Progress on a Highly Flexible, Reconfigurable Utility Rover for Planetary Exploration</span>
+        <span class="event-speaker">Dr.-Ing. Martin Görner</span>
+        <span class="event-inst">DLR Institute of Robotics and Mechatronics</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">14:15–14:30</span>
+        <span class="event-title">Safety Critical Attitude Tracking With Torque Constrained Reference Modification</span>
+        <span class="event-speaker">Debasmita Majumdar</span>
+        <span class="event-inst">Indian Institute of Technology, Bombay</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">14:30–14:45</span>
+        <span class="event-title">Applying a Tile-Coded Linear TD(λ) Controller with σ-Interpolated Updates to Train the Continuity Rover on Simulated Lunar Terrain</span>
+        <span class="event-speaker">Brian Davison</span>
+        <span class="event-inst">Edinburgh Napier University</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">14:45–15:00</span>
+        <span class="event-title">End-to-End Reinforcement Learning for Quadrupedal Point-to-Point Jumping in Lunar Gravity</span>
+        <span class="event-speaker">Levin Müller</span>
+        <span class="event-inst">ETH Zürich</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">15:00–15:15</span>
+        <span class="event-title">Feasibility Analysis and Mission Design for Small Rover Exploration in Harsh and Resource-Constrained Planetary Environments</span>
+        <span class="event-speaker">Dr Takao Maeda</span>
+        <span class="event-inst">Tokyo University of Agriculture and Technology</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">15:15–15:30</span>
+        <span class="event-title">Active Suspension Design for Locomotion and Payload Positioning on BEER (Berlin Experimental and Educational Rover)</span>
+        <span class="event-speaker">Maximilian von Unwerth</span>
+        <span class="event-inst">Technische Universität Berlin / Chair of Space Technology</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+</div>
+
+               <!-- TS05: MULTI-ROBOT COOPERATION/COLLABORATION I -->
+<!-- Room T, 03.11, 14:00-15:30  -->
+<div class="room-col room-t">
+    <div class="room-header">Room T</div>
+    <div class="session-title">TS05: Multi-Robot Cooperation/Collaboration I</div>
+    <div class="session-chairs">
+        <span class="chair-label">Chair:</span> <span class="chair-name">Amir Rahmani</span>
+        &nbsp;·&nbsp; <span class="chair-label">2nd Chair:</span> <span class="chair-name">Raj Thilak Rajan</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">14:00–14:15</span>
+        <span class="event-title">Formal Skill-Based Architecture for Safe On-Orbit Assembly with Crawling Robots</span>
+        <span class="event-speaker">Baptiste Pelletier and Sofiane Kraiem</span>
+        <span class="event-inst">ONERA/DTIS</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">14:15–14:30</span>
+        <span class="event-title">Satellite Guidance for Beam-Tracking with Distributed Space Antennas</span>
+        <span class="event-speaker">Seang Shim</span>
+        <span class="event-inst">The Graduate University for Advanced Studies</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">14:30–14:45</span>
+        <span class="event-title">Liquid Cooling of a Frameless BLDC Motor for High-Torque Operation in Vacuum</span>
+        <span class="event-speaker">Jeff Bonyun</span>
+        <span class="event-inst">The University of Texas at Austin</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">14:45–15:00</span>
+        <span class="event-title">A Mixed-Integer Linear Programming Approach to the Multi-Agent Path Finding and Task Assignment Problem in Space Structure Assembly</span>
+        <span class="event-speaker">George Burns</span>
+        <span class="event-inst">University of Bristol</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">15:00–15:15</span>
+        <span class="event-title">Development and Applications of the VISPA Robotic Space Manipulator</span>
+        <span class="event-speaker">Dr Elie Allouis</span>
+        <span class="event-inst">Airbus Defence and Space</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">15:15–15:30</span>
+        <span class="event-title">Leader Election for Autonomous Decision-Making (LEAD) for Coordinating CADRE's Team of Lunar Rovers</span>
+        <span class="event-speaker">Dr Sriramya Bhamidipati and Amir Rahmani</span>
+        <span class="event-inst">NASA Jet Propulsion Laboratory</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+</div>
+            </div>
+        </div>
+
+        <!-- ===== TECHNICAL SESSIONS 16:00-17:30 ===== -->
+        <div class="timeslot">
+            <div class="timeslot-header">
+                <span class="time-badge">16:00 – 17:30</span>
+                <span>Technical Sessions</span>
+            </div>
+            <div class="parallel-sessions grid-5">
+               <!-- TS06: INTELLIGENCE AND AUTONOMY FOR ORBITAL SPACE SYSTEMS II -->
+<!-- Room P+Q, 03.11, 16:00-17:30 | Chair: Miguel Olivares | 2nd: Andre Fonseca Prince -->
+<div class="room-col room-pq">
+    <div class="room-header">Room P+Q</div>
+    <div class="session-title">TS06: Intelligence and Autonomy for Orbital Space Systems II</div>
+    <div class="session-chairs">
+        <span class="chair-label">Chair:</span> <span class="chair-name">Miguel Olivares</span>
+        &nbsp;·&nbsp; <span class="chair-label">2nd Chair:</span> <span class="chair-name">Andre Fonseca Prince</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">16:00–16:15</span>
+        <span class="event-title">Learning-Based Adaptive MPC for Magnetorquer-Only Satellite Attitude Control</span>
+        <span class="event-speaker">Patrick Schwartz</span>
+        <span class="event-inst">Johns Hopkins University</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">16:15–16:30</span>
+        <span class="event-title">Autonomous Mission Planning with an Onboard Vision-Language Model</span>
+        <span class="event-speaker">Dr Patrick McKeen</span>
+        <span class="event-inst">MIT</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">16:30–16:45</span>
+        <span class="event-title">On-Orbit Demonstration of Neural Network-Based Autonomous Operational Scheduling on a Commercial Earth Observation Spacecraft</span>
+        <span class="event-speaker">David Rijlaarsdam</span>
+        <span class="event-inst">Ubotica Technologies B.V.</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">16:45–17:00</span>
+        <span class="event-title">LEOspace's Cybertronic Vision for the Exploration of Space</span>
+        <span class="event-speaker">Dr. Kirill Djebko</span>
+        <span class="event-inst">LEOspace</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">17:00–17:15</span>
+        <span class="event-title">Reliability-Aware Domain Adaptation for Vision-Based Spacecraft Detection in Proximity Operations</span>
+        <span class="event-speaker">Hamza Mujtaba</span>
+        <span class="event-inst">The University of Texas at Austin / CDUS</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item empty-slot">
+        <span class="event-time">17:15–17:30</span>
+        <span class="event-title">– no talk –</span>
+    </div>
+</div>
+
+                <!-- TS07: INTELLIGENCE AND AUTONOMY FOR PLANETARY EXPLORATION ROBOTS II -->
+<!-- Room M, 03.11, 16:00-17:30 | Chair: Martin Azkarate | 2nd: Arianit Preci -->
+<div class="room-col room-m">
+    <div class="room-header">Room M</div>
+    <div class="session-title">TS07: Intelligence and Autonomy for Planetary Exploration Robots II</div>
+    <div class="session-chairs">
+        <span class="chair-label">Chair:</span> <span class="chair-name">Martin Azkarate</span>
+        &nbsp;·&nbsp; <span class="chair-label">2nd Chair:</span> <span class="chair-name">Arianit Preci</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">16:00–16:15</span>
+        <span class="event-title">Beyond Rover Line of Sight: Cross View DEM Completion for Occluded Planetary Terrain Using UAV Monocular Imagery</span>
+        <span class="event-speaker">Lennart Puck</span>
+        <span class="event-inst">European Space Agency</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">16:15–16:30</span>
+        <span class="event-title">Informative Path Planning for Autonomous Lunar Rover Exploration: A Terrain and Computational Cost-Aware Benchmarking Framework</span>
+        <span class="event-speaker">Hans Mertens</span>
+        <span class="event-inst">University of Hawai'i at Mānoa</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">16:30–16:45</span>
+        <span class="event-title">Risk-Conditioned Offline Reinforcement Learning for Visual Planetary Rover Navigation</span>
+        <span class="event-speaker">Anton Bjørndahl Mortensen</span>
+        <span class="event-inst">Aalborg University</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">16:45–17:00</span>
+        <span class="event-title">ARES – Autonomous Rotorcraft for Exploration and Sampling: A Foldable Y6 Coaxial Rotorcraft Testbed for Planetary Exploration</span>
+        <span class="event-speaker">Dionysis Papaioannou</span>
+        <span class="event-inst">TU Delft</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">17:00–17:15</span>
+        <span class="event-title">Fleet-To-Lab: A Transfer Learning Framework for Lunar Rover Slippage Estimation Via Model Fusion</span>
+        <span class="event-speaker">Riccardo Viviano</span>
+        <span class="event-inst">University of Luxembourg – SnT (SpaceR)</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">17:15–17:30</span>
+        <span class="event-title">Distributional Reinforcement Learning for a Lunar Exploration Rover: Robot Control in Environments with Sparse Landmarks</span>
+        <span class="event-speaker">Dr Fumito Uwano</span>
+        <span class="event-inst">Institute of Engineering</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+</div>
+
+              <!-- TS08: PROX OPS/RENDEZVOUS/DOCKING II -->
+<!-- Room N, 03.11, 16:00-17:30 | Chair: Kenji Nagaoka | 2nd: Maximo A. Roa -->
+<div class="room-col room-n">
+    <div class="room-header">Room N</div>
+    <div class="session-title">TS08: Prox Ops / Rendezvous / Docking II</div>
+    <div class="session-chairs">
+        <span class="chair-label">Chair:</span> <span class="chair-name">Kenji Nagaoka</span>
+        &nbsp;·&nbsp; <span class="chair-label">2nd Chair:</span> <span class="chair-name">Maximo A. Roa</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">16:00–16:15</span>
+        <span class="event-title">Lie Group-based Dual-Task Control of 9-DOF Free-Floating Space Manipulator using Reaction Null Space</span>
+        <span class="event-speaker">Younghoon Choi</span>
+        <span class="event-inst">Hanyang University / Korea Institute of Industrial Technology</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">16:15–16:30</span>
+        <span class="event-title">HyPR: Safety- and Fuel-Aware Motion Planning and Replanning for Autonomous SmallSat Servicing</span>
+        <span class="event-speaker">Jakob Gorisek-Gazze</span>
+        <span class="event-inst">University of Michigan, Ann Arbor</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">16:30–16:45</span>
+        <span class="event-title">Minimum Impulse Bit Aware Allocation for Manipulator Mounted Spacecraft Thrusters</span>
+        <span class="event-speaker">William Schwend</span>
+        <span class="event-inst">University of Colorado Boulder</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">16:45–17:00</span>
+        <span class="event-title">Can Learned Models Enhance Spacecraft Docking and Refueling in a Self-Sustaining Space Economy?</span>
+        <span class="event-speaker">Aman Arora</span>
+        <span class="event-inst">University of Luxembourg</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">17:00–17:15</span>
+        <span class="event-title">Effective-Mass-Aware Posture Optimization for Low-Impact Contact in Space Robotic Manipulators using MPC</span>
+        <span class="event-speaker">Teruhiro Kataonami</span>
+        <span class="event-inst">Tohoku University / Kuwahara Laboratory</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item empty-slot">
+        <span class="event-time">17:15–17:30</span>
+        <span class="event-title">– no talk –</span>
+    </div>
+</div>
+
+              <!-- TS09: SPACE ROBOTIC LOCOMOTION II -->
+<!-- Room S, 03.11, 16:00-17:30 | Chair: Kentaro Uno | 2nd: Martin Görner -->
+<div class="room-col room-s">
+    <div class="room-header">Room S</div>
+    <div class="session-title">TS09: Space Robotic Locomotion II</div>
+    <div class="session-chairs">
+        <span class="chair-label">Chair:</span> <span class="chair-name">Kentaro Uno</span>
+        &nbsp;·&nbsp; <span class="chair-label">2nd Chair:</span> <span class="chair-name">Martin Görner</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">16:00–16:15</span>
+        <span class="event-title">Path-Following Control and Terramechanics Analysis for Planetary Rovers Under Wheel-to-Wheel Traction Asymmetry</span>
+        <span class="event-speaker">Ryuya Matsuoka</span>
+        <span class="event-inst">Tohoku University</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">16:15–16:30</span>
+        <span class="event-title">High-Speed Lunar Surface Mobility with Passive Torsion Bar Suspension: Locomotion Concept and Analogue Validation</span>
+        <span class="event-speaker">Arthur Verbert</span>
+        <span class="event-inst">Space Applications Services</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">16:30–16:45</span>
+        <span class="event-title">Graph-Based Simultaneous Path and Foothold Planning for Multi-Limbed Intra-Vehicular Robots in Space Stations</span>
+        <span class="event-speaker">Masazumi Imai</span>
+        <span class="event-inst">Tohoku University</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">16:45–17:00</span>
+        <span class="event-title">Challenges and Progress Toward Lunar Surface Logistics and Cargo Mobility</span>
+        <span class="event-speaker">Michele Faragalli</span>
+        <span class="event-inst">Mission Control</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">17:00–17:15</span>
+        <span class="event-title">Design and Characterization of an SMA-Actuated Continuum Limb for Space Applications</span>
+        <span class="event-speaker">Kristina Andreyeva</span>
+        <span class="event-inst">University of Southern California</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">17:15–17:30</span>
+        <span class="event-title">Imitation Learning for Optimal Control for Low-Level Locomotion Modes of Planetary Rovers</span>
+        <span class="event-speaker">Dr Valerio Auriemma</span>
+        <span class="event-inst">University of Rome Tor Vergata</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+</div>
+
+               <!-- TS10: MULTI-ROBOT COOPERATION/COLLABORATION II + SPACECRAFT/SATELLITE TECHNOLOGY -->
+<!-- Room T, 03.11, 16:00-17:30 | Chair: David Meyersieck | 2nd: Tetsuo Yoshimitsu -->
+<div class="room-col room-t">
+    <div class="room-header">Room T</div>
+    <div class="session-title">TS10: Multi-Robot Cooperation/Collaboration II + Spacecraft/Satellite Technology</div>
+    <div class="session-chairs">
+        <span class="chair-label">Chair:</span> <span class="chair-name">David Meyersieck</span>
+        &nbsp;·&nbsp; <span class="chair-label">2nd Chair:</span> <span class="chair-name">Tetsuo Yoshimitsu</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">16:00–16:15</span>
+        <span class="event-title">Lunar Cave Exploration by Multi-Robot Cooperation</span>
+        <span class="event-speaker">Prof. Dr. Takashi Kubota</span>
+        <span class="event-inst">Meiji University</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">16:15–16:30</span>
+        <span class="event-title">Sustainable, Reconfigurable, Modular Robotic Approaches for Planetary Applications</span>
+        <span class="event-speaker">Wiebke Brinkmann</span>
+        <span class="event-inst">Deutsches Forschungszentrum für Künstliche Intelligenz / Robotics Innovation Center</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">16:30–16:45</span>
+        <span class="event-title">Who Went Where When on the Lunar Surface: Forensic Trajectory Analysis to Identify Byzantine Rovers</span>
+        <span class="event-speaker">Prof. Tat-Jun Chin</span>
+        <span class="event-inst">Adelaide University</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">16:45–17:00</span>
+        <span class="event-title">HIDA-S: A Conceptual Framework for Hierarchical Decision-Making in Multi-Robot Space Missions</span>
+        <span class="event-speaker">Dr Shuhei Shigeto</span>
+        <span class="event-inst">JAXA</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">17:00–17:15</span>
+        <span class="event-title">Decentralized Swarm Exploration and Field Validation for Hazardous Subsurface Environments with Small Robots</span>
+        <span class="event-speaker">Prof. Dr. Yasuharu Kunii</span>
+        <span class="event-inst">Chuo University</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">17:15–17:30</span>
+        <span class="event-title">Swarms for Detection of Life in Caves on Earth and in Space</span>
+        <span class="event-speaker">Iris Underhill</span>
+        <span class="event-inst">Bristol Robotics Laboratory</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+</div>
+            </div>
+        </div>
+    
+
+<!-- ===== SOCIAL PROGRAMME (17:30–20:30) ===== -->
+<div class="timeslot">
+    <div class="timeslot-header">
+        <span class="time-badge">17:30 – 20:30</span>
+        <span>Social Programme</span>
+    </div>
+    <div class="parallel-sessions grid-1">
+        <div class="room-col social">
+            <div class="room-header">Social Programme</div>
+            <div class="social-event">
+                <h4>🍷 Welcome Reception at Confex</h4>
+                <p>Join us for a welcoming evening with drinks and light refreshments to kick off the symposium.</p>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+</div>
+
+<!-- ============ DAY 2: WEDNESDAY ============ -->
+<div class="page">
+    <div class="day" id="day2">
+        <div class="day-header">
+            <div class="day-num">2</div>
+            <div class="day-label">Wednesday, 04 November 2026</div>
+        </div>
+
+        <!-- ===== KEYNOTE I ===== -->
+        <div class="timeslot">
+            <div class="timeslot-header">
+                <span class="time-badge">09:00 – 09:30</span>
+                <span>Keynote</span>
+            </div>
+            <div class="parallel-sessions grid-1">
+                <div class="room-col room-pq">
+                   <!-- KEYNOTE I -->
+<div class="keynote-card">
+    <div class="card-label">Keynote I</div>
+    <div class="card-time">Wed 04.11.2026 · 09:00 – 09:30 · Room P+Q</div>
+    <div class="card-title">The European Moon Base Analogue LUNA Invites the Global Exploration Community</div>
+    <div class="card-speaker">Matthias Maurer</div>
+    <div class="card-inst">ESA Astronaut</div>
+</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== TECHNICAL SESSIONS 09:30-11:00 ===== -->
+        <div class="timeslot">
+            <div class="timeslot-header">
+                <span class="time-badge">09:30 – 11:00</span>
+                <span>Technical Sessions</span>
+            </div>
+            <div class="parallel-sessions grid-6">
+<!-- TS11: ARTIFICIAL INTELLIGENCE -->
+<!-- Room P+Q, 04.11, 09:30-11:00 | Chair: Miguel Olivares | 2nd: Roberto Lampariello -->
+<div class="room-col room-pq">
+    <div class="room-header">Room P+Q</div>
+    <div class="session-title">TS11: Artificial Intelligence</div>
+    <div class="session-chairs">
+        <span class="chair-label">Chair:</span> <span class="chair-name">Miguel Olivares</span>
+        &nbsp;·&nbsp; <span class="chair-label">2nd Chair:</span> <span class="chair-name">Roberto Lampariello</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">09:30–09:45</span>
+        <span class="event-title">AstroPIE-53: Towards Understanding Failure Modes of Human Pose Estimation in Space</span>
+        <span class="event-speaker">Stephanie Käs</span>
+        <span class="event-inst">RWTH Aachen University / Visual Computing Institute</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">09:45–10:00</span>
+        <span class="event-title">Image-Based Grain Size Analysis for the ExoMars Rosalind Franklin Rover: The GRAINS System</span>
+        <span class="event-speaker">Cristina Luna</span>
+        <span class="event-inst">GMV</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">10:00–10:15</span>
+        <span class="event-title">AI Roadmapping for Space Robotic Missions and Services</span>
+        <span class="event-speaker">Prof. Dr.-Ing. Mini Rai</span>
+        <span class="event-inst">ORBIT RISE LTD</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">10:15–10:30</span>
+        <span class="event-title">European Resolver Development</span>
+        <span class="event-speaker">Nicolas Dellisse</span>
+        <span class="event-inst">Mirmex Motor, Belgium</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+	<div class="event-item">
+        <span class="event-time">10:30–10:45</span>
+        <span class="event-title">AI4SPACE-XPLORE: A Strategic Roadmap for AI in Space Exploration</span>
+        <span class="event-speaker">Raúl Castilla Arquillo</span>
+        <span class="event-inst">University of Luxembourg</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">10:45–11:00</span>
+        <span class="event-title">OAISYS: Photorealistic Simulation for Terrestrial, Planetary, and Orbital Environments</span>
+        <span class="event-speaker">Marcus Gerhard Müller</span>
+        <span class="event-inst">DLR Institute of Robotics and Mechatronics</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+</div>
+
+               <!-- TS12: INTELLIGENCE AND AUTONOMY FOR PLANETARY EXPLORATION ROBOTS III -->
+<!-- Room M, 04.11, 09:30-11:00 | Chair: Marcus Müller | 2nd: Kentaro Uno -->
+<div class="room-col room-m">
+    <div class="room-header">Room M</div>
+    <div class="session-title">TS12: Intelligence and Autonomy for Planetary Exploration Robots III</div>
+    <div class="session-chairs">
+        <span class="chair-label">Chair:</span> <span class="chair-name">Marcus Müller</span>
+        &nbsp;·&nbsp; <span class="chair-label">2nd Chair:</span> <span class="chair-name">Kentaro Uno</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">09:30–09:45</span>
+        <span class="event-title">Hardware-Accelerated Instance Segmentation for Resource-Constrained Space Robotics with Criticality Analysis</span>
+        <span class="event-speaker">Siddhant Shete</span>
+        <span class="event-inst">DFKI Bremen</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">09:45–10:00</span>
+        <span class="event-title">Challenging Visual Place Recognition with Planetary Analogues of Moon and Mars</span>
+        <span class="event-speaker">Richard Fechner</span>
+        <span class="event-inst">University of Koblenz</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">10:00–10:15</span>
+        <span class="event-title">Towards Mars Exploration: Robust Communication Architecture for Teleoperated Rovers</span>
+        <span class="event-speaker">Johannes Frithjof Koch</span>
+        <span class="event-inst">German Aerospace Center (DLR)</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">10:15–10:30</span>
+        <span class="event-title">ExoMars Science Knowledge Programme Field Trials</span>
+        <span class="event-speaker">Vincent Schaeffer</span>
+        <span class="event-inst">Airbus Defence and Space Ltd.</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">10:30–10:45</span>
+        <span class="event-title">Traversability-Constrained Kinodynamic RRT* for Cargo Rovers under Varying Payload Conditions</span>
+        <span class="event-speaker">Taisei Nishishita</span>
+        <span class="event-inst">Keio University</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">10:45–11:00</span>
+        <span class="event-title">A Hybrid Quantum-Classical Architecture for Multi-Objective Planetary Rover Pathfinding</span>
+        <span class="event-speaker">Vincenzo Rallo</span>
+        <span class="event-inst">Politecnico di Torino</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+</div>
+
+                <!-- Room N - TS13 -->
+                <div class="room-col room-n">
+                    <div class="room-header">Room N</div>
+                    <div class="session-title">TS13: Prox Ops / Rendezvous / Docking III</div>
+<div class="session-chairs">
+    <span class="chair-label">Chair:</span> <span class="chair-name">Carlos Pérez del Pulgar</span>
+    &nbsp;·&nbsp; <span class="chair-label">2nd Chair:</span> <span class="chair-name">Manu Nair</span>
+</div>
+                    <div class="event-item">
+                        <span class="event-time">09:30–09:45</span>
+                        <span class="event-title">Nonlinear Optimization-Based Trajectory Planning for Safe Final Approach to a Tumbling Spacecraft with Geometry-Aware Keep-Out Zones</span>
+                        <span class="event-speaker">Kenta Iizuka</span>
+                        <span class="event-inst">Tohoku University</span>
+                        <span class="tag tag-isparo">iSpaRo</span>
+                    </div>
+                    <div class="event-item">
+                        <span class="event-time">09:45–10:00</span>
+                        <span class="event-title">A Lightweight Coilable Deployable Mechanism with Asymmetric Torsional Stiffness</span>
+                        <span class="event-speaker">Zahra Golsorkhi</span>
+                        <span class="event-inst">The University of Osaka</span>
+                        <span class="tag tag-isparo">iSpaRo</span>
+                    </div>
+                    <div class="event-item">
+                        <span class="event-time">10:00–10:15</span>
+                        <span class="event-title">Decentralized Guidance and Control for Rendezvous and Docking with a Tumbling Target using Multiple Servicers</span>
+                        <span class="event-speaker">Jonathan Jönsson</span>
+                        <span class="event-inst">Luleå University of Technology</span>
+                        <span class="tag tag-isparo">iSpaRo</span>
+                    </div>
+                    <div class="event-item">
+                        <span class="event-time">10:15–10:30</span>
+                        <span class="event-title">Control Barrier Functions for Safe Free-Flying Robotic Spacecraft Operations in Tumbling Target Capture</span>
+                        <span class="event-speaker">Alexander Meinert</span>
+                        <span class="event-inst">e:fs TechHub GmbH</span>
+                        <span class="tag tag-isparo">iSpaRo</span>
+                    </div>
+                    <div class="event-item">
+                        <span class="event-time">10:30–10:45</span>
+                        <span class="event-title">Experimental Characterization of Reaction-Force-Induced Disturbance Propagation in a Multi-Arm Robotic System for In-Orbit Assembly</span>
+                        <span class="event-speaker">Praveen Elavazhagan</span>
+                        <span class="event-inst">Cranfield University</span>
+                        <span class="tag tag-isparo">iSpaRo</span>
+                    </div>
+                    <div class="event-item">
+                        <span class="event-time">10:45–11:00</span>
+                        <span class="event-title">Pose-Level Uncertainty Propagation from Learned Anisotropic Keypoint Distributions for Monocular Relative Navigation of Uncooperative Spacecraft</span>
+                        <span class="event-speaker">Safa Mesut Bostanci</span>
+                        <span class="event-inst">Middle East Technical University</span>
+                        <span class="tag tag-isparo">iSpaRo</span>
+                    </div>
+                </div>
+
+                <!-- Room S - TS14 -->
+                <div class="room-col room-s">
+                    <div class="room-header">Room S</div>
+                    <div class="session-title">TS14: Space Robotic Locomotion III</div>
+<div class="session-chairs">
+    <span class="chair-label">Chair:</span> <span class="chair-name">Martin Picard</span>
+    &nbsp;·&nbsp; <span class="chair-label">2nd Chair:</span> <span class="chair-name">Martin Görner</span>
+</div>
+                    <div class="event-item">
+                        <span class="event-time">09:30–09:45</span>
+                        <span class="event-title">Active Center-of-Mass Control for Wheel Load Redistribution for Lunar Rovers on Granular Slopes Using Terramechanics-Aware Reinforcement Learning</span>
+                        <span class="event-speaker">Danishi Ai</span>
+                        <span class="event-inst">Tohoku University</span>
+                        <span class="tag tag-isparo">iSpaRo</span>
+                    </div>
+                    <div class="event-item">
+                        <span class="event-time">09:45–10:00</span>
+                        <span class="event-title">Asteroid Landing and Stance Stabilization via a Hybrid Reaction-Wheel-Actuated Legged System (ReWArm)</span>
+                        <span class="event-speaker">Pierluigi Vergari</span>
+                        <span class="event-inst">Politecnico di Torino</span>
+                        <span class="tag tag-isparo">iSpaRo</span>
+                    </div>
+                    <div class="event-item">
+                        <span class="event-time">10:00–10:15</span>
+                        <span class="event-title">Stuck-Resistant Traversal of Four-Wheeled Rover on Rough Terrain via Contact-Force-Based Traction Switching</span>
+                        <span class="event-speaker">Yusei Fukuo</span>
+                        <span class="event-inst">SOKENDAI / Institute for Advanced Studies</span>
+                        <span class="tag tag-isairas">i-SAIRAS</span>
+                    </div>
+                    <div class="event-item">
+                        <span class="event-time">10:15–10:30</span>
+                        <span class="event-title">Toward Lunar Legged Robots: Field Deployment Lessons at LUNA</span>
+                        <span class="event-speaker">Adrian Fuhrer</span>
+                        <span class="event-inst">ETH Zürich / Robotic Systems Lab</span>
+                        <span class="tag tag-isparo">iSpaRo</span>
+                    </div>
+                    <div class="event-item">
+                        <span class="event-time">10:30–10:45</span>
+                        <span class="event-title">Field-Measured Anisotropic Energy-Cost Maps for Planetary Rovers on Lunar-Analogue Regolith</span>
+                        <span class="event-speaker">Andreja Malus</span>
+                        <span class="event-inst">University of Ljubljana</span>
+                        <span class="tag tag-isparo">iSpaRo</span>
+                    </div>
+                    <div class="event-item">
+                        <span class="event-time">10:45–11:00</span>
+                        <span class="event-title">Leg Design and Terrain Performance Evaluation for a Lunar Micro-Rover</span>
+                        <span class="event-speaker">Oğuzhan Şahan</span>
+                        <span class="event-inst">Middle East Technical University</span>
+                        <span class="tag tag-isairas">i-SAIRAS</span>
+                    </div>
+                </div>
+
+                <!-- TS15: ROBOTIC MANIPULATION AND ISRU FOR PLANETARY MISSIONS I -->
+<!-- Room T, 04.11, 09:30-11:00 | Chair: Tetsuo Yoshimitsu | 2nd: Takao Maeda -->
+<div class="room-col room-t">
+    <div class="room-header">Room T</div>
+    <div class="session-title">TS15: Robotic Manipulation and ISRU for Planetary Missions I</div>
+    <div class="session-chairs">
+        <span class="chair-label">Chair:</span> <span class="chair-name">Tetsuo Yoshimitsu</span>
+        &nbsp;·&nbsp; <span class="chair-label">2nd Chair:</span> <span class="chair-name">Takao Maeda</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">09:30–09:45</span>
+        <span class="event-title">Design, Development and Verification of Robotic Joints for the STA Arm</span>
+        <span class="event-speaker">Dr Francesco Cavenago</span>
+        <span class="event-inst">Leonardo s.p.a.</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">09:45–10:00</span>
+        <span class="event-title">Integration and Testing of the Mars Sample Transfer Arm Engineering Model</span>
+        <span class="event-speaker">Dr Francesco Cavenago</span>
+        <span class="event-inst">Leonardo s.p.a.</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">10:00–10:15</span>
+        <span class="event-title">Optimization of Current-Based Force Estimation for Impedance Control in Tendon-Driven Actuators on FPGAs</span>
+        <span class="event-speaker">Johannes Krämer</span>
+        <span class="event-inst">DLR Institute of Robotics and Mechatronics</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">10:15–10:30</span>
+        <span class="event-title">Lessons Learned from the ESA ESRIC Space Resources Challenge 2025: Robotics and Excavation Subsystem of Team BREMEN</span>
+        <span class="event-speaker">Dr.-Ing. Mehmed Yüksel</span>
+        <span class="event-inst">DFKI GmbH</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">10:30–10:45</span>
+        <span class="event-title">Particle-Scale Simulation of Tool-Regolith Interaction for Planetary Surface Activities and ISRU Applications: Coupling Mechanics and Space Environment Effects</span>
+        <span class="event-speaker">Sabrina Lanfranco</span>
+        <span class="event-inst">Politecnico di Milano</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">10:45–11:00</span>
+        <span class="event-title">Autonomous Vision-Based Grasping for an Open-Source Rover in Space Robotics Research</span>
+        <span class="event-speaker">Andreas Vollert</span>
+        <span class="event-inst">DLR Institute of Robotics and Mechatronics</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+</div>
+
+                <!-- TS16: MANIPULATION IN SPACE I -->
+<!-- Room R, 04.11, 09:30-11:00 | Chair: Zachary Manchester | 2nd: Ferdinand Elhardt -->
+<div class="room-col room-r">
+    <div class="room-header">Room R</div>
+    <div class="session-title">TS16: Manipulation in Space I</div>
+    <div class="session-chairs">
+        <span class="chair-label">Chair:</span> <span class="chair-name">Zachary Manchester</span>
+        &nbsp;·&nbsp; <span class="chair-label">2nd Chair:</span> <span class="chair-name">Ferdinand Elhardt</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">09:30–09:45</span>
+        <span class="event-title">Launch Adapter Ring Detection and Pose Estimation for Robotic Grasping of In-Orbit Targets</span>
+        <span class="event-speaker">Supuni Kaveendya Kirimamuni</span>
+        <span class="event-inst">SpaceR / SNT University of Luxembourg</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">09:45–10:00</span>
+        <span class="event-title">Multi-Arm Robotic Control Architecture and Strategies for Space Debris Extraction: The DEXTER Project Approach</span>
+        <span class="event-speaker">Prof. Dr. Jorge Pomares</span>
+        <span class="event-inst">University of Alicante</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">10:00–10:15</span>
+        <span class="event-title">Experimental Validation of Physics-Informed Neural Networks for Torque-Controlled Floating-Base Manipulators</span>
+        <span class="event-speaker">Ruth Euniki Vraka</span>
+        <span class="event-inst">Delft University of Technology / Ubotica Technologies</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">10:15–10:30</span>
+        <span class="event-title">Development of an Extended Reality Environment for Astronaut Training in ESA's Orbital Robotics Laboratory</span>
+        <span class="event-speaker">Eline De Groote</span>
+        <span class="event-inst">European Space Agency</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">10:30–10:45</span>
+        <span class="event-title">Toward a Scalable Design Method for Mobile-Manipulator Wrist Mechanisms: A Variable-Stiffness 6-DOF Spring Structure with Positioning-Error Accommodation, Overload Protection, and Separable Coupling</span>
+        <span class="event-speaker">Dr Tori Shimizu</span>
+        <span class="event-inst">Japan Aerospace Exploration Agency</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item empty-slot">
+        <span class="event-time">10:45–11:00</span>
+        <span class="event-title">– no talk –</span>
+    </div>
+</div>
+            </div>
+        </div>
+
+        <!-- ===== PANEL DISCUSSION I ===== -->
+        <div class="timeslot">
+            <div class="timeslot-header">
+                <span class="time-badge">11:30 – 13:00</span>
+                <span>Panel Discussion & Technical Sessions</span>
+            </div>
+            <div class="parallel-sessions grid-6">
+                <!-- Room P+Q - Panel Discussion I -->
+                <div class="room-col room-pq">
+                    <div class="room-header">Room P+Q</div>
+                    <div class="panel-card">
+                        <div class="card-label">PD1: Panel Discussion</div>
+                        <div class="card-time">11:30 – 13:00</div>
+                        <div class="card-title">How Much Decision-Making Can We Safely Move Onboard?</div>
+                        <div class="card-inst">Moderated by Sandra Unruh</div>
+                        <ul class="panelists-list">
+                            <li><strong>Becky Castano</strong> – JPL/NASA</li>
+                            <li><strong>David Rijlaarsdam</strong> – Ubotica</li>
+                            <li><strong>Patrick McKeen</strong> – MIT</li>
+                            <li><strong>Nico Hochgeschwender</strong> – Universität Bremen</li>
+                            <li><strong>Samantha Chapin</strong> – U.S. Naval Research Laboratory</li>
+                        </ul>
+                    </div>
+                </div>
+
+              <!-- TS17: INTELLIGENCE AND AUTONOMY FOR PLANETARY EXPLORATION ROBOTS IV -->
+<!-- Room M, 04.11, 11:30-13:00 | Chair: Claudio Semini | 2nd: Marcus Müller -->
+<div class="room-col room-m">
+    <div class="room-header">Room M</div>
+    <div class="session-title">TS17: Intelligence and Autonomy for Planetary Exploration Robots IV</div>
+    <div class="session-chairs">
+        <span class="chair-label">Chair:</span> <span class="chair-name">Claudio Semini</span>
+        &nbsp;·&nbsp; <span class="chair-label">2nd Chair:</span> <span class="chair-name">Marcus Müller</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">11:30–11:45</span>
+        <span class="event-title">UWB-based Positioning System with Robustness to Direction Dependent Ranging Errors for Small Exploration Robots: An Experimental Study</span>
+        <span class="event-speaker">Yuto Kageyama</span>
+        <span class="event-inst">Chuo University</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item empty-slot">
+        <span class="event-time">11:45–12:00</span>
+        <span class="event-title">– no talk –</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">12:00–12:15</span>
+        <span class="event-title">OS-Rover: An Open-Source Planetary Rover for Resource Prospecting with Drill-Assisted Sampling and Multimodal Teleoperation</span>
+        <span class="event-speaker">Yuchen Li</span>
+        <span class="event-inst">Technical University of Munich</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">12:15–12:30</span>
+        <span class="event-title">Ensemble Orchestration Pattern for Robust and Efficient Space Telerobotic Operations</span>
+        <span class="event-speaker">Florian Lay</span>
+        <span class="event-inst">DLR</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">12:30–12:45</span>
+        <span class="event-title">Path Planning for a Robot with Multiple Locomotion Modes Considering Uncertainty</span>
+        <span class="event-speaker">Hiroki Inoue</span>
+        <span class="event-inst">The University of Tokyo</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">12:45–13:00</span>
+        <span class="event-title">Terrain-Aware Autonomous Planetary Exploration for Exteroceptive-Proprioceptive Mapping with Quadruped Scouts</span>
+        <span class="event-speaker">Carlos Alberto Sánchez Delgado and Claudio Semini</span>
+        <span class="event-inst">Italian Institute of Technology (IIT) / University of Genova</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+</div>
+
+               <!-- TS18: PROX OPS / RENDEZVOUS / DOCKING IV -->
+<!-- Room N, 04.11, 11:30-13:00 | Chair: Zachary Manchester | 2nd: Neal Y. Lii -->
+<div class="room-col room-n">
+    <div class="room-header">Room N</div>
+    <div class="session-title">TS18: Prox Ops / Rendezvous / Docking IV</div>
+    <div class="session-chairs">
+        <span class="chair-label">Chair:</span> <span class="chair-name">Zachary Manchester</span>
+        &nbsp;·&nbsp; <span class="chair-label">2nd Chair:</span> <span class="chair-name">Neal Y. Lii</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">11:30–11:45</span>
+        <span class="event-title">Contact Approach Strategy for Moment of Inertia Identification of Uncooperative Spacecraft Using Instantaneous Contact Forces</span>
+        <span class="event-speaker">Yuta Muto</span>
+        <span class="event-inst">Tohoku University</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">11:45–12:00</span>
+        <span class="event-title">More than a Manipulator: Planning Propellant-Free Attitude Maneuvers for Free-Floating Spacecraft</span>
+        <span class="event-speaker">Harsh Bhundiya</span>
+        <span class="event-inst">University of Maryland</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">12:00–12:15</span>
+        <span class="event-title">Dual-Actuation Emulation of Scaled Relative Orbital Dynamics on a Free-Flyer</span>
+        <span class="event-speaker">Elias Krantz</span>
+        <span class="event-inst">KTH Royal Institute of Technology</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">12:15–12:30</span>
+        <span class="event-title">Design of Robotic Interfaces for Swappable Modules to Enable Serviceable Spacecraft</span>
+        <span class="event-speaker">Hector Campoy Ramirez and Frédérique Gagné</span>
+        <span class="event-inst">Cranfield University</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">12:30–12:45</span>
+        <span class="event-title">FPGA-Implementation and Performance Analysis of a SORN-based Inverse Kinematics Accelerator for Space Robotics</span>
+        <span class="event-speaker">Haron Nazari</span>
+        <span class="event-inst">Hamburg University of Applied Sciences</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">12:45–13:00</span>
+        <span class="event-title">Cooperative Force Control of a Multi-Arm Floating-Base Robot for Crew Intra-Vehicular Activity</span>
+        <span class="event-speaker">Mariko Inazawa</span>
+        <span class="event-inst">Japan Aerospace Exploration Agency</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+</div>
+
+               <!-- TS19: SPACE ROBOTIC LOCOMOTION IV -->
+<!-- Room S, 04.11, 11:30-13:00 | Chair: Kentaro Uno | 2nd: Adam Kaczmarczyk -->
+<div class="room-col room-s">
+    <div class="room-header">Room S</div>
+    <div class="session-title">TS19: Space Robotic Locomotion IV</div>
+    <div class="session-chairs">
+        <span class="chair-label">Chair:</span> <span class="chair-name">Kentaro Uno</span>
+        &nbsp;·&nbsp; <span class="chair-label">2nd Chair:</span> <span class="chair-name">Adam Kaczmarczyk</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">11:30–11:45</span>
+        <span class="event-title">Wear and Fatigue Study on HTR All Metal Flexible Lunar Wheels</span>
+        <span class="event-speaker">Dr.-Ing. Vassilios Papantoniou</span>
+        <span class="event-inst">HTR SA</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">11:45–12:00</span>
+        <span class="event-title">The E-Walker Robot: A Case Study on Technology Transfer from Orbit to Fusion Reactor</span>
+        <span class="event-speaker">Dr Manu Nair</span>
+        <span class="event-inst">University of Manchester</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">12:00–12:15</span>
+        <span class="event-title">Encoder-Aided Inertial Navigation and Visual Odometry Validation for Wind-Driven Mars Rovers</span>
+        <span class="event-speaker">Tolga Ors</span>
+        <span class="event-inst">Friedrich-Alexander-Universität Erlangen / Team Tumbleweed</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">12:15–12:30</span>
+        <span class="event-title">Development of Planetary Exploration Rover with Rim-Driven Wheels</span>
+        <span class="event-speaker">Dr Masatsugu Otsuki</span>
+        <span class="event-inst">Japan Aerospace Exploration Agency</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">12:30–12:45</span>
+        <span class="event-title">Friction-Aware Sliding Locomotion Model Predictive Control for Robust Planetary Exploration</span>
+        <span class="event-speaker">Lukas Rust</span>
+        <span class="event-inst">University of Bremen / DFKI Robotics Innovation Center</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item empty-slot">
+        <span class="event-time">12:45–13:00</span>
+        <span class="event-title">– no talk –</span>
+    </div>
+</div>
+
+                <!-- Room T - TS20 -->
+                <div class="room-col room-t">
+                    <div class="room-header">Room T</div>
+                    <div class="session-title">TS20: Robotic Manipulation and ISRU for Planetary Missions II</div>
+<div class="session-chairs">
+    <span class="chair-label">Chair:</span> <span class="chair-name">Raj Thilak Rajan</span>
+    &nbsp;·&nbsp; <span class="chair-label">2nd Chair:</span> <span class="chair-name">Genya Ishigami</span>
+</div>
+                    <div class="event-item">
+                        <span class="event-time">11:30–11:45</span>
+                        <span class="event-title">Mission-Aware Reinforcement Fine-Tuning of an Imitation Policy for Lunar Rover Shelter Coupling</span>
+                        <span class="event-speaker">Taehwa Kim</span>
+                        <span class="event-inst">Gachon University</span>
+                        <span class="tag tag-isairas">i-SAIRAS</span>
+                    </div>
+                    <div class="event-item">
+                        <span class="event-time">11:45–12:00</span>
+                        <span class="event-title">Sinkage and Energy-Aware Field Evaluation of a Lunar Rover with Bucket Drum Wheel for Simultaneous Regolith Excavation and Mobility</span>
+                        <span class="event-speaker">Abdulla Hil Kafi</span>
+                        <span class="event-inst">Kyushu Institute of Technology</span>
+                        <span class="tag tag-isparo">iSpaRo</span>
+                    </div>
+                    <div class="event-item">
+                        <span class="event-time">12:00–12:15</span>
+                        <span class="event-title">Design and Preliminary Experimental Evaluation of a Magnet-Embedded Excavation Bucket Drum toward ISRU</span>
+                        <span class="event-speaker">Kota Saito</span>
+                        <span class="event-inst">Keio University / Department of Mechanical Engineering</span>
+                        <span class="tag tag-isparo">iSpaRo</span>
+                    </div>
+                    <div class="event-item">
+                        <span class="event-time">12:15–12:30</span>
+                        <span class="event-title">Selected Results of the PETER PFC Experiment in Lunar Gravity: Data Analysis and Soil-Excavator Model Correlation</span>
+                        <span class="event-speaker">Dr Karol Seweryn</span>
+                        <span class="event-inst">Space Research Centre PAS (CBK PAN)</span>
+                        <span class="tag tag-isairas">i-SAIRAS</span>
+                    </div>
+                    <div class="event-item">
+                        <span class="event-time">12:30–12:45</span>
+                        <span class="event-title">Towards Robotic Regolith Surveying: Vacuum Testing of an Electrostatic-Vibration Actuated Sampler for Lunar ISRU Applications</span>
+                        <span class="event-speaker">Dr Serena Pirrone</span>
+                        <span class="event-inst">ESRIC, LIST</span>
+                        <span class="tag tag-isairas">i-SAIRAS</span>
+                    </div>
+                    <div class="event-item">
+                        <span class="event-time">12:45–13:00</span>
+                        <span class="event-title">Stability Margin–Driven Payload Transfer for ATHLETE-Inspired Rover–Manipulators on Slopes</span>
+                        <span class="event-speaker">David Mazé</span>
+                        <span class="event-inst">Cranfield University</span>
+                        <span class="tag tag-isairas">i-SAIRAS</span>
+                    </div>
+                </div>
+
+               <!-- TS21: MANIPULATION IN SPACE II -->
+<!-- Room R, 04.11, 11:30-13:00 | Chair: Tetsuo Yoshimitsu | 2nd: Caroline Specht -->
+<div class="room-col room-r">
+    <div class="room-header">Room R</div>
+    <div class="session-title">TS21: Manipulation in Space II</div>
+    <div class="session-chairs">
+        <span class="chair-label">Chair:</span> <span class="chair-name">Tetsuo Yoshimitsu</span>
+        &nbsp;·&nbsp; <span class="chair-label">2nd Chair:</span> <span class="chair-name">Caroline Specht</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">11:30–11:45</span>
+        <span class="event-title">Development and Microgravity Verification of the Hyper-Redundant Light Inspection and Servicing Arm (LISA) for On-Orbit Servicing</span>
+        <span class="event-speaker">Maximilian von Unwerth</span>
+        <span class="event-inst">TU Berlin / Chair of Space Technology</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">11:45–12:00</span>
+        <span class="event-title">Safe Use of Foundation Models for Dual-Arm Manipulation in Space Robotics</span>
+        <span class="event-speaker">Dr.-Ing. Sebastian Bartsch</span>
+        <span class="event-inst">YardStick Robotics GmbH</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">12:00–12:15</span>
+        <span class="event-title">A Modular Laser Space Welding Machine for In-Orbit Truss Assembly</span>
+        <span class="event-speaker">Siim-Joosep Saulep</span>
+        <span class="event-inst">Moliri</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">12:15–12:30</span>
+        <span class="event-title">Model-Free Grasping of Uncooperative Orbital Objects Using Open Vocabulary Foundation Model Pipelines</span>
+        <span class="event-speaker">Shriabhay Shriharsha</span>
+        <span class="event-inst">Monash University</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">12:30–12:45</span>
+        <span class="event-title">An Analysis on the Contribution of Robotic Manipulation to Space Beaming Applications</span>
+        <span class="event-speaker">Yagizali Yildirim</span>
+        <span class="event-inst">Politecnico di Torino</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">12:45–13:00</span>
+        <span class="event-title">Towards Interaction State Recognition in Sensorized Gecko Interfaces for Orbital Servicing</span>
+        <span class="event-speaker">Carol Martínez</span>
+        <span class="event-inst">University of Luxembourg</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+</div>
+            </div>
+        </div>
+
+<!-- ===== LUNCH BREAK – WOMEN IN SPACE ROBOTICS LUNCHEON (13:00–14:00) ===== -->
+<div class="timeslot">
+    <div class="timeslot-header">
+        <span class="time-badge">13:00 – 14:00</span>
+        <span>Lunch Break</span>
+    </div>
+    <div class="luncheon-block">
+        <div class="luncheon-icon">🍽️</div>
+        <div class="luncheon-title">Women in Space Robotics Luncheon</div>
+        <div class="luncheon-subtitle">Supported by the IEEE RAS CBPRA Committee</div>
+        <div class="luncheon-time">13:00 – 14:00</div>
+        <div class="luncheon-room">Room P+Q</div>
+        <div class="luncheon-programme">
+            <div class="luncheon-programme-label">Luncheon Programme</div>
+            <table>
+                <tr><td class="lp-time">13:00–13:08</td><td>Welcome lunch and seating</td><td class="lp-dur">8 min</td></tr>
+                <tr><td class="lp-time">13:08–13:11</td><td>Opening remarks and luncheon objectives</td><td class="lp-dur">3 min</td></tr>
+                <tr class="lp-key"><td class="lp-time">13:11–13:21</td><td>Technical Talk — Chiara Lombardi (ESA)</td><td class="lp-dur">10 min</td></tr>
+                <tr><td class="lp-time">13:21–13:23</td><td>Introduction of Best Paper Award finalists</td><td class="lp-dur">2 min</td></tr>
+                <tr class="lp-key"><td class="lp-time">13:23–13:39</td><td>Best Paper Award — 4 Research Pitches <span class="lp-note">(3 min each + 4 min transitions)</span></td><td class="lp-dur">16 min</td></tr>
+                <tr class="lp-key"><td class="lp-time">13:39–13:44</td><td>Career Reflections — Julie Townsend (NASA JPL)</td><td class="lp-dur">5 min</td></tr>
+                <tr><td class="lp-time">13:44–13:49</td><td>Q&amp;A — Career Reflections</td><td class="lp-dur">5 min</td></tr>
+                <tr><td class="lp-time">13:49–13:51</td><td>Closing remarks and recognition of finalists</td><td class="lp-dur">2 min</td></tr>
+                <tr class="lp-key"><td class="lp-time">13:51–14:00</td><td>Buffer / Informal networking</td><td class="lp-dur">9 min</td></tr>
+            </table>
+        </div>
+    </div>
+</div>
+
+
+     <!-- ===== KEYNOTE II ===== -->
+        <div class="timeslot">
+            <div class="timeslot-header">
+                <span class="time-badge">14:00 – 14:30</span>
+                <span>Keynote</span>
+            </div>
+            <div class="parallel-sessions grid-1">
+                <div class="room-col room-pq">
+                  <!-- KEYNOTE II -->
+<div class="keynote-card">
+    <div class="card-label">Keynote II</div>
+    <div class="card-time">Wed 04.11.2026 · 14:00 – 14:30 · Room P+Q</div>
+    <div class="card-title">NASA Dexterous Robotics Needs and Opportunities</div>
+    <div class="card-speaker">Jonathan M. Rogers</div>
+    <div class="card-inst">Chief – Robotic Systems Technology Branch, NASA Johnson Space Center</div>
+</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== COMMON POSTER SESSION (14:30–15:30) ===== -->
+<div class="timeslot">
+    <div class="timeslot-header">
+        <span class="time-badge">14:30 – 15:30</span>
+        <span>Common Poster Session</span>
+    </div>
+    <div class="poster-session-block">
+        <div class="poster-session-header">
+            <h3>📌 Common Poster Session</h3>
+            <p class="poster-session-note">
+                All poster walls will be positioned in the exhibition area and will be available
+                during the three days of the conference. Please be present at the Common Poster
+                Session at your poster, and if possible during the entire slot.
+            </p>
+        </div>
+
+        <div class="poster-grid">
+
+            <!-- No. 1 -->
+            <div class="poster-card">
+                <span class="poster-num">1</span>
+                <span class="poster-title">Multi-Variable DEM Calibration of Homogenized Lunar Simulants for Legged Planetary Rover Locomotion</span>
+                <span class="poster-presenter">Oğuzhan Gültekin</span>
+                <span class="poster-org">Middle East Technical University / TAI - Turkish Aerospace Industries Inc.</span>
+                <span class="poster-tag tag-isairas">i-SAIRAS</span>
+            </div>
+
+            <!-- No. 2 -->
+            <div class="poster-card">
+                <span class="poster-num">2</span>
+                <span class="poster-title">Multibody Dynamics Analysis of Four-Wheeled Lunar Exploration Rovers Using an Extended Terramechanics Model</span>
+                <span class="poster-presenter">Kosei Yamada</span>
+                <span class="poster-org">Yokohama National University Graduate School of Engineering Science Ozaki Laboratory</span>
+                <span class="poster-tag tag-isairas">i-SAIRAS</span>
+            </div>
+
+            <!-- No. 3 -->
+            <div class="poster-card">
+                <span class="poster-num">3</span>
+                <span class="poster-title">Moon/Mars Environment Control Center Technologies (MECCT) Development for Robotic Assets</span>
+                <span class="poster-presenter">Dr.-Ing. Lucia Cordeschi</span>
+                <span class="poster-org">ALTEC s.p.a.</span>
+                <span class="poster-tag tag-isairas">i-SAIRAS</span>
+            </div>
+
+            <!-- No. 4 -->
+            <div class="poster-card">
+                <span class="poster-num">4</span>
+                <span class="poster-title">Comparative Study of Terramechanics Models for Rover Wheels Using a Terrain-Deformation-Based Approach</span>
+                <span class="poster-presenter">Yamato Tsushima</span>
+                <span class="poster-org">Yokohama National University Graduate School of Engineering Science Ozaki Laboratory</span>
+                <span class="poster-tag tag-isairas">i-SAIRAS</span>
+            </div>
+
+            <!-- No. 5 -->
+            <div class="poster-card">
+                <span class="poster-num">5</span>
+                <span class="poster-title">RoWo Robotic Arm Development and Testing</span>
+                <span class="poster-presenter">Jacob Beck</span>
+                <span class="poster-org">Space Robotics Workers SL</span>
+                <span class="poster-tag tag-isairas">i-SAIRAS</span>
+            </div>
+
+            <!-- No. 6 -->
+            <div class="poster-card">
+                <span class="poster-num">6</span>
+                <span class="poster-title">Synthetic-to-Stereo Vision Pipeline for Docking Interface Pose Estimation</span>
+                <span class="poster-presenter">Awsam Agbaria</span>
+                <span class="poster-org">TU Berlin</span>
+                <span class="poster-tag tag-isairas">i-SAIRAS</span>
+            </div>
+
+            <!-- No. 9 -->
+            <div class="poster-card">
+                <span class="poster-num">9</span>
+                <span class="poster-title">Robust Control of Robotic Manipulators for Lunar Construction with Regolith-Filled Sandbags</span>
+                <span class="poster-presenter">Dr Nikos Mavrakis</span>
+                <span class="poster-org">Durham University Durham Space Research Centre Department of Computer Science</span>
+                <span class="poster-tag tag-isairas">i-SAIRAS</span>
+            </div>
+
+            <!-- No. 10 -->
+            <div class="poster-card">
+                <span class="poster-num">10</span>
+                <span class="poster-title">The gEICko Project: A Gecko-Based Innovative Capture Kit for Uncooperative Orbital Assets</span>
+                <span class="poster-presenter">Matthias Garzke</span>
+                <span class="poster-org">University of Würzburg Space Informatics and Satellite Systems</span>
+                <span class="poster-tag tag-isairas">i-SAIRAS</span>
+            </div>
+
+            <!-- No. 11 -->
+            <div class="poster-card">
+                <span class="poster-num">11</span>
+                <span class="poster-title">Autonomous Survivability and Energy Management Architecture for Lunar Micro-Rovers</span>
+                <span class="poster-presenter">Eren Emre Aydin</span>
+                <span class="poster-org">Middle East Technical University</span>
+                <span class="poster-tag tag-isairas">i-SAIRAS</span>
+            </div>
+
+           
+
+            <!-- No. 14 -->
+            <div class="poster-card">
+                <span class="poster-num">14</span>
+                <span class="poster-title">ASTRAIL: Railway-Inspired Robotic Locomotion on Unmodified Truss Structures for Scalable In-Space Assembly</span>
+                <span class="poster-presenter">Erik Kulu</span>
+                <span class="poster-org">Moliri</span>
+                <span class="poster-tag tag-isairas">i-SAIRAS</span>
+            </div>
+
+            <!-- No. 15 -->
+            <div class="poster-card">
+                <span class="poster-num">15</span>
+                <span class="poster-title">An Open-Source Dataset and Data Collection Rig for Wheel-Legged Hybrid Rovers</span>
+                <span class="poster-presenter">Filip Szczebak</span>
+                <span class="poster-org">Independent Author</span>
+                <span class="poster-tag tag-isairas">i-SAIRAS</span>
+            </div>
+
+            <!-- No. 16 -->
+            <div class="poster-card">
+                <span class="poster-num">16</span>
+                <span class="poster-title">RegolithFleet: Comparing Coordination Strategies for Multi-Robot Regolith Excavation and Haulage in a Grid-Based Lunar Outpost</span>
+                <span class="poster-presenter">Vladyslav Nadtochii</span>
+                <span class="poster-org">Independent Researcher</span>
+                <span class="poster-tag tag-isairas">i-SAIRAS</span>
+            </div>
+
+            <!-- No. 17 -->
+            <div class="poster-card">
+                <span class="poster-num">17</span>
+                <span class="poster-title">ASTRO – Adaptive Situation-Aware Task-Negotiation for Reconfigurable Robot Teams</span>
+                <span class="poster-presenter">Amrita Suresh</span>
+                <span class="poster-org">University of Bremen</span>
+                <span class="poster-tag tag-isairas">i-SAIRAS</span>
+            </div>
+
+            <!-- No. 18 -->
+            <div class="poster-card">
+                <span class="poster-num">18</span>
+                <span class="poster-title">The Perpetual Sentinel: A Darwin-Gödel Machine Inspired Agentic AI Architecture for Autonomous and Self-Improving Anomaly Detection Systems in Space Missions</span>
+                <span class="poster-presenter">Jakub Juranek</span>
+                <span class="poster-org">Polish Academy of Sciences</span>
+                <span class="poster-tag tag-isairas">i-SAIRAS</span>
+            </div>
+
+            <!-- No. 19 -->
+            <div class="poster-card">
+                <span class="poster-num">19</span>
+                <span class="poster-title">Digital Twin-Enabled Predictive Formation Control for Hall Thruster-Propelled Satellite Constellations Under Performance Uncertainty</span>
+                <span class="poster-presenter">Om Anant Kulkarni</span>
+                <span class="poster-org">Technical University of Munich, Germany</span>
+                <span class="poster-tag tag-isairas">i-SAIRAS</span>
+            </div>
+
+            <!-- No. 20 -->
+            <div class="poster-card">
+                <span class="poster-num">20</span>
+                <span class="poster-title">Robotic Six-Axis Testbed for Validation of In-Space Refuelling Capture Interfaces</span>
+                <span class="poster-presenter">Dr Dimitris Xydas</span>
+                <span class="poster-org">Satellite Applications Catapult</span>
+                <span class="poster-tag tag-isparo">iSpaRo</span>
+            </div>
+
+            <!-- No. 21 -->
+            <div class="poster-card">
+                <span class="poster-num">21</span>
+                <span class="poster-title">EVE Under Failure: FDIR Strategies for Lunar Robotic Assistants</span>
+                <span class="poster-presenter">Caroline Specht</span>
+                <span class="poster-org">German Aerospace Center (DLR), Institute of Robotics and Mechatronics, Wessling, Germany</span>
+                <span class="poster-tag tag-isparo">iSpaRo</span>
+            </div>
+
+            <!-- No. 22 -->
+            <div class="poster-card">
+                <span class="poster-num">22</span>
+                <span class="poster-title">Component Validation of the TRP Single-Leg on Lunar Regolith Simulant EAC-1A</span>
+                <span class="poster-presenter">Tom Schwab</span>
+                <span class="poster-org">German Aerospace Center (DLR), Institute of Robotics and Mechatronics, Wessling, Germany</span>
+                <span class="poster-tag tag-isparo">iSpaRo</span>
+            </div>
+
+            <!-- No. 23 -->
+            <div class="poster-card">
+                <span class="poster-num">23</span>
+                <span class="poster-title">Simulation Support for the Idefix Mission</span>
+                <span class="poster-presenter">Marie Kretschmer</span>
+                <span class="poster-org">German Aerospace Center (DLR), Institute of Robotics and Mechatronics, Wessling, Germany</span>
+                <span class="poster-tag tag-isparo">iSpaRo</span>
+            </div>
+
+            <!-- No. 24 -->
+            <div class="poster-card">
+                <span class="poster-num">24</span>
+                <span class="poster-title">Toward Intelligent Support for Delivering Needle Thoracostomy in Space</span>
+                <span class="poster-presenter">Rachael L'Orsa</span>
+                <span class="poster-org">Max Planck Institute for Intelligent Systems, Stuttgart, Germany</span>
+                <span class="poster-tag tag-isparo">iSpaRo</span>
+            </div>
+
+            <!-- No. 25 -->
+            <div class="poster-card">
+                <span class="poster-num">25</span>
+                <span class="poster-title">Spacecraft Fiducial Marker for Autonomous Rendezvous, Proximity Operations, and Docking</span>
+                <span class="poster-presenter">Ravi Kumar Thakur</span>
+                <span class="poster-org">Prag, Tschechien</span>
+                <span class="poster-tag tag-isparo">iSpaRo</span>
+            </div>
+
+            <!-- No. 26 -->
+            <div class="poster-card">
+                <span class="poster-num">26</span>
+                <span class="poster-title">LILO: A Lightweight Long-Reach Multi-Arm System for In-Orbit Capture of Non-Cooperative Targets</span>
+                <span class="poster-presenter">Ardit Poka</span>
+                <span class="poster-org">Italian Institute of Technology (IIT)</span>
+                <span class="poster-tag tag-isparo">iSpaRo</span>
+            </div>
+
+            <!-- No. 27 -->
+            <div class="poster-card">
+                <span class="poster-num">27</span>
+                <span class="poster-title">The Virtual Pose Instruction Map: Terrain-Aware Rod Control for a Spherical Robot Exploring Lunar Lava Tubes</span>
+                <span class="poster-presenter">Jasper Zevering</span>
+                <span class="poster-org">Computer Science XVII: Robotics, Julius Maximilians-Universität Würzburg, Germany</span>
+                <span class="poster-tag tag-isparo">iSpaRo</span>
+            </div>
+
+            <!-- No. 28 -->
+            <div class="poster-card">
+                <span class="poster-num">28</span>
+                <span class="poster-title">Momentum Allocation as a Decentralised Interface between a Crawling Dual-Arm Robot and its Host Spacecraft</span>
+                <span class="poster-presenter">Idriss Chelikh</span>
+                <span class="poster-org">Independent Researcher, France</span>
+                <span class="poster-tag tag-isparo">iSpaRo</span>
+            </div>
+
+            <!-- No. 29 -->
+            <div class="poster-card">
+                <span class="poster-num">29</span>
+                <span class="poster-title">Domain-Aware Curriculum Learning for Lunar Rover Rock Detection Under Realistic Illumination Conditions</span>
+                <span class="poster-presenter">Axel Coulon</span>
+                <span class="poster-org">University of Pisa Sapienza University of Rome</span>
+                <span class="poster-tag tag-isairas">i-SAIRAS</span>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+        <!-- ===== TECHNICAL SESSIONS TS22–TS27 (15:30–17:00) ===== -->
+        <div class="timeslot">
+            <div class="timeslot-header">
+                <span class="time-badge">15:30 – 17:00</span>
+                <span>Technical Sessions TS22–TS27</span>
+            </div>
+            <div class="parallel-sessions grid-6">
+               <!-- TS22: INTELLIGENCE AND AUTONOMY FOR ORBITAL SPACE SYSTEMS III -->
+<!-- Room P+Q, 04.11, 15:30-17:00 | Chair: Roberto Lampariello | 2nd: Claudio Semini -->
+<div class="room-col room-pq">
+    <div class="room-header">Room P+Q</div>
+    <div class="session-title">TS22: Intelligence and Autonomy for Orbital Space Systems III</div>
+    <div class="session-chairs">
+        <span class="chair-label">Chair:</span> <span class="chair-name">Roberto Lampariello</span>
+        &nbsp;·&nbsp; <span class="chair-label">2nd Chair:</span> <span class="chair-name">Claudio Semini</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">15:30–15:45</span>
+		<span class="event-title">Learning Safe Pressure-Based Capture and Stabilization of Tumbling Space Debris</span>
+        <span class="event-speaker">Jose Luis Ramón</span>
+        <span class="event-inst">University of Alicante</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">15:45–16:00</span>
+<span class="event-title">Autonomous Multi-Phase GNC and Visual SLAM for Small-Body Approach, Proximity Operations and Characterization</span>
+        <span class="event-speaker">Pietro Califano</span>
+        <span class="event-inst">Politecnico di Milano</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">16:00–16:15</span>
+        <span class="event-title">A Learning-Accelerated Framework for Space Robot Trajectory Optimization and Replanning in Cluttered Environments</span>
+        <span class="event-speaker">Matteo D'Ambrosio</span>
+        <span class="event-inst">Politecnico di Milano</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">16:15–16:30</span>
+        <span class="event-title">Illumination-Aware Active Perception for Spacecraft Inspection</span>
+        <span class="event-speaker">Prof. Benjamin Riviere</span>
+        <span class="event-inst">New York University</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">16:30–16:45</span>
+		<span class="event-title">Markerless Multi-Modal Autonomous Robotic Inspection of Large Space Structures</span>
+        <span class="event-speaker">Prof. Carlos Pérez del Pulgar</span>
+        <span class="event-inst">University of Malaga</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">16:45–17:00</span>
+        <span class="event-title">Autonomous Robotic Inspection and Repair of Large Space Structures</span>
+        <span class="event-speaker">Prof. Dr.-Ing. David Rodríguez</span>
+        <span class="event-inst">University of Málaga</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+</div>
+
+                <!-- TS23: INTELLIGENCE AND AUTONOMY FOR PLANETARY EXPLORATION ROBOTS V -->
+<!-- Room M, 04.11, 15:30-17:00 | Chair: Amir Rahmani | 2nd: Andre Fonseca Prince -->
+<div class="room-col room-m">
+    <div class="room-header">Room M</div>
+    <div class="session-title">TS23: Intelligence and Autonomy for Planetary Exploration Robots V</div>
+    <div class="session-chairs">
+        <span class="chair-label">Chair:</span> <span class="chair-name">Amir Rahmani</span>
+        &nbsp;·&nbsp; <span class="chair-label">2nd Chair:</span> <span class="chair-name">Andre Fonseca Prince</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">15:30–15:45</span>
+        <span class="event-title">Path Planning and Real-Time Predictive Control for Wheeled Rovers on Rigid Irregular Terrain: A Safety-Oriented Approach</span>
+        <span class="event-speaker">Francisco Castro</span>
+        <span class="event-inst">Instituto Superior Técnico</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">15:45–16:00</span>
+        <span class="event-title">Ground Analog Testing of a Planetary Exploration Rover: Phased Development and Demonstration of a Long-Term Survival Rover on an Active Volcanic Remote Island</span>
+        <span class="event-speaker">Prof. Yoji Kuroda</span>
+        <span class="event-inst">Meiji University</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">16:00–16:15</span>
+        <span class="event-title">Slope-Informed Gravity Compensation Using Real-Time Onboard Ground Plane Fitting for 2-DOF Pendulum-Driven Spherical Robots Traversing Planetary Craters</span>
+        <span class="event-speaker">Derek Pravecek</span>
+        <span class="event-inst">Texas A&amp;M RAD Lab</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">16:15–16:30</span>
+        <span class="event-title">A Comparative Framework for Absolute Localization in Martian Environments Using Data Restoration</span>
+        <span class="event-speaker">Levin Gerdes</span>
+        <span class="event-inst">University of Malaga</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">16:30–16:45</span>
+        <span class="event-title">RGB-Driven Hyperspectral Synthesis for Robotic Mineralogical Mapping</span>
+        <span class="event-speaker">David Wettergreen</span>
+        <span class="event-inst">Carnegie Mellon University / The Robotics Institute</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item empty-slot">
+        <span class="event-time">16:45–17:00</span>
+        <span class="event-title">– no talk –</span>
+    </div>
+</div>
+
+                <!-- TS24: ORBITAL SERVICING AND DEBRIS REMOVAL I -->
+<!-- Room N, 04.11, 15:30-17:00 | Chair: Manu Nair | 2nd: Robert Stützer -->
+<div class="room-col room-n">
+    <div class="room-header">Room N</div>
+    <div class="session-title">TS24: Orbital Servicing and Debris Removal I</div>
+    <div class="session-chairs">
+        <span class="chair-label">Chair:</span> <span class="chair-name">Manu Nair</span>
+        &nbsp;·&nbsp; <span class="chair-label">2nd Chair:</span> <span class="chair-name">Robert Stützer</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">15:30–15:45</span>
+        <span class="event-title">In-Space Servicer Reinforcement Learning Locomanipulation: Simulation Training and Ground Testing</span>
+        <span class="event-speaker">Dr Samantha Chapin</span>
+        <span class="event-inst">U.S. Naval Research Laboratory</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">15:45–16:00</span>
+        <span class="event-title">Identification of Capture Regions in Non-Cooperative Targets by Image-Based Measurement of Characteristic Structures</span>
+        <span class="event-speaker">Sakura Hayakawa</span>
+        <span class="event-inst">Tokyo University of Science</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">16:00–16:15</span>
+        <span class="event-title">Robust Leveling Control for a Mobile Free-Floating Testbed</span>
+        <span class="event-speaker">Jakob Middelberg and Blanka Burchard</span>
+        <span class="event-inst">DFKI GmbH</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">16:15–16:30</span>
+        <span class="event-title">Momentum-Consistent Configuration-Time Sampling-Based Planner for Dynamic Debris Avoidance in Free-Floating Space Manipulator Capture</span>
+        <span class="event-speaker">Efe Can Batur</span>
+        <span class="event-inst">Istanbul Technical University</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">16:30–16:45</span>
+        <span class="event-title">Active Motion Absorption in Space Debris Capture Using an Admittance-Controlled Transformable Frame Net</span>
+        <span class="event-speaker">Tatsuya Oyama</span>
+        <span class="event-inst">Kyushu Institute of Technology / Space Robotics Laboratory</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">16:45–17:00</span>
+        <span class="event-title">Closed-Form Identification Framework of Captured Payload Inertia for a Free-Floating Space Manipulator</span>
+        <span class="event-speaker">Gajitha Nanayakkara</span>
+        <span class="event-inst">Kyoto University of Advanced Science</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+</div>
+
+                <!-- TS25: HUMAN ROBOTIC INTERACTION -->
+<!-- Room S, 04.11, 15:30-17:00 | Chair: Neal Y. Lii | 2nd: Rute Luz -->
+<div class="room-col room-s">
+    <div class="room-header">Room S</div>
+    <div class="session-title">TS25: Human Robotic Interaction</div>
+    <div class="session-chairs">
+        <span class="chair-label">Chair:</span> <span class="chair-name">Neal Y. Lii</span>
+        &nbsp;·&nbsp; <span class="chair-label">2nd Chair:</span> <span class="chair-name">Rute Luz</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">15:30–15:45</span>
+        <span class="event-title">Toward Task-Grounded, Memory-Augmented Human-Space Robot Interaction for Satellite Servicing</span>
+        <span class="event-speaker">Nicolas Mahr</span>
+        <span class="event-inst">Frankfurt University of Applied Sciences</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">15:45–16:00</span>
+        <span class="event-title">Human-Agent-Robot Teaming for Earth-Independent Anomaly Triage</span>
+        <span class="event-speaker">Samira Shalal</span>
+        <span class="event-inst">NASA / University of Michigan</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">16:00–16:15</span>
+        <span class="event-title">Multi-Operator Planetary Robotics: Designing for Efficient Human-Robot Operations</span>
+        <span class="event-speaker">Dr.-Ing. Thomas Krueger</span>
+        <span class="event-inst">European Space Agency</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">16:15–16:30</span>
+        <span class="event-title">Adaption of Human Fine Motor Control to Microgravity and Hypergravity: The Role of Active Exoskeleton Training</span>
+        <span class="event-speaker">Julia Habenicht</span>
+        <span class="event-inst">Universität Duisburg Essen</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">16:30–16:45</span>
+        <span class="event-title">Effect of Real Microgravity and Simulated Microgravity on the Electromyogram by Means of an Active Exoskeleton</span>
+        <span class="event-speaker">Marc Tabie</span>
+        <span class="event-inst">DFKI GmbH - Robotics Innovation Center</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">16:45–17:00</span>
+        <span class="event-title">Designing Transparent Control Mode Transitions for Delayed Teleoperation of Mobile Manipulators in Space Applications</span>
+        <span class="event-speaker">Davide Ragogna</span>
+        <span class="event-inst">Aalborg University</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+</div>
+
+               <!-- TS26: Robotic Manipulation and ISRU for Planetary Missions III -->
+<!-- Room T, 04.11, 15:30-17:00 | Chair: Arianit Preci | 2nd: Takao Maeda -->
+<div class="room-col room-t">
+    <div class="room-header">Room T</div>
+    <div class="session-title">TS26: Robotic Manipulation and ISRU for Planetary Missions III</div>
+    <div class="session-chairs">
+        <span class="chair-label">Chair:</span> <span class="chair-name">Arianit Preci</span>
+        &nbsp;·&nbsp; <span class="chair-label">2nd Chair:</span> <span class="chair-name">Takao Maeda</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">15:30–15:45</span>
+        <span class="event-title">Robotic Lunar Crane for Payload Offloading from the Argonaut Lander</span>
+        <span class="event-speaker">Daniel Useriu</span>
+        <span class="event-inst">COMOTI</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">15:45–16:00</span>
+        <span class="event-title">Reinforcement-Learning-Based Active Slosh Suppression for Planetary Rovers Using a Manipulator and High-Fidelity CFD Co-Simulation</span>
+        <span class="event-speaker">Dr Dinara Zhussupova</span>
+        <span class="event-inst">Institute of Math and Mathematical Modelling</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">16:00–16:15</span>
+        <span class="event-title">Overview of Various Robotic Technologies for Potential Use in the Artemis Lunar Mission</span>
+        <span class="event-speaker">Felix Glinka</span>
+        <span class="event-inst">DFKI GmbH - Robotics Innovation Center</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">16:15–16:30</span>
+        <span class="event-title">Interface-Agnostic Robotic Grasping for Lunar Infrastructure Operations</span>
+        <span class="event-speaker">Trevor Jerome</span>
+        <span class="event-inst">NASA Johnson Space Center</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">16:30–16:45</span>
+        <span class="event-title">Head-Tracking System for Controlling Robot During Extra Vehicular Activities for In-Situ Resource Utilization Tasks</span>
+        <span class="event-speaker">Vaishnavi Mendu</span>
+        <span class="event-inst">Westphalian University of Applied Sciences / Department of Electrical Engineering and Applied Physics</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item empty-slot">
+        <span class="event-time">16:45–17:00</span>
+        <span class="event-title">– no talk –</span>
+    </div>
+</div>
+
+               <!-- TS27: TELEROBOTICS AND PLANETARY SIMULATION -->
+<!-- Room R, 04.11, 15:30-17:00 | Chair: Martin Picard | 2nd: Martin Görner -->
+<div class="room-col room-r">
+    <div class="room-header">Room R</div>
+    <div class="session-title">TS27: Telerobotics and Planetary Simulation</div>
+    <div class="session-chairs">
+        <span class="chair-label">Chair:</span> <span class="chair-name">Martin Picard</span>
+        &nbsp;·&nbsp; <span class="chair-label">2nd Chair:</span> <span class="chair-name">Martin Görner</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">15:30–15:45</span>
+        <span class="event-title">Translation Matrix: Terrestrial Surgical Robotics to Autonomous Space Medicine Applications</span>
+        <span class="event-speaker">Dr Preeti Sawant</span>
+        <span class="event-inst">Jaslok Hospital and Research Centre</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">15:45–16:00</span>
+        <span class="event-title">A Fuzzy Game-Theoretic Shared Autonomy Strategy for Bilateral Robotic Teleoperation</span>
+        <span class="event-speaker">Alessandro Bartesaghi</span>
+        <span class="event-inst">Politecnico di Milano</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">16:00–16:15</span>
+        <span class="event-title">Investigating Gesture-Based Robotic Teleoperation for Space Applications</span>
+        <span class="event-speaker">Gaurav Dhiman</span>
+        <span class="event-inst">Indian Institute of Science</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">16:15–16:30</span>
+        <span class="event-title">Reduced Model-Based Teleoperation of Robotic Contact Tasks with Variable Delay</span>
+        <span class="event-speaker">Charles Sirois</span>
+        <span class="event-inst">McGill University</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">16:30–16:45</span>
+        <span class="event-title">Predictive Teleoperation Interface for Lunar Rover Operation Under Earth-Moon Communication Latency</span>
+        <span class="event-speaker">Oscar Cárdenas Gómez</span>
+        <span class="event-inst">Kyushu Institute of Technology</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">16:45–17:00</span>
+        <span class="event-title">Terrain Forge: A Modular High-Fidelity Toolkit for the Rapid Generation of Scale-Accurate Lunar Terrains for Robotics Testing</span>
+        <span class="event-speaker">Will Booth</span>
+        <span class="event-inst">Airbus Defence and Space</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+</div>
+            </div>
+        </div>
+
+
+<!-- ===== SOCIAL PROGRAMME (17:00–22:00) ===== -->
+<div class="timeslot">
+    <div class="timeslot-header">
+        <span class="time-badge">17:00 – 22:00</span>
+        <span>Social Programme</span>
+    </div>
+    <div class="parallel-sessions grid-1">
+        <div class="room-col social">
+            <div class="room-header">Social Programme</div>
+            <div class="social-event">
+                <h4>🍽️ Galadinner – Exclusive Show & Dine Experience</h4>
+                <p>
+                    <strong>17:00</strong> Bus Departure to Düsseldorf<br>
+                    <strong>19:00</strong> Start of Programme<br>
+                    <strong>22:00</strong> End of the official programme, followed by return bus transfers to Confex at several times
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+    </div>
+</div>
+
+<!-- ============ DAY 3: THURSDAY ============ -->
+<div class="page">
+    <div class="day" id="day3">
+        <div class="day-header">
+            <div class="day-num">3</div>
+            <div class="day-label">Thursday, 05 November 2026</div>
+        </div>
+
+        <div class="day-note">
+            <strong>Note:</strong> Workshops run in Rooms S, T, R (09:30–13:00 and 14:30–18:00). Technical Sessions in Rooms P+Q, M, N.
+        </div>
+
+        <!-- ===== KEYNOTE III ===== -->
+        <div class="timeslot">
+            <div class="timeslot-header">
+                <span class="time-badge">09:00 – 09:30</span>
+                <span>Keynote</span>
+            </div>
+            <div class="parallel-sessions grid-1">
+                <div class="room-col room-pq">
+                    <!-- KEYNOTE III -->
+<div class="keynote-card">
+    <div class="card-label">Keynote III</div>
+    <div class="card-time">Thu 05.11.2026 · 09:00 – 09:30 · Room P+Q</div>
+    <div class="card-title">From Exploration to Infrastructure: The Evolving Role of Physical AI and Robotics in Space Missions</div>
+    <div class="card-speaker">Kazuya Yoshida</div>
+    <div class="card-inst">Professor and Head of Space Robotics Laboratory, Tohoku University</div>
+</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== WORKSHOPS MORNING + TECHNICAL SESSIONS ===== -->
+        <div class="timeslot">
+            <div class="timeslot-header">
+                <span class="time-badge">09:30 – 11:00</span>
+                <span>Workshops & Technical Sessions</span>
+            </div>
+            <div class="parallel-sessions grid-6">
+                <!-- TS28: IN-SPACE OPERATIONS AND SERVICES (ISOS) -->
+<!-- Room P+Q, 05.11, 09:30-11:00 | Chair: David Meyersieck | 2nd: Takao Maeda -->
+<div class="room-col room-pq">
+    <div class="room-header">Room P+Q</div>
+    <div class="session-title">TS28: In-Space Operations and Services (ISOS)</div>
+    <div class="session-chairs">
+        <span class="chair-label">Chair:</span> <span class="chair-name">David Meyersieck</span>
+        &nbsp;·&nbsp; <span class="chair-label">2nd Chair:</span> <span class="chair-name">Takao Maeda</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">09:30–09:45</span>
+        <span class="event-title">A Common Standardization Layer for Multi-Actor Space Robotic Operations</span>
+        <span class="event-speaker">Dr Akiko Otsuka</span>
+        <span class="event-inst">JAXA</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">09:45–10:00</span>
+        <span class="event-title">Conceptual Design of an Environmental Monitoring System for the ISS Kibō Module Using a Free-Flying Robot Equipped with a Compact Environmental Sensor</span>
+        <span class="event-speaker">Hikaru Oi</span>
+        <span class="event-inst">Tokyo University of Science</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">10:00–10:15</span>
+        <span class="event-title">Shaping a Standard Interface: SIROM Interface Advancements Based on Lessons Learned from Experimental Validation</span>
+        <span class="event-speaker">Marta Centeno</span>
+        <span class="event-inst">Sener Aeroespacial</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">10:15–10:30</span>
+        <span class="event-title">Orbital Servicing Logistics and Scheduling in LEO-MEO: A Hybrid MINLP Framework for In-Space Operations and Services</span>
+        <span class="event-speaker">Dr Goffredo Scanga</span>
+        <span class="event-inst">Politecnico di Milano</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">10:30–10:45</span>
+        <span class="event-title">Generalized-Coordinate Backup Control Barrier Function Safety Filtering for Free-Flying Service Robots in Space Station Environments</span>
+        <span class="event-speaker">Junsik Kim</span>
+        <span class="event-inst">Hanyang University</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">10:45–11:00</span>
+        <span class="event-title">Relocatable Robotic Manipulator and Modular Toolset for In-Orbit Servicing and Assembly: Development and Laboratory Validation</span>
+        <span class="event-speaker">Dr Mathieu Deremetz</span>
+        <span class="event-inst">Space Applications Services</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+</div>
+
+                <!-- TS29: Intelligence and Autonomy for Planetary Exploration Robots VI -->
+<!-- Room M, 05.11, 09:30-11:00 | Chair: Roberto Lampariello | 2nd: Raj Thilak Rajan -->
+<div class="room-col room-m">
+    <div class="room-header">Room M</div>
+    <div class="session-title">TS29: Intelligence and Autonomy for Planetary Exploration Robots VI</div>
+    <div class="session-chairs">
+        <span class="chair-label">Chair:</span> <span class="chair-name">Roberto Lampariello</span>
+        &nbsp;·&nbsp; <span class="chair-label">2nd Chair:</span> <span class="chair-name">Raj Thilak Rajan</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">09:30–09:45</span>
+        <span class="event-title">Autonomous Navigation Stack for Lunar Rover: Design and Tests in a Representative Environment</span>
+        <span class="event-speaker">Dr Isabelle Maroger</span>
+        <span class="event-inst">Magellium</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">09:45–10:00</span>
+        <span class="event-title">Wheel Odometry Reliability on Compacted Lunar Regolith Simulant: Field Evidence from an Analog EVA at Lunares Research Station</span>
+        <span class="event-speaker">Alok Srivastav</span>
+        <span class="event-inst">Embry-Riddle Aeronautical University / Lunares Research Station</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">10:00–10:15</span>
+        <span class="event-title">Deep Reinforcement Learning-Based State-Improvement Control Policy Under Limited Observations for an Exploration Two-Wheeled Rover</span>
+        <span class="event-speaker">Yuuki Katayama</span>
+        <span class="event-inst">TUAT</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">10:15–10:30</span>
+        <span class="event-title">Frame-Rate Stable Semantic Mapping for Repeated Lunar Rover Observations</span>
+        <span class="event-speaker">Jaeyoung Lee</span>
+        <span class="event-inst">Gachon University</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item empty-slot">
+        <span class="event-time">10:30–10:45</span>
+        <span class="event-title">– no talk –</span>
+    </div>
+    <div class="event-item empty-slot">
+        <span class="event-time">10:45–11:00</span>
+        <span class="event-title">– no talk –</span>
+    </div>
+</div>
+
+                <!-- Room N - TS30 -->
+                <div class="room-col room-n">
+                    <div class="room-header">Room N</div>
+                    <div class="session-title">TS30: Robotic Testing Facilities, Simulation Frameworks, Digital Twins I</div>
+<div class="session-chairs">
+    <span class="chair-label">Chair:</span> <span class="chair-name">Thierry Peynot</span>
+    &nbsp;·&nbsp; <span class="chair-label">2nd Chair:</span> <span class="chair-name">Robert Stützer</span>
+</div>
+                    <div class="event-item">
+                        <span class="event-time">09:30–09:45</span>
+                        <span class="event-title">MarsLab: A Martian Rover Simulator for Planetary Rover Autonomous Navigation</span>
+                        <span class="event-speaker">Beomsu Kim</span>
+                        <span class="event-inst">DGIST</span>
+                        <span class="tag tag-isparo">iSpaRo</span>
+                    </div>
+                    <div class="event-item">
+                        <span class="event-time">09:45–10:00</span>
+                        <span class="event-title">Simulation for Planetary Robotic Perception and Autonomy: A Concise Survey of Recent Capabilities and Gaps</span>
+                        <span class="event-speaker">Hoyun Kim</span>
+                        <span class="event-inst">DGIST</span>
+                        <span class="tag tag-isparo">iSpaRo</span>
+                    </div>
+                    <div class="event-item">
+                        <span class="event-time">10:00–10:15</span>
+                        <span class="event-title">Development and Testing of a Lunar Rover Thermal Demonstrator</span>
+                        <span class="event-speaker">Leon Spies</span>
+                        <span class="event-inst">University of Applied Sciences Aachen</span>
+                        <span class="tag tag-isairas">i-SAIRAS</span>
+                    </div>
+                    <div class="event-item">
+                        <span class="event-time">10:15–10:30</span>
+                        <span class="event-title">Scientifically Grounded Lunar Terrain Generation for High-Fidelity Rover Perception and Navigation Simulation</span>
+                        <span class="event-speaker">Dr Marek Kraft</span>
+                        <span class="event-inst">Poznan University of Technology</span>
+                        <span class="tag tag-isparo">iSpaRo</span>
+                    </div>
+                    <div class="event-item">
+                        <span class="event-time">10:30–10:45</span>
+                        <span class="event-title">Soil Contact Dynamics Models for EAC-1A Lunar Regolith Simulant</span>
+                        <span class="event-speaker">Antoine Pignède</span>
+                        <span class="event-inst">German Aerospace Center (DLR) / Institute of Robotics and Mechatronics</span>
+                        <span class="tag tag-isparo">iSpaRo</span>
+                    </div>
+                    <div class="event-item">
+                        <span class="event-time">10:45–11:00</span>
+                        <span class="event-title">Development and Validation of a High-Fidelity Digital Twin for Rover-ARM System Using Isaac Sim</span>
+                        <span class="event-speaker">Dr Kevin Stamenkovski</span>
+                        <span class="event-inst">Politecnico di Torino</span>
+                        <span class="tag tag-isairas">i-SAIRAS</span>
+                    </div>
+                </div>
+
+                <!-- Room S - WS1A/WS1B -->
+                <div class="room-col room-s">
+                    <div class="room-header">Room S</div>
+                    <div class="workshop-card">
+                        <div class="card-label">WS1A/WS1B · Morning Session</div>
+                        <div class="card-time">09:30 – 13:00</div>
+                        <div class="card-title">Sustainable Space Activities through Robotic Pre-deployment and Autonomous Operations</div>
+                        <div class="card-organizers">
+                            <strong>Organizers:</strong> Hiroki Kato (JAXA), Neal Y. Lii (DLR), Shaun Azimi (NASA), Seiko Piotr Yamaguchi (JAXA), Tilo Wüsthoff (DLR)
+                        </div>
+                        <div class="card-abstract">
+                            Human space exploration is entering a phase where sustainability, rather than short-term mission success, defines progress. Future lunar and Martian exploration require robotic systems that can autonomously pre-deploy infrastructure—power systems, habitats, ISRU facilities, and logistics networks—before crew arrival and maintain them with minimal intervention. This represents a paradigm shift from "reach-and-complete" missions to persistent, infrastructure-driven exploration. This workshop aims to explore how space robotics can enable such sustainable operations, focusing on autonomous systems, multi-agent cooperation, and scalable architectures for pre-deployment and long-term maintenance. It will bring together experts from major space agencies (JAXA, DLR, NASA), academia, and industry to discuss lessons learned from current missions and define future research priorities. The workshop directly supports iSpaRo2026 themes by addressing autonomy, in-space servicing, surface robotics, and human–robot collaboration.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Room T - WS2A/WS2B -->
+                <div class="room-col room-t">
+                    <div class="room-header">Room T</div>
+                    <div class="workshop-card">
+                        <div class="card-label">WS2A/WS2B · Morning Session</div>
+                        <div class="card-time">09:30 – 13:00</div>
+                        <div class="card-title">Open Space Robotics: Software and Hardware Solutions</div>
+                        <div class="card-organizers">
+                            <strong>Organizers:</strong> Pedro Roque (Caltech), Zachary Manchester (MIT), Jessica Todd (Caltech), Benjamin Riviere (NYU), Keenan Albee (USC), Brian Coltin (NASA ARC), Jean-Pierre de la Croix (JPL), Amir Rahmani (JPL), Jules Noirant (ESA), Andrej Orsula (University of Luxembourg)
+                        </div>
+                        <div class="card-abstract">
+                            This workshop will bring together contributors from across the space robotics community to discuss and demonstrate open software and hardware solutions spanning the full robotics stack, from simulation and digital twins to guidance, navigation, and control, to the operating systems and fault-tolerant schedulers that run on real flight and ground hardware. Through a mix of invited keynotes, short spotlight talks from accepted contributors, and panel discussions and a tutorial session, the workshop will highlight publicly released frameworks and testbeds, address common challenges in building reproducible and accessible space robotics infrastructure, and explore how hardware-in-the-loop and software-in-the-loop approaches can bridge the gap between simulation and on-orbit or planetary deployment. Lastly, we hope that attendees bring home a working example of an open-source software stack which they can deploy on open-source hardware and build autonomy solutions on top.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Room R - WS3A/WS3B -->
+                <div class="room-col room-r">
+                    <div class="room-header">Room R</div>
+                    <div class="workshop-card">
+                        <div class="card-label">WS3A/WS3B · Morning Session</div>
+                        <div class="card-time">09:30 – 13:00</div>
+                        <div class="card-title">Robotics & Automation Needs – Manufacturing in Space</div>
+                        <div class="card-organizers">
+                            <strong>Organizers:</strong> Radhika Gudipati (ARIA), Jeremy Hadall (Satellite Applications Catapult)
+                        </div>
+                        <div class="card-abstract">
+                            The key goal is to bring together life science, material science, space and robotics communities to discuss the automation challenges for 'Manufacturing in Space' as the topic is multidisciplinary and not often the communities get together. The organising team can bring in their know-how, knowledge and experience of the challenges from life science and material science in-orbit experiments, i.e., the current in orbit experimental workflows still require human-in-the-loop and are difficult to automate with current state-of-the-art space robots. This would trigger a useful conversation among the audience to identify potential Robotics & Automation solutions that can contribute to the efficiency, robustness and velocity of in-orbit life sciences and material science experiments.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== PANEL DISCUSSION II ===== -->
+        <div class="timeslot">
+            <div class="timeslot-header">
+                <span class="time-badge">11:30 – 13:00</span>
+                <span>Panel Discussion & Technical Sessions</span>
+            </div>
+            <div class="parallel-sessions grid-6">
+                <!-- Room P+Q - Panel Discussion II -->
+                <div class="room-col room-pq">
+                    <div class="room-header">Room P+Q</div>
+                    <div class="panel-card">
+                        <div class="card-label">PD2: Panel Discussion</div>
+                        <div class="card-time">11:30 – 13:00</div>
+                        <div class="card-title">Act in Space: In-Space Operations and Services (ISOS)</div>
+                        <div class="card-inst">Moderated by Daniel Nölke</div>
+                        <ul class="panelists-list">
+                            <li><strong>Thomas Schervan</strong> – iBOSS GmbH</li>
+                            <li><strong>Carl Henshaw</strong> – US Naval Research Laboratory</li>
+                            <li><strong>Nikhil Balasubramanian</strong> – OrbitAID</li>
+                            <li><strong>Stéphanie Behar-Lafenetre</strong> – Thales Alenia Space</li>
+                            <li><strong>Maximo Roa</strong> – KINETIK Space GmbH</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- TS31: Intelligence and Autonomy for Planetary Exploration Robots VII -->
+<!-- Room M, 05.11, 11:30-13:00 | Chair: Robert Stützer | 2nd: Miguel Olivares -->
+<div class="room-col room-m">
+    <div class="room-header">Room M</div>
+    <div class="session-title">TS31: Intelligence and Autonomy for Planetary Exploration Robots VII</div>
+    <div class="session-chairs">
+        <span class="chair-label">Chair:</span> <span class="chair-name">Robert Stützer</span>
+        &nbsp;·&nbsp; <span class="chair-label">2nd Chair:</span> <span class="chair-name">Miguel Olivares</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">11:30–11:45</span>
+        <span class="event-title">Autonomous Post Landing and Egress Operations for the ExoMars Rosalind Franklin Mission</span>
+        <span class="event-speaker">Chiara Lombardi</span>
+        <span class="event-inst">European Space Agency</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">11:45–12:00</span>
+        <span class="event-title">Real-time RRT-based Path Planning for Autonomous Rover Navigation on the GR740 in Rust</span>
+        <span class="event-speaker">Dr Fredrik Hellman</span>
+        <span class="event-inst">Rapidity AB</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">12:00–12:15</span>
+        <span class="event-title">Rover Autonomy as a Product: ARGON Evolution and Capabilities</span>
+        <span class="event-speaker">Róbert Marc and Piotr Weclewski</span>
+        <span class="event-inst">Airbus Defence and Space Ltd.</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">12:15–12:30</span>
+        <span class="event-title">Real-Time Ground Normal Vector Estimation for Spherical Mobile 3D Mapping using LiDAR-Inertial Odometry</span>
+        <span class="event-speaker">Fabian Arzberger</span>
+        <span class="event-inst">Julius-Maximilians-Universität Würzburg / Informatik XVII: Robotik</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">12:30–12:45</span>
+        <span class="event-title">Single-Anchor Localization Based on UWB Measurements under LOS and NLOS Conditions for Lunar Exploration Robots</span>
+        <span class="event-speaker">Dr Yamato Suzuki</span>
+        <span class="event-inst">Chuo University</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">12:45–13:00</span>
+        <span class="event-title">Impact-based Estimation of Ground Stiffness Using Planetary Probes</span>
+        <span class="event-speaker">Haruto Seto</span>
+        <span class="event-inst">The Graduate University for Advanced Studies</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+</div>
+
+                <!-- TS32: ROBOTIC TESTING FACILITIES, SIMULATION FRAMEWORKS, DIGITAL TWINS II -->
+<!-- Room N, 05.11, 11:30-13:00 | Chair: Roberto Lampariello | 2nd: David Meyersieck -->
+<div class="room-col room-n">
+    <div class="room-header">Room N</div>
+    <div class="session-title">TS32: Robotic Testing Facilities, Simulation Frameworks, Digital Twins II</div>
+    <div class="session-chairs">
+        <span class="chair-label">Chair:</span> <span class="chair-name">Roberto Lampariello</span>
+        &nbsp;·&nbsp; <span class="chair-label">2nd Chair:</span> <span class="chair-name">David Meyersieck</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">11:30–11:45</span>
+        <span class="event-title">Procedural Synthesis of High-Resolution Lunar Terrains for Robotic Exploration</span>
+        <span class="event-speaker">Giovanni Pio Parracino</span>
+        <span class="event-inst">Politecnico di Milano</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">11:45–12:00</span>
+        <span class="event-title">Parametric Discrete Element Method Study and an Advanced Method for Estimating Added-Mass Effect toward Dynamic Granular Modeling</span>
+        <span class="event-speaker">Rio Makino</span>
+        <span class="event-inst">Tokyo University of Agriculture and Technology</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">12:00–12:15</span>
+        <span class="event-title">Validating the MoonRanger Lunar Rover's State Estimator</span>
+        <span class="event-speaker">Tushaar Jain</span>
+        <span class="event-inst">Carnegie Mellon University</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">12:15–12:30</span>
+        <span class="event-title">Digital Twin-Centric Payload Logistics with Autonomous Robotic Verification for Commercial Space Stations</span>
+        <span class="event-speaker">Shriabhay Shriharsha</span>
+        <span class="event-inst">Monash University</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">12:30–12:45</span>
+        <span class="event-title">mjorbit: A Simulation Framework for Space Robotics</span>
+        <span class="event-speaker">John Zhang</span>
+        <span class="event-inst">MIT</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item empty-slot">
+        <span class="event-time">12:45–13:00</span>
+        <span class="event-title">– no talk –</span>
+    </div>
+</div>
+
+                <!-- Room S - WS1A/WS1B (continued) -->
+                <div class="room-col room-s">
+                    <div class="room-header">Room S</div>
+                    <div style="padding: 10px; text-align: center; color: var(--gray);">
+                        WS1A/WS1B continues (09:30–13:00)
+                    </div>
+                </div>
+
+                <!-- Room T - WS2A/WS2B (continued) -->
+                <div class="room-col room-t">
+                    <div class="room-header">Room T</div>
+                    <div style="padding: 10px; text-align: center; color: var(--gray);">
+                        WS2A/WS2B continues (09:30–13:00)
+                    </div>
+                </div>
+
+                <!-- Room R - WS3A/WS3B (continued) -->
+                <div class="room-col room-r">
+                    <div class="room-header">Room R</div>
+                    <div style="padding: 10px; text-align: center; color: var(--gray);">
+                        WS3A/WS3B continues (09:30–13:00)
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== KEYNOTE IV ===== -->
+        <div class="timeslot">
+            <div class="timeslot-header">
+                <span class="time-badge">14:00 – 14:30</span>
+                <span>Keynote</span>
+            </div>
+            <div class="parallel-sessions grid-1">
+                <div class="room-col room-pq">
+                   <!-- KEYNOTE IV -->
+<div class="keynote-card">
+    <div class="card-label">Keynote IV</div>
+    <div class="card-time">Thu 05.11.2026 · 14:00 – 14:30 · Room P+Q</div>
+    <div class="card-title">Maximizing Robot Performance on Exploration Missions</div>
+    <div class="card-speaker">Julie Townsend</div>
+    <div class="card-inst">Robotics Systems Engineer, NASA JPL</div>
+</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== WORKSHOPS AFTERNOON + TECHNICAL SESSIONS ===== -->
+        <div class="timeslot">
+            <div class="timeslot-header">
+                <span class="time-badge">14:30 – 16:00</span>
+                <span>Workshops & Technical Sessions</span>
+            </div>
+            <div class="parallel-sessions grid-6">
+                <!-- Room P+Q - TS33 -->
+                <div class="room-col room-pq">
+                    <div class="room-header">Room P+Q</div>
+                    <div class="session-title">TS33: Mission Planning + Orbital/Planetary Missions I</div>
+<div class="session-chairs">
+    <span class="chair-label">Chair:</span> <span class="chair-name">Carol Martinez Luna</span>
+    &nbsp;·&nbsp; <span class="chair-label">2nd Chair:</span> <span class="chair-name">Thierry Peynot</span>
+</div>
+                    <div class="event-item">
+                        <span class="event-time">14:30–14:45</span>
+                        <span class="event-title">He3-Seeker: Robotic Information Planning for Lunar Helium-3 Distribution Mapping</span>
+                        <span class="event-speaker">Yuchen Li</span>
+                        <span class="event-inst">Technical University of Munich</span>
+                        <span class="tag tag-isparo">iSpaRo</span>
+                    </div>
+    <div class="event-item">
+                        <span class="event-time">14:45–15:00</span>
+                        <span class="event-title">Field Testing of the ispace Tenacious Lunar Rover Across Multi-Terrain Analog Sites</span>
+                        <span class="event-speaker">Dr Philippe Ludivig</span>
+                        <span class="event-inst">ispace</span>
+                        <span class="tag tag-isairas">i-SAIRAS</span>
+                    </div>
+    <div class="event-item">
+                        <span class="event-time">15:00–15:15</span>
+                        <span class="event-title">Design of the Robotic Servicing of Geosynchronous Satellites (RSGS) Robotic Satellite Servicer</span>
+                        <span class="event-speaker">Dr Carl Henshaw</span>
+                        <span class="event-inst">US Naval Research Laboratory</span>
+                        <span class="tag tag-isairas">i-SAIRAS</span>
+                    </div>
+    <div class="event-item">
+                        <span class="event-time">15:15–15:30</span>
+                        <span class="event-title">A System-Level MBSE Approach to Future Lunar Surface Transportation Logistics</span>
+                        <span class="event-speaker">Rael Taylor-Sezgin</span>
+                        <span class="event-inst">Cranfield University / European Space Agency</span>
+                        <span class="tag tag-isairas">i-SAIRAS</span>
+                    </div>
+    <div class="event-item">
+                        <span class="event-time">15:30–15:45</span>
+                        <span class="event-title">Multi-Objective Graph-Based Path Planning Using Decomposition Methods for Planetary Exploration Rovers</span>
+                        <span class="event-speaker">Dr Abigail Breitfeld</span>
+                        <span class="event-inst">Carnegie Mellon University</span>
+                        <span class="tag tag-isparo">iSpaRo</span>
+                    </div>
+    <div class="event-item">
+                        <span class="event-time">15:45–16:00</span>
+                        <span class="event-title">D-Spine: A Deployable Tensegrity-Based Mechanism with Anisotropic Torsional Stiffness for Lunar Surface Applications</span>
+                        <span class="event-speaker">Chiranthan Krishnappa</span>
+                        <span class="event-inst">The University of Osaka</span>
+                        <span class="tag tag-isairas">i-SAIRAS</span>
+                    </div>
+                </div>
+
+                <!-- Room M - TS34 -->
+                <div class="room-col room-m">
+                    <div class="room-header">Room M</div>
+                    <div class="session-title">TS34: Perception/Vision Sensors I</div>
+<div class="session-chairs">
+    <span class="chair-label">Chair:</span> <span class="chair-name">Riccardo Giubilato</span>
+    &nbsp;·&nbsp; <span class="chair-label">2nd Chair:</span> <span class="chair-name">Ferdinand Elhardt</span>
+</div>
+                    <div class="event-item">
+                        <span class="event-time">14:30–14:45</span>
+                        <span class="event-title">Analysis of Stereo Matching Methods for Thermal Infrared Stereo Vision-Based Motion Estimation of Uncooperative Spacecraft</span>
+                        <span class="event-speaker">Toma Takahashi</span>
+                        <span class="event-inst">Tohoku University</span>
+                        <span class="tag tag-isparo">iSpaRo</span>
+                    </div>
+    <div class="event-item">
+                        <span class="event-time">14:45–15:00</span>
+                        <span class="event-title">ECLIPSE: Event-Based Crater-Referenced Lunar Navigation and Landing Site Assessment under Challenging Illumination Conditions</span>
+                        <span class="event-speaker">Atakan Durmaz</span>
+                        <span class="event-inst">METU-Turkiye, Ankara</span>
+                        <span class="tag tag-isairas">i-SAIRAS</span>
+                    </div>
+    <div class="event-item">
+                        <span class="event-time">15:00–15:15</span>
+                        <span class="event-title">A Minimal Optical-Flow Representation for Vision-Based Tactile Rotation Classification in Robotic Manipulation Across Gravity Domains</span>
+                        <span class="event-speaker">Oscar Martinez-Bernal</span>
+                        <span class="event-inst">University of Luxembourg</span>
+                        <span class="tag tag-isparo">iSpaRo</span>
+                    </div>
+    <div class="event-item">
+                        <span class="event-time">15:15–15:30</span>
+                        <span class="event-title">Evaluating Depth-Augmented Visual Features for Cross-Dataset Lunar Traversability Estimation</span>
+                        <span class="event-speaker">Dr Bartosz Ptak</span>
+                        <span class="event-inst">Poznań University of Technology</span>
+                        <span class="tag tag-isparo">iSpaRo</span>
+                    </div>
+    <div class="event-item">
+                        <span class="event-time">15:30–15:45</span>
+                        <span class="event-title">The Unexplored Potential of Single-Photon Imaging in Space Robotics</span>
+                        <span class="event-speaker">Prof. David Rodríguez</span>
+                        <span class="event-inst">University of Malaga</span>
+                        <span class="tag tag-isairas">i-SAIRAS</span>
+                    </div>
+    <div class="event-item">
+                        <span class="event-time">15:45–16:00</span>
+                        <span class="event-title">A Symmetry-Based Observer for Relative Navigation of Orbital Modules</span>
+                        <span class="event-speaker">Rishav Mani Sharma</span>
+                        <span class="event-inst">University of Würzburg</span>
+                        <span class="tag tag-isparo">iSpaRo</span>
+                    </div>
+                </div>
+
+                <!-- TS35: Robotic Testing Facilities, Simulation Frameworks, Digital Twins III -->
+<!-- Room N, 05.11, 14:30-16:00 | Chair: Robert Stützer | 2nd: Kenji Nagaoka -->
+<div class="room-col room-n">
+    <div class="room-header">Room N</div>
+    <div class="session-title">TS35: Robotic Testing Facilities, Simulation Frameworks, Digital Twins III</div>
+    <div class="session-chairs">
+        <span class="chair-label">Chair:</span> <span class="chair-name">Robert Stützer</span>
+        &nbsp;·&nbsp; <span class="chair-label">2nd Chair:</span> <span class="chair-name">Kenji Nagaoka</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">14:30–14:45</span>
+        <span class="event-title">Ground Validation of Contact-Aware Intra-Vehicular Mobile Manipulation for Astronaut Task Support</span>
+        <span class="event-speaker">Dr Akihiko Honda</span>
+        <span class="event-inst">Japan Aerospace Exploration Agency</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">14:45–15:00</span>
+        <span class="event-title">Distributed Software Infrastructure for Future Space Systems</span>
+        <span class="event-speaker">André Kupetz</span>
+        <span class="event-inst">RIF e.V.</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">15:00–15:15</span>
+        <span class="event-title">A Real-Time-Capable Star Tracker Sensor Model for Ground-Based Verification of On-Orbit Servicing Applications</span>
+        <span class="event-speaker">Tobias Paul Hermann Kamp</span>
+        <span class="event-inst">Institute of Robotics and Mechatronics / German Aerospace Center (DLR)</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">15:15–15:30</span>
+        <span class="event-title">A Reproducible Reconstruction and Evaluation Framework for Photorealistic Lunar Analog Scene Reconstruction Toward Digital Twins</span>
+        <span class="event-speaker">Antar Mazumder</span>
+        <span class="event-inst">Colorado School of Mines, Golden, CO, US</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">15:30–15:45</span>
+        <span class="event-title">How Time-Triggered Architectures and TTEthernet Enable Model-Based Design and Deterministic Simulation Frameworks for Safety-Critical Control Applications</span>
+        <span class="event-speaker">János Bezsilla</span>
+        <span class="event-inst">TTTECH Computertechnik AG</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">15:45–16:00</span>
+        <span class="event-title">Adapting Spherical Air Bearings for Accessible Free-Floating Space Robotics Testing</span>
+        <span class="event-speaker">Matthew Deans</span>
+        <span class="event-inst">University of Glasgow</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+</div>
+
+                <!-- Room S - WS4A/WS4B -->
+                <div class="room-col room-s">
+                    <div class="room-header">Room S</div>
+                    <div class="workshop-card">
+                        <div class="card-label">WS4A/WS4B · Afternoon Session</div>
+                        <div class="card-time">14:30 – 18:00</div>
+                        <div class="card-title">Enabling Modularity and Interoperability in Space Robotics</div>
+                        <div class="card-organizers">
+                            <strong>Organizers:</strong> Mini Chakravarthini Rai (Orbit Rise), Marco De Stefano (DLR), Manu Harikrishnan Nair (University of Manchester)
+                        </div>
+                        <div class="card-abstract">
+                            Scaling in-space missions into commercial services requires a new generation of autonomous robots capable of operating across diverse platforms, missions, and service providers. This vision depends on embedding modularity and interoperability into the design, development, and operation of space robotic systems and supporting infrastructure. Despite significant advances in robotic manipulation, autonomy, and servicing technologies, the lack of common interfaces, standards, and interoperable architectures remains a key barrier to scalability and commercial adoption. This workshop will address technical, operational, and regulatory challenges, and explore opportunities for standardization and cross-sector collaboration to enable scalable, cost-effective, and sustainable in-space robotic ecosystems.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Room T - WS5A/WS5B -->
+                <div class="room-col room-t">
+                    <div class="room-header">Room T</div>
+                    <div class="workshop-card">
+                        <div class="card-label">WS5A/WS5B · Afternoon Session</div>
+                        <div class="card-time">14:30 – 18:00</div>
+                        <div class="card-title">1st Workshop on Multi-Agent Systems Strategies for Space (MASS)</div>
+                        <div class="card-organizers">
+                            <strong>Organizers:</strong> Amrita Suresh (University of Bremen), Mehmed Yüksel (DFKI), Raul Dominguez (DFKI), Manuel Meder (DFKI)
+                        </div>
+                        <div class="card-abstract">
+                            The workshop aims to bring together researchers, facilitate collaborations, and to discuss future directions in multi-agent systems for space applications. The design and cooperative operation of different variations of multi-agent systems (MAS) in a challenging environment within the described setup are the core questions to be discussed within the MASS workshop. Strategies for multi-agent systems can tackle fields like planning, exploration, distributed communication and appear to particularly benefit from advancement in the field of artificial intelligence, as well as modern approaches to autonomous collaboration in space. The insights and outcomes are intended to benefit the robotics community by advancing MAS methods applicable for space and with potential transfer to terrestrial applications.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Room R - WS6A/WS6B -->
+                <div class="room-col room-r">
+                    <div class="room-header">Room R</div>
+                    <div class="workshop-card">
+                        <div class="card-label">WS6A/WS6B · Afternoon Session</div>
+                        <div class="card-time">14:30 – 18:00</div>
+                        <div class="card-title">Special Session Topic Group on Space Robotics – euRobotics</div>
+                        <div class="card-organizers">
+                            <strong>Organizers:</strong> Reinhard Lafrenz (euRobotics), Javier Luque (euRobotics), Miguel Olivares (University of Luxembourg), Carlos Perez del Pulgar (University of Malaga)
+                        </div>
+                        <div class="card-abstract">
+                            The goal and scope of the Space Robotics topic group is to influence and drive the research, development and operative deployment of robotics in Space. We do so by organizing workshops to connect stakeholders and discuss challenges, success stories and next steps between domains and throughout value chains. Moreover, we coordinate input from the Space Robotics robotics community in Europe to highlight needs, possibilities and challenges regarding in-space activities.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== TECHNICAL SESSIONS 16:00-17:30 ===== -->
+        <div class="timeslot">
+            <div class="timeslot-header">
+                <span class="time-badge">16:30 – 18:00</span>
+                <span>Technical Sessions</span>
+            </div>
+            <div class="parallel-sessions grid-6">
+                <!-- Room P+Q - TS36 -->
+                <div class="room-col room-pq">
+                    <div class="room-header">Room P+Q</div>
+                    <div class="session-title">TS36: Mission Planning + Orbital/Planetary Missions II</div>
+<div class="session-chairs">
+    <span class="chair-label">Chair:</span> <span class="chair-name">Caroline Specht</span>
+    &nbsp;·&nbsp; <span class="chair-label">2nd Chair:</span> <span class="chair-name">Keenan Albee</span>
+</div>
+                    <div class="event-item">
+                        <span class="event-time">16:30–16:45</span>
+                        <span class="event-title">DIANA-Software: An Integrated Software Ecosystem for Planetary Rover Development, Testing and Field Operations</span>
+                        <span class="event-speaker">Dr Anna Roma</span>
+                        <span class="event-inst">Politecnico di Torino / Team DIANA</span>
+                        <span class="tag tag-isairas">i-SAIRAS</span>
+                    </div>
+    <div class="event-item">
+                        <span class="event-time">16:45–17:00</span>
+                        <span class="event-title">RoughSense: Lightweight Terrain-Induced Rover Vibration Prediction Using Point Clouds and IMU Feedback</span>
+                        <span class="event-speaker">Dr.-Ing. Gabriel Garcia</span>
+                        <span class="event-inst">University of Luxembourg / SnT - SpaceR</span>
+                        <span class="tag tag-isparo">iSpaRo</span>
+                    </div>
+    <div class="event-item">
+                        <span class="event-time">17:00–17:15</span>
+                        <span class="event-title">Multi-Agent Constellation Network Coordination for Composite Earth Observation Services</span>
+                        <span class="event-speaker">Fabrizio Maccari</span>
+                        <span class="event-inst">Politecnico di Milano</span>
+                        <span class="tag tag-isairas">i-SAIRAS</span>
+                    </div>
+    <div class="event-item">
+                        <span class="event-time">17:15–17:30</span>
+                        <span class="event-title">LunarCobot: Microrover Technologies for Multi-Robot Operation on the Lunar Surface</span>
+                        <span class="event-speaker">Moritz Gewehr</span>
+                        <span class="event-inst">University of Stuttgart / Institute of Space Systems</span>
+                        <span class="tag tag-isairas">i-SAIRAS</span>
+                    </div>
+    <div class="event-item">
+                        <span class="event-time">17:30–17:45</span>
+                        <span class="event-title">Evaluation of Accumulated Angular Momentum in Combined Service and Target Spacecraft Configurations for On-Orbit Servicing</span>
+                        <span class="event-speaker">Kenichiro Takahashi</span>
+                        <span class="event-inst">Institute of Science Tokyo</span>
+                        <span class="tag tag-isparo">iSpaRo</span>
+                    </div>
+    <div class="event-item">
+                        <span class="event-time">17:45–18:00</span>
+                        <span class="event-title">NEUROSPACE TACHELES on Artemis 2: Qualifying Core Lunar Rover Electronics and Advancing a Unified Platform for Earth, Orbit, and Moon</span>
+                        <span class="event-speaker">Maximilian von Unwerth</span>
+                        <span class="event-inst">NEUROSPACE GmbH</span>
+                        <span class="tag tag-isairas">i-SAIRAS</span>
+                    </div>
+                </div>
+
+               <!-- TS37: PERCEPTION/VISION SENSORS II -->
+<!-- Room M, 05.11, 16:30-18:00 | Chair: Carol Martinez Luna | 2nd: Adam Kaczmarczyk -->
+<div class="room-col room-m">
+    <div class="room-header">Room M</div>
+    <div class="session-title">TS37: Perception/Vision Sensors II</div>
+    <div class="session-chairs">
+        <span class="chair-label">Chair:</span> <span class="chair-name">Carol Martinez Luna</span>
+        &nbsp;·&nbsp; <span class="chair-label">2nd Chair:</span> <span class="chair-name">Adam Kaczmarczyk</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">16:30–16:45</span>
+        <span class="event-title">An AI-Driven Multi-Camera Autonomous Segmentation and Tracking (MAST) Framework for Safe Cargo Transfer</span>
+        <span class="event-speaker">Dr Sriramya Bhamidipati and Amir Rahmani</span>
+        <span class="event-inst">NASA Jet Propulsion Laboratory</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">16:45–17:00</span>
+        <span class="event-title">ExtremeLunar: A Dataset and Benchmark for Lunar South-Pole Rock-Segmentation Degradation</span>
+        <span class="event-speaker">Jiayu He</span>
+        <span class="event-inst">King's College London</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">17:00–17:15</span>
+        <span class="event-title">Efficacy of Monocular Depth Estimation in Lunar Environments</span>
+        <span class="event-speaker">Dr Michael Lanighan</span>
+        <span class="event-inst">TRACLabs Inc</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">17:15–17:30</span>
+        <span class="event-title">Clock Synchronization and Antenna Delay Estimation for UWB-based Lunar Rover Networks</span>
+        <span class="event-speaker">Alexander James Becoy</span>
+        <span class="event-inst">Delft University of Technology</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">17:30–17:45</span>
+        <span class="event-title">Risk-Aware RGB-D Terrain Perception for Embedded Lunar Rover Traversability Assessment in Lunar Simulation</span>
+        <span class="event-speaker">Raihana Shams Islam Antara</span>
+        <span class="event-inst">Kyushu Institute of Technology</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item empty-slot">
+        <span class="event-time">17:45–18:00</span>
+        <span class="event-title">– no talk –</span>
+    </div>
+</div>
+
+               <!-- TS38: ROBOTIC TESTING FACILITIES, SIMULATION FRAMEWORKS, DIGITAL TWINS IV -->
+<!-- Room N, 05.11, 16:30-18:00 | Chair: Neal Y. Lii | 2nd: Andre Fonseca Prince -->
+<div class="room-col room-n">
+    <div class="room-header">Room N</div>
+    <div class="session-title">TS38: Robotic Testing Facilities, Simulation Frameworks, Digital Twins IV</div>
+    <div class="session-chairs">
+        <span class="chair-label">Chair:</span> <span class="chair-name">Neal Y. Lii</span>
+        &nbsp;·&nbsp; <span class="chair-label">2nd Chair:</span> <span class="chair-name">Andre Fonseca Prince</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">16:30–16:45</span>
+        <span class="event-title">High Fidelity Hardware-in-Loop Simulation of Autonomous Spacecraft Rendezvous and Docking using Dual-Robot Platform Track</span>
+        <span class="event-speaker">Sri Aditya Deevi</span>
+        <span class="event-inst">Indian Space Research Organization</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">16:45–17:00</span>
+        <span class="event-title">Dynamic Characterization of the Motion Suspension System for Space Manipulator Gravity Offloading</span>
+        <span class="event-speaker">Ferdinand Elhardt</span>
+        <span class="event-inst">German Aerospace Center (DLR)</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">17:00–17:15</span>
+        <span class="event-title">Physics-Based Optical Crosstalk Simulation for Operational Optimization of Multi-Lidar Systems within the ViTOS Testbed</span>
+        <span class="event-speaker">Dr.-Ing. Jörn Thieling</span>
+        <span class="event-inst">RWTH Aachen (MMI)</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">17:15–17:30</span>
+        <span class="event-title">Study on High-Precision Horizontal Thrust Control by Center of Mass Shift on an Air Bearing Table</span>
+        <span class="event-speaker">Itsuki Fujiwara</span>
+        <span class="event-inst">The University of Tokyo</span>
+        <span class="tag tag-isparo">iSpaRo</span>
+    </div>
+    <div class="event-item">
+        <span class="event-time">17:30–17:45</span>
+        <span class="event-title">Development of C2Dyn: A Contact-and-Capture Dynamics Test Platform for On-Orbit Servicing</span>
+        <span class="event-speaker">Yuki Ikeda</span>
+        <span class="event-inst">Japan Aerospace Exploration Agency</span>
+        <span class="tag tag-isairas">i-SAIRAS</span>
+    </div>
+    <div class="event-item empty-slot">
+        <span class="event-time">17:45–18:00</span>
+        <span class="event-title">– no talk –</span>
+    </div>
+</div>
+
+                <!-- Room S - WS4A/WS4B (continued) -->
+                <div class="room-col room-s">
+                    <div class="room-header">Room S</div>
+                    <div style="padding: 10px; text-align: center; color: var(--gray);">
+                        WS4A/WS4B continues (14:30–18:00)
+                    </div>
+                </div>
+
+                <!-- Room T - WS5A/WS5B (continued) -->
+                <div class="room-col room-t">
+                    <div class="room-header">Room T</div>
+                    <div style="padding: 10px; text-align: center; color: var(--gray);">
+                        WS5A/WS5B continues (14:30–18:00)
+                    </div>
+                </div>
+
+                <!-- Room R - WS6A/WS6B (continued) -->
+                <div class="room-col room-r">
+                    <div class="room-header">Room R</div>
+                    <div style="padding: 10px; text-align: center; color: var(--gray);">
+                        WS6A/WS6B continues (14:30–18:00)
+                    </div>
+                </div>
+            </div>
+        </div>
+  
+
+<!-- ===== SOCIAL PROGRAMME (19:00–23:00) ===== -->
+<div class="timeslot">
+    <div class="timeslot-header">
+        <span class="time-badge">19:00 – 23:00</span>
+        <span>Social Programme</span>
+    </div>
+    <div class="parallel-sessions grid-1">
+        <div class="room-col social">
+            <div class="room-header">Social Programme</div>
+            <div class="social-event">
+                <h4>🍺 Brewery – Stapelhaus Köln</h4>
+                <p>Enjoy a relaxed evening at a traditional Cologne brewery with local beer and food.</p>
+            </div>
+        </div>
+    </div>
+</div>
+  </div>
+</div>
+
+<!-- ============ DAY 4: FRIDAY (LABTOUR) ============ -->
+<div class="page">
+    <div class="day" id="labtour">
+        <div class="day-header">
+            <div class="day-num">4</div>
+            <div class="day-label">Friday, 06 November 2026</div>
+        </div>
+
+        <div class="labtour-card">
+            <h3>🚀 DLR Labtour</h3>
+            <p><strong>Status: </strong><span style="color:#c0392b;font-weight:700;">Fully booked</span></p>
+            <p><strong>Time: </strong>08:00 – 14:00</p>
+            <p><strong>Bus Transfer: </strong><a href="https://maps.app.goo.gl/SEDpQqnXKtx8qwcY6" class="url" target="_blank">Meeting Point: Barmer Street (Barmer Straße), Cologne </a>(in front of the Adina Hotel, near to Confex Entrance)</p>
+            <p><strong>Guided Tour: </strong>to the DLR and ESA Premises in Cologne with selected DLR/ESA institutes and research facilities, including:</p>
+            <ul>
+                <li>MUSC (Microgravity User Support Center)</li>
+                <li>:envihab (Environmental Habitat)</li>
+                <li>Solar furnace</li>
+                <li>LUNA Analog Facility</li>
+				<li>ESA European Astronaut Centre (EAC)</li>
+            </ul>
+            <p style="margin-top:15px;"><strong>Schedule:</strong></p>
+            <ul>
+                <li><strong>08:00</strong> Meeting point: Barmer Straße, Cologne (in front of the Adina Hotel, near Confex entrance)</li>
+                <li><strong>08:20</strong> Bus departure and transfer to the DLR premises in Cologne</li>
+                <li><strong>09:30</strong> Arrival at ESA-EAC, split into groups; guided tours to 4 points of interest on the EAC &amp; DLR premises</li>
+                <li><strong>12:50</strong> End of the visit in the Entrance Hall of EAC</li>
+                <li><strong>13:00</strong> Bus departure to Köln-Wahn railway station and/or return transfer to Barmer Straße</li>
+                <li><strong>14:00</strong> Arrival at Barmer Straße, Cologne</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
