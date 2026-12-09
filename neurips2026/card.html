@@ -1,0 +1,93 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>NeurIPS 2026 · Card View</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#dcded6;color:#20291e;font:16px system-ui,sans-serif}main{position:relative;max-width:540px;margin:auto;height:100vh;height:100dvh;background:#faf9f1;display:flex;flex-direction:column;overflow:hidden}header,footer,nav,.meta,.actions,.bottom{display:flex;align-items:center}header{padding:max(14px,env(safe-area-inset-top)) 22px 14px;justify-content:space-between;border-bottom:1px solid #cccec1;gap:10px}header strong{font:bold 21px Georgia,serif;letter-spacing:-1px}header small,.meta,.count{font:12px ui-monospace,monospace;letter-spacing:.05em}header small{border-left:1px solid #b9beaf;margin-left:10px;padding-left:10px}.hdr-links{display:flex;align-items:center;gap:6px}.hdr-link{font-size:12px;font-weight:600;color:#2d4c2a;background:#f2f3e8;border:1px solid #b4bca8;border-radius:999px;padding:5px 10px;text-decoration:none;white-space:nowrap}.hdr-link:hover{background:#dceabb;border-color:#688055}button,a{font:inherit;color:inherit}button{cursor:pointer;border:0;background:transparent}button:disabled{opacity:.25}nav{padding:10px 16px;gap:4px;flex-wrap:nowrap;overflow-x:auto}nav button{border-radius:20px;font-size:13px;padding:9px 12px;white-space:nowrap}nav [aria-pressed=true]{background:#253522;color:#fff}.stage{flex:1;min-height:0;overflow:hidden;position:relative}.card{height:100%;padding:0 24px 12px;display:flex;flex-direction:column;touch-action:pan-y}.meta{justify-content:space-between;margin-top:4px;color:#425340;flex-shrink:0}.reader{margin:0;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}.reader h1{font:500 clamp(27px,7.3vw,44px)/1.08 Georgia,'Times New Roman',serif;letter-spacing:-.035em;margin:10px 0 8px;overflow-wrap:anywhere;text-wrap:pretty}.reader p{font-size:14px;color:#52604e;margin:0 0 14px;line-height:1.45}.actions{gap:8px;margin-top:9px}.actions button{border:1px solid #a6ae9c;border-radius:24px;padding:10px 16px;font-size:14px}.actions button:first-child{background:#243522;color:white}.bottom{margin-top:12px;justify-content:center;gap:6px;font-size:12px;color:#65745e}footer{border-top:1px solid #cccec1;padding:6px 19px max(6px,env(safe-area-inset-bottom));gap:8px}.count{flex:1}footer button,.close{width:44px;height:44px;font-size:22px}dialog{border:0;border-radius:16px;padding:22px;max-width:min(490px,96vw);max-height:85dvh;color:inherit;background:#faf9f1}dialog::backdrop{background:#12221282}dialog h2{font:30px/1.13 Georgia,serif}dialog p{line-height:1.6}dialog .close{float:right}dialog a{display:inline-block;padding:10px 0}.empty,.loading{padding:28px 24px;color:#425340;font-size:14px}.saved{background:#dceabb}
+.controls{display:flex;gap:8px;padding:0 20px 12px}.controls select,.controls button,.empty button{background:#f2f3e8;border:1px solid #b4bca8;border-radius:8px;font:inherit;font-size:14px;padding:9px 10px;color:inherit}.controls select{min-width:0;flex:1}.controls button[aria-pressed=true]{background:#dceabb;border-color:#688055}.tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px;font-size:12px;color:#65745e}.tags button{font-size:12px;font-weight:500;color:#2d4c2a;background:#eaf0df;border:1px solid #cdd8be;border-radius:999px;white-space:nowrap;padding:3px 9px;text-decoration:none}.tags:empty{display:none}
+.facts{margin:0 0 12px;padding:14px 0 0;border-top:1px solid #ccd2c5;display:grid;grid-template-columns:6.4em minmax(0,1fr);gap:9px 8px;font-size:13px;line-height:1.5}.facts dt{color:#53624e;font-weight:600}.facts dd{margin:0;overflow-wrap:anywhere}
+.tldr-box{background:#f1f3e6;border:1px solid #d7ddc9;border-left:3px solid #3a5c37;border-radius:10px;padding:10px 13px;margin:0 0 14px}.tldr-label{display:inline-block;font:700 11px ui-monospace,monospace;letter-spacing:.08em;color:#3a5c37;margin-bottom:4px}.reader .tldr-box p,dialog .tldr-box p{margin:0;font-size:14px;line-height:1.58;color:#20291e;word-break:keep-all;overflow-wrap:anywhere}.dialog-tldr{margin:12px 0 16px}
+@media(max-width:360px){nav{gap:0;padding-inline:10px}nav button{padding-inline:9px}}@media(max-height:670px){.controls{padding-bottom:7px}.tags button{padding-block:2px}}@media(max-height:630px){.bottom{display:none}.meta{margin-top:2px}.reader h1{font-size:26px}}
+</style><main><header><div><a href="../" style="text-decoration:none"><strong>NeurIPS 2026</strong></a><small>CARD VIEW</small></div><div class="hdr-links"><a class="hdr-link" href="./">Explorer ↗</a></div></header><nav aria-label="논문 필터"></nav><section class="controls" aria-label="탐색 설정"><select id="topic" aria-label="논문 주제"></select><button id="random" aria-pressed="true">✓ 랜덤 보기</button></section><div class="stage"><div class="loading" id="loading" role="status">논문 6,696편과 한국어 요약을 불러오는 중…</div><article class="card" style="display:none"><div class="meta"><b id="type"></b><span id="city"></span></div><div class="reader"><h1></h1><div class="tags" aria-label="논문 주제"></div><p id="authors"></p><section class="tldr-box" id="tldr-card" aria-label="한국어 요약"><span class="tldr-label">TL;DR</span><p id="tldr"></p></section><dl class="facts"><dt>소속 기관</dt><dd id="institutions"></dd><dt>공식 트랙</dt><dd id="track"></dd><dt>공식 세션</dt><dd id="sessions"></dd></dl></div><div class="actions"><button id="detail">초록 읽기 ↗</button><button id="save"></button></div><div class="bottom">↕ 위아래로 스와이프</div></article><div class="empty" hidden><p>이 조건에 맞는 논문이 없습니다.</p><button id="reset">전체 논문 보기</button></div></div><footer><span class="count" aria-live="polite"></span><button id="prev" aria-label="이전 논문" disabled>↑</button><button id="next" aria-label="다음 논문" disabled>↓</button></footer></main>
+<dialog><button class="close" aria-label="닫기">×</button><h2></h2><p class="by"></p><section class="tldr-box dialog-tldr" aria-label="한국어 요약"><span class="tldr-label">TL;DR</span><p class="tldr-text"></p></section><p class="abstract" lang="en"></p><a target="_blank" rel="noopener">공식 논문 페이지 ↗</a></dialog>
+<script>
+const $=s=>document.querySelector(s);
+const tabs=['전체','Oral','Spotlight','Poster','저장됨'];
+const topicNames={llm:'언어 모델',reasoning:'추론·계획',agents:'에이전트·도구 사용',memory:'메모리·장문 맥락',robotics:'로보틱스·체화 AI',world:'월드 모델·시뮬레이션',spatial:'3D·공간 지능',rl:'강화학습',vision:'비전·멀티모달',generative:'생성·확산 모델',data:'데이터·평가',safety:'안전·강건성·정렬',efficiency:'효율화·압축',theory:'이론·최적화',graphs:'그래프·관계 학습',science:'과학·헬스케어 AI',causal:'인과·불확실성',audio:'오디오·음성·음악'};
+let papers=[], filter='전체', list=[], pos=0, randomOrder=true, saved=new Set();
+try{saved=new Set(JSON.parse(localStorage.getItem('neurips2026-saved')||'[]'))}catch{}
+const topicMenu=$('#topic');
+topicMenu.add(new Option('모든 주제',''));
+for(const [id,label] of Object.entries(topicNames))topicMenu.add(new Option(label,id));
+topicMenu.add(new Option('주제 미분류','untagged'));
+for(const name of tabs){const b=document.createElement('button');b.textContent=name;b.onclick=()=>select(name);$('nav').append(b)}
+async function fetchGzipJson(url){
+ const r=await fetch(url);
+ if(!r.ok)throw new Error('HTTP '+r.status+' ('+url+')');
+ if(typeof DecompressionStream!=='undefined'){
+  return JSON.parse(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text());
+ }
+ throw new Error('이 브라우저는 gzip 압축 해제를 지원하지 않습니다. 최신 브라우저를 사용해 주세요.');
+}
+function select(name){
+ filter=name;pos=0;
+ const topic=topicMenu.value;
+ list=papers.filter(p=>{
+  const inTab=name==='전체'||(name==='저장됨'?saved.has(p.id):p.presentation_type.startsWith(name));
+  return inTab&&(!topic||(topic==='untagged'?p.topics.length===0:p.topics.includes(topic)));
+ });
+ if(randomOrder){
+  for(let i=list.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1));
+   [list[i],list[j]]=[list[j],list[i]];
+  }
+ }
+ for(const button of $('nav').children)button.setAttribute('aria-pressed',button.textContent===name);
+ $('#random').setAttribute('aria-pressed',randomOrder);
+ $('#random').textContent=randomOrder?'✓ 랜덤 보기':'⤨ 랜덤 보기';
+ render();
+}
+function render(){
+ const p=list[pos];$('.card').style.display=p?'flex':'none';$('.empty').hidden=!!p;
+ $('.count').textContent=(p?(pos+1).toLocaleString():'0')+' / '+list.length.toLocaleString();
+ $('#prev').disabled=pos<=0;$('#next').disabled=pos>=list.length-1;if(!p)return;
+ $('h1').textContent=p.title;$('#authors').textContent=p.authors.slice(0,3).join(', ')+(p.authors.length>3?' 외 '+(p.authors.length-3)+'명':'');
+ $('#tldr-card').hidden=!p.tldr;$('#tldr').textContent=p.tldr||'';
+ $('#type').textContent=p.presentation_type.toUpperCase();$('#city').textContent=p.locations.join(' · ');$('.reader').scrollTop=0;
+ $('#save').textContent=saved.has(p.id)?'✓ 저장됨':'＋ 저장';$('#save').classList.toggle('saved',saved.has(p.id));$('#save').setAttribute('aria-pressed',saved.has(p.id));
+ $('#institutions').textContent=p.institutions.join(' · ')||'소속 정보 미제공';
+ $('#track').textContent=p.track||'트랙 정보 미제공';
+ $('#sessions').textContent=p.sessions.join(' · ')||'세션 정보 미제공';
+ $('.tags').textContent=p.topics.length?'':'주제 미분류';
+ for(const id of p.topics){
+  const tag=document.createElement('button');tag.textContent='#'+topicNames[id];
+  tag.onclick=()=>{topicMenu.value=id;select(filter)};$('.tags').append(tag);
+ }
+}
+function move(delta){const n=pos+delta;if(n<0||n>=list.length)return;pos=n;render();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('.card').animate([{transform:'translateY('+delta*40+'px)',opacity:.55},{transform:'translateY(0)',opacity:1}],{duration:170})}
+topicMenu.onchange=()=>select(filter);
+$('#random').onclick=()=>{randomOrder=!randomOrder;select(filter)};
+$('#reset').onclick=()=>{topicMenu.value='';select('전체')};
+$('#next').onclick=()=>move(1);$('#prev').onclick=()=>move(-1);
+$('#save').onclick=()=>{const id=list[pos].id;if(saved.has(id))saved.delete(id);else saved.add(id);try{localStorage.setItem('neurips2026-saved',JSON.stringify([...saved]))}catch{}if(filter==='저장됨'){list=list.filter(p=>saved.has(p.id));pos=Math.max(0,Math.min(pos,list.length-1))}render()};
+$('#detail').onclick=()=>{const p=list[pos];$('dialog h2').textContent=p.title;$('.by').textContent=p.authors.join(', ');$('.dialog-tldr').hidden=!p.tldr;$('.tldr-text').textContent=p.tldr||'';$('.abstract').textContent=p.abstract||'등록된 초록이 없습니다.';$('dialog a').href=p.official;$('dialog').showModal()};$('.close').onclick=()=>$('dialog').close();
+let start=null;
+$('.card').addEventListener('touchstart',e=>{const t=e.touches[0],r=$('.reader');start=e.touches.length===1?{x:t.clientX,y:t.clientY,reader:r.contains(e.target),top:r.scrollTop,end:r.scrollHeight-r.clientHeight-r.scrollTop}:null},{passive:true});
+$('.card').addEventListener('touchend',e=>{if(!start)return;const s=start;start=null;const t=e.changedTouches[0],dy=t.clientY-s.y;if(Math.abs(dy)<42||Math.abs(dy)<Math.abs(t.clientX-s.x)*1.2)return;if(s.reader&&(dy<0?s.end:s.top)>2)return;move(dy<0?1:-1)},{passive:true});
+$('.card').addEventListener('touchcancel',()=>start=null);
+document.addEventListener('keydown',e=>{if($('dialog').open)return;if(['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();move(e.key==='ArrowDown'?1:-1)}});
+(async()=>{
+ try{
+  const [data,tldrs]=await Promise.all([fetchGzipJson('data.json.gz?v=20261019-neurips'),fetchGzipJson('tldrs.json.gz?v=20261209')]);
+  const rank={Oral:0,Spotlight:1,'Poster only':2};
+  papers=data.papers.filter(p=>p.coverage==='Current official listing').map(p=>({
+   id:p.id,title:p.title,authors:p.authors||[],abstract:p.abstract||'',official:p.official||'',
+   presentation_type:p.presentation_type||'Poster only',locations:p.locations||[],
+   institutions:p.institutions||[],track:p.track||'',sessions:p.sessions||[],
+   topics:Object.keys(p.tags||{}),tldr:tldrs[p.id]||''
+  })).sort((a,b)=>(rank[a.presentation_type]??3)-(rank[b.presentation_type]??3));
+  $('#loading').hidden=true;
+  select('전체');
+ }catch(e){
+  $('#loading').textContent='데이터를 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.';
+  console.error(e);
+ }
+})();
+</script></html>
