@@ -40,7 +40,7 @@ These figures cover contributed paper submissions, as reported in the official c
 
 ECCV 2026 and RSS 2026 publish accepted-paper lists (2,865 and 210 papers respectively), but no official submission totals or acceptance rates were found.
 
-The site is a static `index.html` hosted with GitHub Pages.
+The site is a static `index.html` hosted with GitHub Pages. When adding new conferences or updating the landing page, follow the APRL design and single-row card layout guidelines in [`AGENTS.md`](AGENTS.md).
 
 ## RiTA 2026 programme
 
