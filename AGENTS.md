@@ -18,7 +18,10 @@ Follow these guidelines whenever adding a new conference entry or editing `index
 
 ## 3. New Conference Card Checklist
 When adding a new conference to `index.html`:
-1. Add `<article class="card" data-title="<Conference Title>" data-date="YYYY-MM-DD">` inside `<section class="grid">` so `Time` and `Alphabetical` sorting keep working automatically.
+1. Add `<article class="card" data-scope="international|domestic" data-title="<Conference Title>" data-date="YYYY-MM-DD">` inside `<section class="grid">`:
+   - `data-scope="international"` for international conferences (e.g., ICRA, IROS, CoRL, NeurIPS, ICCAS, RiTA, SSRR, iSpaRo, etc.)
+   - `data-scope="domestic"` for Korean domestic conferences (e.g., ICROS, KRoC, etc.)
+   - Keeping `data-scope`, `data-title`, and `data-date` ensures the `All / International / Domestic (KR)` tabs, live badge counts, and `Time / Alphabetical` sorting all stay automatic.
 2. Give the card a `.mark` badge (uniform `min-width: 68px` keeps all conference titles vertically aligned). Reuse an existing `.mark.<venue>` gradient class or add a harmonious new one.
 3. Keep acceptance / programme counts factual and sourced; clearly distinguish programme counts from official acceptance rates.
 4. Sync all summary references:
