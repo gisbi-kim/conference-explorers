@@ -5,148 +5,612 @@
   const $ = id => document.getElementById(id);
   const html = (id, value) => { $(id).innerHTML = value; };
   const fmt = n => n.toLocaleString("en-US", {maximumFractionDigits: 2});
-  const pct = (a,b) => b ? (a>0&&a/b<0.0005?"<0.1%":(a/b*100).toFixed(1)+"%") : "—";
-  const ratio = (a,b) => b ? 100*a/b : 0;
-  const sum = (rows,fn) => rows.reduce((n,v)=>n+fn(v),0);
+  const pct = (a, b) => b ? (a > 0 && a / b < 0.0005 ? "<0.1%" : (a / b * 100).toFixed(1) + "%") : "—";
+  const ratio = (a, b) => b ? 100 * a / b : 0;
+  const sum = (rows, fn) => rows.reduce((n, v) => n + fn(v), 0);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const median = values => {
-    const a=values.slice().sort((x,y)=>x-y);
-    return a.length ? (a[Math.floor((a.length-1)/2)]+a[Math.floor(a.length/2)])/2 : 0;
+    const a = values.slice().sort((x, y) => x - y);
+    return a.length ? (a[Math.floor((a.length - 1) / 2)] + a[Math.floor(a.length / 2)]) / 2 : 0;
   };
-  const safe = v => String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
-  const norm = t => t.normalize("NFKC").toLowerCase().replace(/[-‐‑‒–—_/]+/g," ").replace(/\s+/g," ").trim();
-  const external = (url,label) => `<a href="${safe(url)}" target="_blank" rel="noopener">${safe(label)} ↗</a>`;
-  const fields = {robotics:"로보틱스",control:"제어·시스템",mobility:"자율주행·교통",vision:"컴퓨터 비전",graphics:"그래픽스·XR",geospatial:"공간정보",ml:"머신러닝"};
-  const core = ["ICRA","IROS","RSS","CoRL"];
+  const safe = v => String(v ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[c]);
+  const norm = t => t.normalize("NFKC").toLowerCase().replace(/[-‐‑‒–—_/]+/g, " ").replace(/\s+/g, " ").trim();
+  const external = (url, label) => `<a href="${safe(url)}" target="_blank" rel="noopener">${safe(label)} ↗</a>`;
+
+  const fields = {
+    robotics: "로보틱스", control: "제어·시스템", mobility: "자율주행·교통",
+    vision: "컴퓨터 비전", graphics: "그래픽스·XR", geospatial: "공간정보", ml: "머신러닝"
+  };
+  const core = ["ICRA", "IROS", "RSS", "CoRL"];
+  const modes = {titles: "제목 수", rows: "수록 건수", official: "채택 수", dgist: "DGIST 소속"};
+
+  const familyOrder = ["ai", "vision", "robot", "control", "space"];
+  const topicFamilies = {
+    top: "핵심 상위",
+    ai: "AI·파운데이션",
+    vision: "비전·생성·과학",
+    robot: "로봇·임바디드",
+    control: "제어·자율주행",
+    space: "공간·그래픽스·XR"
+  };
+  const familyColors = {
+    ai: "#6555c6",
+    vision: "#df7740",
+    robot: "#2474db",
+    control: "#128372",
+    space: "#237785",
+    kw: "#c25e0a"
+  };
+
+  // [family, label, posRegex, negRegexOrNull]
   const topics = [
-    ["SLAM",/\bslam\b|simultaneous locali[sz]ation and mapping|동시 위치 추정 및 지도/],
-    ["LiDAR",/\blidars?\b|라이다/],
-    ["위치 추정",/\blocali[sz]ation\b|위치\s?추정/],
-    ["내비게이션",/\bnavigat(?:e|es|ing|ion|ional)\b|내비게이션|자율\s?항법/],
-    ["경로 계획",/\b(?:path|motion|trajectory|route) planning\b|경로\s?계획|궤적\s?계획/],
-    ["자율주행",/\b(?:autonomous driving|self driving|autonomous vehicles?)\b|자율\s?주행/],
-    ["조작",/\b(?:manipulation|grasping|grasp|gripper|bimanual)\b|파지|양팔\s?로봇|로봇\s?조작/],
-    ["휴머노이드",/\bhumanoids?\b|휴머노이드/],
-    ["VLA",/\bvlas?\b|\bvision language actions?\b/],
-    ["VLM",/\b(?:vlms?|vision language models?)\b/],
-    ["LLM",/\b(?:llms?|large language models?)\b|거대\s?언어\s?모델/],
-    ["월드 모델",/\bworld models?\b|월드\s?모델/],
-    ["강화학습",/\b(?:reinforcement learning|rl)\b|강화\s?학습/],
-    ["확산 모델",/\bdiffusion\b|확산\s?모델/],
-    ["3D 재구성",/\b3d (?:scene |surface |object )?reconstruction\b|3차원\s?(?:재구성|복원)/],
-    ["Gaussian",/\b(?:3dgs|4dgs|gaussian splats?|gaussian splatting)\b/],
-    ["포인트 클라우드",/\bpoint ?clouds?\b|포인트\s?클라우드|점군/],
-    ["센서 융합",/\b(?:(?:multi ?)?sensor|multi ?modal|radar (?:camera|lidar)|camera (?:radar|lidar)|lidar (?:camera|radar)) fusion\b|센서\s?융합/],
-    ["물체 추적",/\b(?:(?:multi |single )?(?:object|target)|pedestrian|vehicle) track(?:ing|ers?)\b|(?:물체|객체|표적)\s?추적/],
-    ["원격탐사",/\b(?:remote sensing|earth observation|satellite imag(?:ery|es?|ing))\b|원격\s?탐사|위성\s?영상/],
-    ["사진측량",/\bphotogrammetr(?:y|ic|ically)\b|사진\s?측량/],
-    ["XR",/\b(?:[amvx]r|(?:augmented|mixed|virtual|extended) reality)\b|(?:가상|증강|혼합|확장)\s?현실/],
-    ["렌더링",/\brender(?:ing|ers?)\b|렌더링/],
-    ["디지털 트윈",/\bdigital twins?\b|디지털\s?트윈/]
+    // AI·파운데이션 (8)
+    ["ai", "LLM", /\b(?:llms?|large language models?|language models?)\b|거대\s?언어\s?모델|언어\s?모델/, null],
+    ["ai", "VLM·멀티모달", /\b(?:vlms?|mllms?|lvlms?|vision language models?|multimodal(?:ity)?|multi modal)\b|멀티모달|비전\s?언어/, null],
+    ["ai", "추론·CoT", /\b(?:reasoning|chain of thought|cot|deliberative|thinking models?)\b|추론/, null],
+    ["ai", "에이전트", /\b(?:agents?|agentic|multi agent)\b|에이전트|다중\s?에이전트/, /\b(?:contrast|chemical|therapeutic|cleaning|anesthetic|anticoagulant|blocking|infectious)\s+agents?\b/],
+    ["ai", "강화학습", /\b(?:reinforcement learning|rl|rlhf|rlvr|grpo|ppo|dpo|marl|q learning|actor critic|bandits?)\b|강화\s?학습/, null],
+    ["ai", "확산·Flow", /\b(?:diffusion models?|diffusion polic(?:y|ies)|diffusion transformer|latent diffusion|masked diffusion|discrete diffusion|score based|flow matching|rectified flow|diffuser|denoising diffusion|ddpm|ddim)\b|\bdiffusion\b(?!.*(?:\bmri\b|\btensor\b|\breaction\b|\bheat\b|\bthermal\b|\bmolecular\b|\banisotropic\b|\bchemical\b|\bopinion\b))|확산\s?모델/, /\b(?:diffusion mri|diffusion tensor|reaction diffusion|heat diffusion|thermal diffusion|opinion diffusion|anisotropic diffusion|molecular diffusion)\b/],
+    ["ai", "정렬·안전·해석", /\b(?:alignment|safety|safe\b|red teaming|jailbreak|hallucinat(?:ion|ions|ing)|interpretability|mechanistic|explainab(?:le|ility)|unlearning|watermark|privacy|differential privacy|adversarial|backdoor|fairness|guardrails?)\b|안전|설명\s?가능|해석\s?가능|프라이버시/, /\b(?:road|traffic|driving|collision|vehicle|pedestrian|control barrier|cbf)\s+safety\b/],
+    ["ai", "효율·적응", /\b(?:fine tun(?:e|ing|ed)|post training|lora|low rank|quantiz(?:ation|ed|ing)|pruning|distill(?:ation|ed|ing)|test time|training free|zero shot|few shot|in context|kv cache|token compression|speculative decoding|rag|retrieval augmented)\b|경량화|증류|양자화|파인튜닝/, null],
+
+    // 비전·생성·과학 (8)
+    ["vision", "이미지·비디오 생성", /\b(?:image|video|text to|audio to|talking|portrait|story|motion)\s+(?:generation|synthesis|editing|inpainting|animation)\b|\b(?:t2i|t2v|i2v|generative)\b|영상\s?생성|이미지\s?생성/, null],
+    ["vision", "비디오 이해", /\b(?:videos?|temporal|egocentric|action recognition|video qa|video understanding|streaming video)\b|비디오|동영상/, null],
+    ["vision", "탐지·세그멘테이션", /\b(?:object detection|anomaly detection|change detection|defect detection|3d detection|segmentation|panoptic|instance|semantic|open vocabulary|referring)\b|객체\s?탐지|검출|분할|세그멘테이션/, null],
+    ["vision", "자세·깊이·추적", /\b(?:pose estimation|depth estimation|optical flow|scene flow|correspondence|keypoint|visual tracking|object tracking|multi object tracking|pedestrian tracking|vehicle tracking|target tracking|6d pose|monocular depth)\b|자세\s?추정|깊이\s?추정|(?:물체|객체|표적)\s?추적/, null],
+    ["vision", "복원·화질개선", /\b(?:super resolution|image restoration|video restoration|deblurring|denoising|dehazing|deraining|low light|inpainting|hdr|relighting|enhancement)\b|초해상도|복원|화질/, null],
+    ["vision", "3D·Gaussian", /\b(?:3dgs|4dgs|2dgs|gaussian splat(?:s|ting)?|nerf|neural radiance|(?:3d|neural|surface|scene|object|human|mesh)\s+reconstruction|multi view|novel view|mesh|geometry|point ?clouds?)\b|3차원\s?(?:재구성|복원)|포인트\s?클라우드|점군/, null],
+    ["vision", "의료·바이오·과학", /\b(?:medical|clinical|mri|ct\b|pathology|radiology|surgical|surgery|histopathology|ultrasound|retinal|protein|molecular|molecule|drug|genomic|cell|brain|eeg|fmri|climate|weather|material|pde|physics informed)\b|의료|바이오|수술|뇌파/, null],
+    ["vision", "시계열·그래프", /\b(?:time series|forecasting|graph neural|gnns?|knowledge graphs?|causal(?:ity)?|tabular|federated learning)\b|시계열|그래프\s?신경망|인과/, null],
+
+    // 로봇·임바디드 (8)
+    ["robot", "조작·파지", /\b(?:robot(?:ic)? manipulation|mobile manipulation|dexterous manipulation|bimanual|grasping|grasp|gripper|pick and place|in hand|pre manipulation|object manipulation|articulated object|deformable object|visuomotor|tactile|dexterous hand)\b|\bmanipulation\b(?=.*(?:robot|arm|hand|object|grasp|policy|vla|skill|embodied|pick|place|contact|tactile|bimanual|dexterous|cloth|cable|tabletop|kitchen|teleop|sim2real|sim to real|affordance|trajectory|force|torque|wrist))|파지|양팔\s?로봇|로봇\s?조작|촉각/, /\b(?:image|photo|face|facial|video|data|market|leaderboard|preference|price|capacity|opinion|text|speech|audio|media|attribute|latent|attention|feature|gradient|reward|rank|belief|vote|ballot|gene|molecular|quantum|acoustic|magnetic|micro|cell|optical|light|spin|wave)\s+manipulation\b/],
+    ["robot", "VLA·임바디드", /\b(?:vlas?|vision language actions?|embodied|robot foundation|world models?|world modeling|action models?|action chunking)\b|월드\s?모델|임바디드/, null],
+    ["robot", "휴머노이드·보행", /\b(?:humanoids?|biped(?:al)?|quadruped(?:al)?|legged|locomotion|whole body|gait|walking robot|exoskeleton)\b|휴머노이드|이족|사족|보행|외골격/, null],
+    ["robot", "모방·정책학습", /\b(?:imitation learning|behavior(?:al)? cloning|demonstration|teleoperation|sim to real|sim2real|policy learning|robot polic(?:y|ies)|visuomotor polic(?:y|ies)|skill learning|offline rl)\b|모방\s?학습|원격\s?조작/, null],
+    ["robot", "내비게이션·경로", /\b(?:(?:robot|visual|vision language|autonomous|aerial|mobile|crowd|social|indoor|outdoor|goal|object goal|point goal|image goal|semantic|terrain|underwater|lunar|planetary|vln|ego|legged|quadruped|uav|drone|maritime|marine|vessel|ship|street|urban|embodied) navigat(?:e|es|ing|ion|ional)|(?:path|motion|trajectory|route|task and motion|tamp) planning|obstacle avoidance|collision avoidance|autonomous exploration|active exploration|frontier exploration)\b|내비게이션|자율\s?항법|경로\s?계획|궤적\s?계획|장애물\s?회피/, /\b(?:latent|molecular|document|web|gui|knowledge|parameter|loss|optimization|preference|human rights|subspace|information|graph|code|browser|os|desktop)\s+navigat/],
+    ["robot", "SLAM·위치추정", /\b(?:slam|simultaneous locali[sz]ation and mapping|visual odometry|lidar odometry|inertial odometry|odometry|vio|lio|loop closure|place recognition|(?:visual|lidar|robot|camera|indoor|outdoor|global|3d|6dof|ego|vehicle|uav|mobile|uwb|gnss|gps|map|cross view|floorplan|monte carlo|re)\s?locali[sz]ation)\b|동시\s?위치\s?추정|위치\s?추정|오도메트리/, /\b(?:tamper|forgery|subcellular|protein|change point|code|fault|defect|anomaly|temporal action|action|sound|source|evidence|capability|unlearning|part|lesion|tumor|watermark|manipulat|deepfake|spatio temporal|moment|query|document)\s+locali[sz]ation\b/],
+    ["robot", "드론·특수로봇", /\b(?:uavs?|drones?|quadrotors?|aerial robots?|multirotor|auvs?|underwater|marine|usv|space robot|lunar|mars|rover|orbital|soft robots?|continuum|surgical robot|rescue|disaster|swarm)\b|드론|무인기|수중|우주\s?로봇|소프트\s?로봇|군집/, null],
+    ["robot", "HRI·협업로봇", /\b(?:human robot|hri\b|social robot|assistive robot|collaborative robot|cobot|rehabilitation|wearable|prosthe(?:tic|sis)|haptic|shared autonomy|trust in robot)\b|인간\s?로봇|협동\s?로봇|재활|웨어러블|햅틱/, null],
+
+    // 제어·자율주행 (8)
+    ["control", "예측·최적제어", /\b(?:model predictive|mpc\b|optimal control|lqr|lqg|trajectory optimization|differential dynamic programming|ddp|pontryagin|hamilton jacobi|receding horizon)\b|예측\s?제어|최적\s?제어/, null],
+    ["control", "비선형·강인·적응", /\b(?:nonlinear|sliding mode|adaptive control|robust control|pid\b|impedance control|admittance|backstepping|feedback linearization|passivity|lyapunov|stability|h infinity|fractional order)\b|비선형|슬라이딩\s?모드|적응\s?제어|강인\s?제어|임피던스/, null],
+    ["control", "안전제어·CBF", /\b(?:control barrier|cbf\b|safe control|safety filter|reachability|formal verification|stl\b|temporal logic|barrier certificate|invariant set|fault tolerant|fault detection|fault diagnosis)\b|안전\s?제어|고장\s?(?:진단|검출|허용)/, null],
+    ["control", "분산·네트워크제어", /\b(?:distributed control|consensus|formation control|event triggered|networked control|cyber physical|multi agent systems?|cooperative control|decentralized|platooning|game theoretic|nash)\b|분산\s?제어|합의|군집\s?제어|편대/, null],
+    ["control", "상태추정·시스템식별", /\b(?:state estimation|kalman|ekf|ukf|observer|system identification|parameter estimation|filtering|sensor fusion|(?:multi ?)?sensor fusion|radar (?:camera|lidar)|lidar (?:camera|radar)|camera (?:radar|lidar))\b|상태\s?추정|관측기|칼만|시스템\s?식별|센서\s?융합/, null],
+    ["control", "자율주행", /\b(?:autonomous driving|self driving|autonomous vehicles?|automated driving|automated vehicles?|autonomous racing|end to end driving|adas\b|v2x|connected vehicle)\b|자율\s?주행|자율주행/, null],
+    ["control", "교통·궤적예측", /\b(?:traffic|signal control|intersection|highway|lane|pedestrian|driving behavior|trajectory prediction|motion prediction|motion forecasting|risk assessment|collision risk|urban mobility)\b|교통|신호\s?제어|궤적\s?예측/, null],
+    ["control", "에너지·산업시스템", /\b(?:power grid|microgrid|smart grid|battery|electric vehicle|ev\b|charging|renewable|wind turbine|solar|photovoltaic|hvac|building energy|manufacturing|industrial|digital twins?|process control|supply chain)\b|배터리|전력|에너지|디지털\s?트윈|제조/, null],
+
+    // 공간·그래픽스·XR (8)
+    ["space", "LiDAR·포인트클라우드", /\b(?:lidars?|point ?clouds?|laser scanning|als\b|tls\b|mls\b|rgb d|rgbd|depth camera)\b|라이다|포인트\s?클라우드|점군/, null],
+    ["space", "원격탐사·위성", /\b(?:remote sensing|earth observation|satellite|hyperspectral|multispectral|sar\b|synthetic aperture radar|aerial imag(?:ery|es?)|land cover|land use|forest|crop|agriculture|wildfire|flood|coastal)\b|원격\s?탐사|위성\s?영상/, null],
+    ["space", "사진측량·도시매핑", /\b(?:photogrammetr(?:y|ic|ically)|urban|building|city|gis\b|geospatial|topograph|cartograph|cadastral|heritage|bim\b|3d city|infrastructure|road network|digital elevation|dem\b)\b|사진\s?측량|도시|공간\s?정보/, null],
+    ["space", "XR·가상환경", /\b(?:augmented reality|mixed reality|virtual reality|extended reality|xr\b|head mounted|hmd\b|optical see through|video see through|immersive|metaverse|spatial computing|redirected walking|passthrough|hololens|vision pro)\b|\b(?:vr|ar|mr)\b(?=.*(?:immersive|headset|display|interact|walk|avatar|virtual|reality|haptic|gaze|sickness|collaborat|spatial|overlay|glass|cobot|teleop|visualiz|locomotion|embodiment|presence|cybersickness|environment|study|experiment|training|education|user|perception|cognition|navigation|memory|interface|tracking|360|stereoscopic))|(?:가상|증강|혼합|확장)\s?현실/, /\b(?:autoregressive|auto regressive|video restoration|magnetic resonance|mrna|multi robot|mr images?|mr scans?|mr imaging|mri|retrieval augmented|ar video|ar image|ar generation|ar models?|ar edit|faster than ar|visual reasoning)\b/],
+    ["space", "렌더링·조명·재질", /\b(?:render(?:ing|ers?)|ray tracing|path tracing|shading|relighting|brdf|material|illumination|lighting|radiance|surfel|differentiable rendering|inverse rendering|monte carlo)\b|렌더링|조명|재질/, null],
+    ["space", "애니메이션·아바타", /\b(?:avatars?|human motion|character animation|rigging|skinning|cloth|hair|facial|gaze|hand object|body pose|smpl|digital human|crowd simulation|physics simulation|fluid|elastic|deformable)\b|아바타|애니메이션|인체\s?모션/, null],
+    ["space", "시각화·인터랙션", /\b(?:visualiz(?:ation|ing)|user study|interaction|eye tracking|gaze|gesture|touch|interface|usability|ergonomic|accessibility|presence|embodiment|cybersickness|motion sickness)\b|시각화|상호작용|인터페이스/, null],
+    ["space", "데이터·벤치마크", /\b(?:benchmarks?|datasets?|surveys?|evaluat(?:ion|ing)|metrics?|reproducib|open source|corpus|leaderboard|empirical study|taxonomy)\b|벤치마크|데이터셋|평가/, null]
   ];
-  const modes = {titles:"제목 수", rows:"수록 건수", official:"채택 수", dgist:"DGIST 소속"};
-  const families = {robot:"로봇·주행",ai:"AI·비전",space:"공간·센싱"};
-  let page, params, field, metric, term, topic, rankBy, family, measure, sortCol, pickedMonth, custom;
-  function readURL(){
-    page=new URL(location.href);
-    params=page.searchParams;
-    const valid=(key,options,fallback)=>options.includes(params.get(key))?params.get(key):fallback;
-    const requested=new Set((params.get("venues")||"").split(",").map(s=>s.trim().toLowerCase()));
-    custom=snapshot.venues.filter(v=>requested.has(v.id.toLowerCase())).map(v=>v.id);
-    field=custom.length?"all":valid("field",["all","core",...Object.keys(fields)],"all");
-    if(custom.length===snapshot.venues.length)custom=[];
-    metric=valid("metric",Object.keys(modes),"titles");
-    term=(params.get("q")||"").trim().slice(0,100);
-    topic=valid("topic",topics.map(t=>t[0]),"");
-    rankBy=valid("rank",["number","share"],"number");
-    family=valid("family",Object.keys(families),"robot");
-    measure=valid("unit",["pct","n"],"pct");
-    sortCol=valid("column",topics.map(t=>t[0]),"");
-    pickedMonth=Number(params.get("month"))||0;
-  }
-  const jumpTo=location.hash.slice(1);
-  let titleData, snapshot, chosen, ranked, selected, currentList, currentVenue, offset, filterTimer;
-  const titleKeys=new Map(), hits=new Map();
-  const selection = () => snapshot.venues.filter(v=>custom.length?custom.includes(v.id):field==="all" || (field==="core"?core.includes(v.id):v.group===field));
-  const month = v => Number(v.day.slice(5,7));
-  const swatch = g => `<i class="dot tone-${g}"></i>`;
-  const topicOptions = topics.map(([label])=>`<option>${label}</option>`).join("");
-  const menu = (id,dict) => Object.entries(dict).map(([v,label])=>`<button type="button" data-${id}="${v}">${label}</button>`).join("");
-  const mark = (id,val) => document.querySelectorAll(`[data-${id}]`).forEach(b=>b.setAttribute("aria-pressed",b.dataset[id]===val));
-  const updateURL = () => {
-    params.set("view","eda");
-    if(custom.length)params.set("venues",custom.join(","));else params.delete("venues");
-    page.hash=["#ed-accept","#ed-team","#ed-matrix"].includes(location.hash)?location.hash:"";
-    if(pickedMonth)params.set("month",pickedMonth);else params.delete("month");
-    for(const [k,v,def] of [["field",field,"all"],["metric",metric,"titles"],["q",term,""],["topic",topic,""],["rank",rankBy,"number"],["family",family,"robot"],["unit",measure,"pct"],["column",sortCol,""]]) {
-      if(v===def) params.delete(k); else params.set(k,v);
-    }
-    history.replaceState(history.state,"",page);
+
+  const topicMap = new Map(topics.map((t, idx) => [t[1], {idx, family: t[0], label: t[1], pos: t[2], neg: t[3]}]));
+  const topicLabels = topics.map(t => t[1]);
+  const TOPIC_ALIASES = {
+    "SLAM": "SLAM·위치추정",
+    "LiDAR": "LiDAR·포인트클라우드",
+    "위치 추정": "SLAM·위치추정",
+    "내비게이션": "내비게이션·경로",
+    "경로 계획": "내비게이션·경로",
+    "조작": "조작·파지",
+    "휴머노이드": "휴머노이드·보행",
+    "VLA": "VLA·임바디드",
+    "VLM": "VLM·멀티모달",
+    "월드 모델": "VLA·임바디드",
+    "확산 모델": "확산·Flow",
+    "3D 재구성": "3D·Gaussian",
+    "Gaussian": "3D·Gaussian",
+    "포인트 클라우드": "LiDAR·포인트클라우드",
+    "센서 융합": "상태추정·시스템식별",
+    "물체 추적": "자세·깊이·추적",
+    "원격탐사": "원격탐사·위성",
+    "사진측량": "사진측량·도시매핑",
+    "XR": "XR·가상환경",
+    "렌더링": "렌더링·조명·재질",
+    "디지털 트윈": "에너지·산업시스템"
   };
-  const panelTitle=(title,hint) => `<h2>${title}</h2><p class="hint">${hint}</p>`;
-  function layout(){
-    $("list-link").href="./";
+  const resolveTopic = raw => {
+    if (!raw) return "";
+    if (topicMap.has(raw)) return raw;
+    return TOPIC_ALIASES[raw] || "";
+  };
+
+  const PHRASE_STOP = new Set(
+    ("a an the of for in on to with and via from by at using based toward towards learning model models neural network networks deep multi self end real time high low large scale efficient fast robust adaptive dynamic online unified generalizable generalized automatic automated improved improving better optimal novel framework method approach system systems analysis study benchmark dataset evaluation survey review under over into through beyond without between within against across about its their our your this that these those are is be can do not no more than how why what when where who which all one two three four five 3d 2d 4d non pre post re sub co de en aware driven guided new open single dual hybrid global local free based 기반 위한 통한 이용한 연구 개발 방법 시스템 모델 학습 분석 설계 평가 및 또는 대해").split(/\s+/)
+  );
+  const GENERIC_BIGRAMS = new Set([
+    "neural network", "deep learning", "machine learning", "case study",
+    "real time", "large scale", "end end", "state art", "open source",
+    "multi modal", "high resolution", "high fidelity", "low cost",
+    "single image", "shot learning", "few shot", "zero shot",
+    "test time", "fine tuning", "self supervised", "data driven",
+    "real world", "long horizon", "multi view", "multi task"
+  ]);
+  const KO_PARTICLE_RE = /(?:에서|으로|위한|기반|통한|의|을|를|에|로|와|과|은|는|이|가)$/;
+  const stemWord = w => (w.length >= 4 && /^[a-z]/.test(w) && w.endsWith("s") && !/(?:ss|us|is|as)$/.test(w)) ? w.slice(0, -1) : w;
+
+  const subviews = {
+    matrix: "학회 × 주제 행렬",
+    trends: "주제 랭킹 · 융합",
+    venues: "학회별 시그니처"
+  };
+  const unitLabels = {pct: "비중", n: "건수", lift: "특화도"};
+  const scaleLabels = {col: "열별 기준", global: "표 전체 기준"};
+  const pairModes = {count: "동시 출현 건수순", lift: "결합 강도순 (Lift)"};
+  const venueSorts = {size: "규모순", cov: "분류율순", lift: "특화 집중도순"};
+
+  let page, params, field, metric, term, topic, rankBy, subview, family, measure, scaleMode, sortCol, sortDir, pickedMonth, custom, customKws, pairMode;
+  let trendFamily = "all", showAllTopics = false, venueSort = "size", venueFilter = "";
+
+  function readURL() {
+    page = new URL(location.href);
+    params = page.searchParams;
+    const valid = (key, options, fallback) => options.includes(params.get(key)) ? params.get(key) : fallback;
+    const requested = new Set((params.get("venues") || "").split(",").map(s => s.trim().toLowerCase()));
+    custom = snapshot.venues.filter(v => requested.has(v.id.toLowerCase())).map(v => v.id);
+    field = custom.length ? "all" : valid("field", ["all", "core", ...Object.keys(fields)], "all");
+    if (custom.length === snapshot.venues.length) custom = [];
+    metric = valid("metric", Object.keys(modes), "titles");
+    term = (params.get("q") || "").trim().slice(0, 100);
+    topic = resolveTopic(params.get("topic") || "");
+    rankBy = valid("rank", ["number", "share"], "number");
+    subview = valid("subview", Object.keys(subviews), "matrix");
+    family = valid("family", Object.keys(topicFamilies), "top");
+    measure = valid("unit", Object.keys(unitLabels), "pct");
+    scaleMode = valid("scale", Object.keys(scaleLabels), "col");
+    sortDir = valid("dir", ["desc", "asc"], "desc");
+    pairMode = valid("pair", Object.keys(pairModes), "count");
+    customKws = [];
+    const seenKw = new Set();
+    for (const raw of (params.get("kw") || "").split(",")) {
+      const cleaned = raw.trim().slice(0, 40);
+      const nk = norm(cleaned);
+      if (cleaned && nk && !seenKw.has(nk) && customKws.length < 4) {
+        seenKw.add(nk);
+        customKws.push(cleaned);
+      }
+    }
+    const rawCol = params.get("column") || "";
+    if (rawCol === "__cov__" || rawCol === "__name__") sortCol = rawCol;
+    else if (rawCol.startsWith("kw:") && customKws.some(k => norm(k) === norm(rawCol.slice(3)))) sortCol = rawCol;
+    else sortCol = resolveTopic(rawCol);
+    pickedMonth = Number(params.get("month")) || 0;
+  }
+
+  const jumpTo = location.hash.slice(1);
+  let titleData, snapshot, chosen, ranked, selected, currentList, currentVenue, currentIsCross = false, offset, filterTimer;
+  const titleKeys = new Map();
+  const hits = new Map();
+  const venueCovered = new Map();
+  const venueTopicCounts = new Map();
+  const venueSimilarity = new Map();
+  const kwCache = new Map();
+  let allTotal = 0;
+  let globalTopicTotals = new Int32Array(topics.length);
+  let venuePhrases = null;
+  let venuePhraseIndices = null;
+  let lastScopeKey = "";
+  let cachedScopeStats = null;
+
+  const selection = () => snapshot.venues.filter(v =>
+    custom.length ? custom.includes(v.id) : field === "all" || (field === "core" ? core.includes(v.id) : v.group === field)
+  );
+  const month = v => Number(v.day.slice(5, 7));
+  const swatch = g => `<i class="dot tone-${g}"></i>`;
+  const topicOptions = familyOrder.map(fk => {
+    const items = topics.filter(t => t[0] === fk).map(([, label]) => `<option value="${safe(label)}">${safe(label)}</option>`).join("");
+    return `<optgroup label="${safe(topicFamilies[fk])}">${items}</optgroup>`;
+  }).join("");
+  const menu = (id, dict) => Object.entries(dict).map(([v, label]) => `<button type="button" data-${id}="${safe(v)}">${safe(label)}</button>`).join("");
+  const mark = (id, val) => document.querySelectorAll(`[data-${id}]`).forEach(b => b.setAttribute("aria-pressed", String(b.dataset[id] === val)));
+
+  const updateURL = () => {
+    params.set("view", "eda");
+    if (custom.length) params.set("venues", custom.join(",")); else params.delete("venues");
+    page.hash = ["#ed-accept", "#ed-team", "#ed-matrix"].includes(location.hash) ? location.hash : "";
+    if (pickedMonth) params.set("month", pickedMonth); else params.delete("month");
+    if (customKws.length) params.set("kw", customKws.join(",")); else params.delete("kw");
+    for (const [k, v, def] of [
+      ["field", field, "all"],
+      ["metric", metric, "titles"],
+      ["q", term, ""],
+      ["topic", topic, ""],
+      ["rank", rankBy, "number"],
+      ["subview", subview, "matrix"],
+      ["family", family, "top"],
+      ["unit", measure, "pct"],
+      ["scale", scaleMode, "col"],
+      ["column", sortCol, ""],
+      ["dir", sortDir, "desc"],
+      ["pair", pairMode, "count"]
+    ]) {
+      if (v === def) params.delete(k); else params.set(k, v);
+    }
+    history.replaceState(history.state, "", page);
+  };
+
+  const panelTitle = (title, hint) => `<h2>${title}</h2><p class="hint">${hint}</p>`;
+
+  function buildIndex() {
+    allTotal = 0;
+    globalTopicTotals = new Int32Array(topics.length);
+    for (const v of snapshot.venues) {
+      const keys = titleKeys.get(v.id);
+      const cov = new Uint8Array(v.count);
+      const counts = new Int32Array(topics.length);
+      allTotal += v.count;
+      for (let ti = 0; ti < topics.length; ti++) {
+        const [, label, pos, neg] = topics[ti];
+        const arr = [];
+        for (let i = 0; i < keys.length; i++) {
+          const s = keys[i];
+          if (pos.test(s) && (!neg || !neg.test(s))) {
+            arr.push(i);
+            cov[i] = Math.min(255, cov[i] + 1);
+          }
+        }
+        hits.set(v.id + "/" + label, arr);
+        counts[ti] = arr.length;
+        globalTopicTotals[ti] += arr.length;
+      }
+      venueCovered.set(v.id, cov);
+      venueTopicCounts.set(v.id, counts);
+    }
+    // 40-topic cosine similarity across all 30 venues
+    const vecs = new Map();
+    const norms = new Map();
+    for (const v of snapshot.venues) {
+      const c = venueTopicCounts.get(v.id);
+      const vec = new Float64Array(topics.length);
+      let sq = 0;
+      for (let ti = 0; ti < topics.length; ti++) {
+        const val = v.count ? c[ti] / v.count : 0;
+        vec[ti] = val;
+        sq += val * val;
+      }
+      vecs.set(v.id, vec);
+      norms.set(v.id, Math.sqrt(sq) || 1);
+    }
+    for (const v of snapshot.venues) {
+      const va = vecs.get(v.id);
+      const na = norms.get(v.id);
+      const sims = [];
+      for (const u of snapshot.venues) {
+        if (u.id === v.id) continue;
+        const vb = vecs.get(u.id);
+        let dot = 0;
+        for (let ti = 0; ti < topics.length; ti++) dot += va[ti] * vb[ti];
+        sims.push({id: u.id, score: dot / (na * norms.get(u.id))});
+      }
+      sims.sort((a, b) => b.score - a.score);
+      venueSimilarity.set(v.id, sims.slice(0, 3));
+    }
+  }
+
+  function ensureVenuePhrases() {
+    if (venuePhrases) return;
+    venuePhrases = new Map();
+    venuePhraseIndices = new Map();
+    const globalDf = new Map();
+    const venueDf = new Map();
+    const surfaceForms = new Map();
+    const totalN = allTotal;
+
+    const tokRe = /[a-z][a-z0-9]+|[가-힣]{2,}/g;
+    for (const v of snapshot.venues) {
+      const keys = titleKeys.get(v.id);
+      const vMap = new Map();
+      const vIdx = new Map();
+      const vSurf = new Map();
+      for (let i = 0; i < keys.length; i++) {
+        const rawToks = keys[i].match(tokRe) || [];
+        const toks = [];
+        for (let k = 0; k < rawToks.length; k++) {
+          let w = rawToks[k];
+          if (/^[가-힣]+$/.test(w)) {
+            const stripped = w.replace(KO_PARTICLE_RE, "");
+            if (stripped.length >= 2) w = stripped;
+          }
+          if (w.length >= 2) toks.push(w);
+        }
+        const seenCanon = new Set();
+        for (let k = 0; k + 1 < toks.length; k++) {
+          const a = toks[k], b = toks[k + 1];
+          if (PHRASE_STOP.has(a) || PHRASE_STOP.has(b)) continue;
+          if (/^\d+$/.test(a) || /^\d+$/.test(b)) continue;
+          const surf = a + " " + b;
+          const canon = stemWord(a) + " " + stemWord(b);
+          if (GENERIC_BIGRAMS.has(canon) || GENERIC_BIGRAMS.has(surf)) continue;
+          if (seenCanon.has(canon)) continue;
+          seenCanon.add(canon);
+          vMap.set(canon, (vMap.get(canon) || 0) + 1);
+          let arr = vIdx.get(canon);
+          if (!arr) { arr = []; vIdx.set(canon, arr); }
+          arr.push(i);
+          let sf = vSurf.get(canon);
+          if (!sf) { sf = new Map(); vSurf.set(canon, sf); }
+          sf.set(surf, (sf.get(surf) || 0) + 1);
+        }
+      }
+      for (const [canon, cnt] of vMap.entries()) {
+        globalDf.set(canon, (globalDf.get(canon) || 0) + cnt);
+      }
+      venueDf.set(v.id, vMap);
+      venuePhraseIndices.set(v.id, vIdx);
+      surfaceForms.set(v.id, vSurf);
+    }
+
+    for (const v of snapshot.venues) {
+      const Nv = v.count;
+      const No = totalN - Nv;
+      const vMap = venueDf.get(v.id);
+      const vSurf = surfaceForms.get(v.id);
+      const minC = Nv < 100 ? 2 : Nv < 500 ? 3 : 5;
+      const scored = [];
+      for (const [canon, cv] of vMap.entries()) {
+        if (cv < minC) continue;
+        const co = (globalDf.get(canon) || cv) - cv;
+        const pv = (cv + 0.5) / (Nv + 1.0);
+        const po = (co + 0.5) / (No + 1.0);
+        const lor = Math.log((pv / (1 - pv)) / (po / (1 - po)));
+        if (lor <= 0.4) continue;
+        const variance = 1 / (cv + 0.5) + 1 / (Nv - cv + 0.5) + 1 / (co + 0.5) + 1 / (No - co + 0.5);
+        const z = lor / Math.sqrt(variance);
+        // Pick most frequent surface form for display
+        let bestSurf = canon, bestCnt = -1;
+        for (const [sf, sc] of vSurf.get(canon).entries()) {
+          if (sc > bestCnt) { bestCnt = sc; bestSurf = sf; }
+        }
+        scored.push({canon, label: bestSurf, count: cv, share: ratio(cv, Nv), lor, z});
+      }
+      scored.sort((a, b) => b.z - a.z);
+      venuePhrases.set(v.id, scored.slice(0, 6));
+    }
+  }
+
+  function intersectSorted(a, b) {
+    const out = [];
+    let i = 0, j = 0;
+    while (i < a.length && j < b.length) {
+      if (a[i] === b[j]) { out.push(a[i]); i++; j++; }
+      else if (a[i] < b[j]) i++;
+      else j++;
+    }
+    return out;
+  }
+
+  function kwIndices(vid, rawKw) {
+    const nk = norm(rawKw);
+    if (!nk) return [];
+    const ck = vid + "\0" + nk;
+    let res = kwCache.get(ck);
+    if (!res) {
+      const keys = titleKeys.get(vid);
+      res = [];
+      for (let i = 0; i < keys.length; i++) {
+        if (keys[i].includes(nk)) res.push(i);
+      }
+      kwCache.set(ck, res);
+    }
+    return res;
+  }
+
+  function computeScopeStats() {
+    const key = chosen.map(v => v.id).join(",");
+    if (key === lastScopeKey && cachedScopeStats) return cachedScopeStats;
+    const T = topics.length;
+    const totalTitles = sum(chosen, v => v.count);
+    let totalCovered = 0, totalMulti = 0;
+    const topicTotals = new Int32Array(T);
+    const pairCounts = new Int32Array(T * T);
+    const pairVenueMax = new Array(T * T).fill(null); // [vid, count]
+    const perVenueCov = new Map();
+
+    for (const v of chosen) {
+      const cov = venueCovered.get(v.id);
+      const vc = venueTopicCounts.get(v.id);
+      let vCov = 0, vMulti = 0;
+      for (let i = 0; i < cov.length; i++) {
+        if (cov[i] >= 1) vCov++;
+        if (cov[i] >= 2) vMulti++;
+      }
+      totalCovered += vCov;
+      totalMulti += vMulti;
+      perVenueCov.set(v.id, {covered: vCov, multi: vMulti, unclass: v.count - vCov, pct: v.count ? vCov / v.count : 0});
+      for (let ti = 0; ti < T; ti++) topicTotals[ti] += vc[ti];
+
+      // Build title -> matched topics list for fast exact pair counts
+      const titleTopics = Array.from({length: v.count}, () => []);
+      for (let ti = 0; ti < T; ti++) {
+        const arr = hits.get(v.id + "/" + topics[ti][1]);
+        for (let k = 0; k < arr.length; k++) titleTopics[arr[k]].push(ti);
+      }
+      const vPairs = new Map();
+      for (let i = 0; i < titleTopics.length; i++) {
+        const list = titleTopics[i];
+        if (list.length < 2) continue;
+        for (let a = 0; a < list.length; a++) {
+          for (let b = a + 1; b < list.length; b++) {
+            const code = list[a] * T + list[b];
+            pairCounts[code]++;
+            vPairs.set(code, (vPairs.get(code) || 0) + 1);
+          }
+        }
+      }
+      for (const [code, cnt] of vPairs.entries()) {
+        const prev = pairVenueMax[code];
+        if (!prev || cnt > prev[1]) pairVenueMax[code] = [v.id, cnt];
+      }
+    }
+
+    // Topic ranking with top 2 venues by share
+    const topicRank = [];
+    for (let ti = 0; ti < T; ti++) {
+      const cnt = topicTotals[ti];
+      const byShare = chosen.map(v => {
+        const vn = venueTopicCounts.get(v.id)[ti];
+        return {id: v.id, n: vn, share: v.count ? vn / v.count : 0};
+      }).filter(x => x.n > 0);
+      const minForTop = totalTitles > 2000 ? 3 : 1;
+      const qualified = byShare.filter(x => x.n >= minForTop);
+      const topList = (qualified.length ? qualified : byShare).sort((a, b) => b.share - a.share || b.n - a.n).slice(0, 2);
+      topicRank.push({idx: ti, family: topics[ti][0], label: topics[ti][1], count: cnt, share: totalTitles ? cnt / totalTitles : 0, topVenues: topList});
+    }
+    topicRank.sort((a, b) => b.count - a.count || a.idx - b.idx);
+
+    // Pair list
+    const minPair = Math.max(2, Math.min(5, Math.round(totalTitles * 0.0005)));
+    const pairs = [];
+    for (let a = 0; a < T; a++) {
+      for (let b = a + 1; b < T; b++) {
+        const code = a * T + b;
+        const cnt = pairCounts[code];
+        if (cnt < 2) continue;
+        const expected = totalTitles ? (topicTotals[a] * topicTotals[b]) / totalTitles : 0;
+        const lift = expected > 0 ? cnt / expected : 0;
+        pairs.push({
+          a, b, labelA: topics[a][1], labelB: topics[b][1],
+          count: cnt, lift, qualifiedLift: cnt >= minPair,
+          topVenue: pairVenueMax[code]
+        });
+      }
+    }
+
+    // Highest lift venue·topic (for insight strip)
+    const baseCounts = chosen.length >= 2 ? topicTotals : globalTopicTotals;
+    const baseTotal = chosen.length >= 2 ? totalTitles : allTotal;
+    const minLiftN = totalTitles >= 1500 ? 5 : 2;
+    let bestSpec = null;
+    for (const v of chosen) {
+      const vc = venueTopicCounts.get(v.id);
+      for (let ti = 0; ti < T; ti++) {
+        const vn = vc[ti];
+        if (vn < minLiftN || !baseCounts[ti]) continue;
+        const bShare = baseCounts[ti] / baseTotal;
+        const vShare = vn / v.count;
+        const lift = vShare / bShare;
+        if (!bestSpec || lift > bestSpec.lift || (lift === bestSpec.lift && vn > bestSpec.n)) {
+          bestSpec = {vid: v.id, label: topics[ti][1], n: vn, denom: v.count, lift};
+        }
+      }
+    }
+    if (!bestSpec) {
+      for (const v of chosen) {
+        const vc = venueTopicCounts.get(v.id);
+        for (let ti = 0; ti < T; ti++) {
+          const vn = vc[ti];
+          if (vn < 1 || !baseCounts[ti]) continue;
+          const lift = (vn / v.count) / (baseCounts[ti] / baseTotal);
+          if (!bestSpec || lift > bestSpec.lift) {
+            bestSpec = {vid: v.id, label: topics[ti][1], n: vn, denom: v.count, lift};
+          }
+        }
+      }
+    }
+
+    lastScopeKey = key;
+    cachedScopeStats = {
+      totalTitles, totalCovered, totalMulti,
+      topicTotals, baseCounts, baseTotal,
+      perVenueCov, topicRank, pairs, bestSpec, minPair
+    };
+    return cachedScopeStats;
+  }
+
+  function layout() {
+    $("list-link").href = "./";
     $("list-link").removeAttribute("aria-current");
-    $("eda-link").setAttribute("aria-current","page");
-    html("eda",`
+    $("eda-link").setAttribute("aria-current", "page");
+    html("eda", `
       <div class="ed-head">
         <div><div class="ed-kicker">APRL &nbsp;/&nbsp; CONFERENCE DATA &nbsp;·&nbsp; 2026</div>
         <h1>학회별 <span class="spectrum">논문 통계</span></h1></div>
         <div class="ed-controls"><small>${snapshot.asOf} 기준</small><button id="ed-share">링크 복사</button><button id="ed-export">CSV ↓</button></div>
       </div>
-      <div class="ed-flex ed-filters" aria-label="분야별 필터">${menu("field",{all:"전체",core:"로봇 주요 4개",...fields})}
+      <div class="ed-flex ed-filters" aria-label="분야별 필터">${menu("field", {all: "전체", core: "로봇 주요 4개", ...fields})}
         <button id="ed-choose" aria-haspopup="dialog" aria-controls="ed-picker">학회 직접 선택 ＋</button>
       </div>
       <div id="ed-kpis" class="ed-kpis" aria-live="polite"></div>
       <div class="ed-overview">
         <section class="ed-panel ed-volume">
-          <div class="ed-flex between"><h2>학회별 규모</h2><div class="ed-seg">${menu("metric",modes)}</div></div>
+          <div class="ed-flex between"><h2>학회별 규모</h2><div class="ed-seg">${menu("metric", modes)}</div></div>
           <p class="hint" id="ed-scope"></p>
           <div class="ed-search" id="ed-search">
-            <select id="ed-topic" aria-label="제목 주제"><option value="">전체 주제</option>${topicOptions}</select>
+            <select id="ed-topic" aria-label="제목 주제"><option value="">전체 주제 (40개)</option>${topicOptions}</select>
             <input type="search" id="ed-query" maxlength="100" aria-label="논문 제목 검색" placeholder="제목 검색 · 예: point cloud">
             <button id="ed-reset">초기화</button>
           </div>
-          <div class="ed-flex between" id="ed-ranking-head"><strong id="ed-total"></strong><div class="ed-seg" id="ed-rank">${menu("rank",{number:"건수순",share:"비중순"})}</div></div>
+          <div class="ed-flex between" id="ed-ranking-head"><strong id="ed-total"></strong><div class="ed-seg" id="ed-rank">${menu("rank", {number: "건수순", share: "비중순"})}</div></div>
           <div id="ed-bars"></div>
           <p id="ed-finding" class="ed-finding"></p>
         </section>
         <div class="ed-side">
-          <section class="ed-panel">${panelTitle("분야별 분포","Explorer에 수록된 제목 수 · 학회당 한 분야로 분류")}
+          <section class="ed-panel">${panelTitle("분야별 분포", "Explorer에 수록된 제목 수 · 학회당 한 분야로 분류")}
             <div id="ed-groups"></div>
           </section>
-          <section class="ed-panel">${panelTitle("학회가 몰리는 달","개막일 기준 학회 수 · 월을 선택하면 학회가 보입니다.")}
+          <section class="ed-panel">${panelTitle("학회가 몰리는 달", "개막일 기준 학회 수 · 월을 선택하면 학회가 보입니다.")}
             <div id="ed-months"></div><div id="ed-dates"></div>
           </section>
-          <section class="ed-panel">${panelTitle("집계 기준","학회별로 공개하는 자료의 범위가 다릅니다.")}
+          <section class="ed-panel">${panelTitle("집계 기준", "학회별로 공개하는 자료의 범위가 다릅니다.")}
             <div id="ed-method"></div>
             <div class="jump"><a href="#ed-matrix">연구 주제 ↓</a><a href="#ed-accept">채택률 ↓</a><a href="#ed-team">저자 수 ↓</a></div>
           </section>
         </div>
       </div>
       <section class="ed-panel" id="ed-matrix">
-        <div class="ed-flex between"><h2>제목에서 살펴본 연구 주제</h2>
-          <div class="ed-flex"><div class="ed-seg">${menu("family",families)}</div>
-          <div class="ed-seg">${menu("unit",{pct:"비중",n:"건수"})}</div></div>
+        <div class="ed-flex between ed-topic-head">
+          <div>
+            <h2>제목에서 살펴본 연구 주제</h2>
+            <p class="hint ed-tight-hint">5개 분야 · 40개 주제어와 오탐 제외 규칙으로 전체 제목을 분류합니다. 특화도(Lift), 주제 융합, 학회별 특징 구문까지 비교하세요.</p>
+          </div>
+          <div class="ed-seg" role="tablist" aria-label="연구 주제 분석 보기">${menu("subview", subviews)}</div>
         </div>
-        <p class="hint">각 학회 전체 제목에서 주제어가 나온 빈도입니다. 열 이름으로 정렬하고 숫자를 눌러 제목을 확인하세요.</p>
-        <div id="ed-heat"></div>
-        <details><summary>주제어와 계산 방법</summary>
-          <p>한 제목이 여러 주제에 포함될 수 있습니다. 제목만 검사하므로 실제 연구 분야와 다를 수 있습니다. 대소문자를 구분하지 않고 하이픈과 슬래시는 공백으로 바꿉니다. 아래는 검색에 사용한 정규식입니다.</p>
-          ${topics.map(([l,r])=>`<p><b>${l}</b> <code>${safe(r.source)}</code></p>`).join("")}
+        <div id="ed-topic-summary" class="ed-topic-summary"></div>
+        <div id="ed-subview-body"><p>제목별 주제어를 집계하고 있습니다…</p></div>
+        <details id="ed-taxonomy-details"><summary>주제어(40개)와 계산 방법</summary>
+          <div class="ed-method-notes">
+            <p><b>① 40개 주제어 + 오탐 제외 규칙</b> · 한 제목이 여러 주제에 동시에 포함될 수 있습니다. 대소문자를 구분하지 않고 하이픈·슬래시는 공백으로 바꿉니다. <code>AR</code>(Autoregressive)·<code>VR</code>(Video Restoration)·<code>tamper localization</code>·<code>image manipulation</code>·<code>subspace navigation</code> 등 타 분야 동음이의어 오탐을 줄이기 위해 제외 정규식(Exclude)을 함께 적용했습니다.</p>
+            <p><b>② 특화도 (Lift)</b> · <code>(학회 내 주제 비중) ÷ (기준 전체 주제 비중)</code>입니다. 선택 학회가 2곳 이상이면 선택 학회 전체 평균을, 1곳이면 전체 30개 학회 평균을 기준으로 삼습니다. 1.0×는 평균, 2.0× 이상은 해당 학회에 강하게 집중된 주제입니다. 표본이 3건 미만이면 색 강도를 낮춰 과장을 줄입니다.</p>
+            <p><b>③ 주제 융합 (Co-occurrence)</b> · 같은 제목에 두 주제가 함께 등장한 횟수입니다. 결합 강도(Lift)는 <code>동시 출현 수 ÷ (독립 가정 기대값)</code>으로 계산하며, 최소 건수 기준을 넘는 조합을 우선 표시합니다.</p>
+            <p><b>④ 자동 추출 특징 구문 &amp; 유사 학회</b> · 정해진 사전과 별개로 각 학회 제목에서 2단어 구문을 추출하고, 나머지 29개 학회 대비 <b>평활화 로그-오즈 Z점수</b>(Smoothed Log-Odds)로 고유 구문을 찾습니다. 유사 학회는 40개 주제 비중 벡터의 <b>코사인 유사도</b>로 계산합니다.</p>
+          </div>
+          <div class="ed-taxonomy-list">
+            ${familyOrder.map(fk => `
+              <div class="ed-tax-group">
+                <h3>${swatch(fk === "ai" ? "ml" : fk === "robot" ? "robotics" : fk === "space" ? "geospatial" : fk)}${safe(topicFamilies[fk])}</h3>
+                ${topics.filter(t => t[0] === fk).map(([, label, pos, neg]) => `
+                  <p><b>${safe(label)}</b> <code>${safe(pos.source)}</code>${neg ? `<span class="ed-neg-tag">제외</span> <code class="ed-neg-code">${safe(neg.source)}</code>` : ""}</p>
+                `).join("")}
+              </div>
+            `).join("")}
+          </div>
         </details>
       </section>
       <div class="ed-pair">
-        <section id="ed-accept" class="ed-panel">${panelTitle("투고와 채택","두 수치가 모두 확인된 학회만 표시합니다. 채택률은 채택 수를 투고 수로 나눠 계산했습니다.")}
+        <section id="ed-accept" class="ed-panel">${panelTitle("투고와 채택", "두 수치가 모두 확인된 학회만 표시합니다. 채택률은 채택 수를 투고 수로 나눠 계산했습니다.")}
           <div id="ed-rates"></div>
         </section>
-        <section id="ed-team" class="ed-panel">${panelTitle("논문 한 편의 저자 수","제목별 저자 수 중앙값과 구간별 비중입니다. 발표자만 적힌 학회는 제외했습니다.")}
-          <div class="team-legend">${["1–2명","3–5명","6–9명","10명 이상"].map((l,i)=>`<span><i class="dot band${i}"></i>${l}</span>`).join("")}</div>
+        <section id="ed-team" class="ed-panel">${panelTitle("논문 한 편의 저자 수", "제목별 저자 수 중앙값과 구간별 비중입니다. 발표자만 적힌 학회는 제외했습니다.")}
+          <div class="team-legend">${["1–2명", "3–5명", "6–9명", "10명 이상"].map((l, i) => `<span><i class="dot band${i}"></i>${l}</span>`).join("")}</div>
           <div id="ed-teams"></div>
         </section>
       </div>
       <section class="ed-panel"><h2>자료와 출처</h2><p class="hint">선택한 학회의 집계 내역입니다. 제목 검색은 위의 규모 차트에만 적용됩니다.</p>
         <div id="ed-sources"></div>
-        <p class="hint">${external("https://github.com/gisbi-kim/conference-explorers/tree/master/eda","데이터 생성 방식과 한계")} · ${external("neurips2026/DATA_LICENSE.txt","NeurIPS 데이터 라이선스")}</p>
+        <p class="hint">${external("https://github.com/gisbi-kim/conference-explorers/tree/master/eda", "데이터 생성 방식과 한계")} · ${external("neurips2026/DATA_LICENSE.txt", "NeurIPS 데이터 라이선스")}</p>
       </section>
       <dialog id="ed-modal" aria-labelledby="ed-dialog-title">
         <div class="ed-flex between"><h2 id="ed-dialog-title"></h2><button id="ed-close" aria-label="닫기">닫기 ×</button></div>
@@ -162,339 +626,875 @@
           <button id="ed-select-all">전체 선택</button><button id="ed-select-none">선택 해제</button>
         </div>
         <div id="ed-options">
-          ${snapshot.venues.map(v=>`<label><input type="checkbox" value="${safe(v.id)}"><span>${safe(v.id)}</span><small>${fmt(v.count)}</small></label>`).join("")}
+          ${snapshot.venues.map(v => `<label><input type="checkbox" value="${safe(v.id)}"><span>${safe(v.id)}</span><small>${fmt(v.count)}</small></label>`).join("")}
         </div>
         <div class="ed-flex between"><strong id="ed-picked" role="status"></strong><button id="ed-apply">통계 보기</button></div>
       </dialog>
       <div id="ed-toast" hidden role="status"></div>
     `);
-    $("ed-topic").value=topic;
-    $("ed-query").value=term;
+    $("ed-topic").value = topic;
+    $("ed-query").value = term;
   }
 
-  function overview(){
-    chosen=selection().sort((a,b)=>b.count-a.count);
-    const n=sum(chosen,v=>v.count);
-    const leading=chosen.slice(0,3);
-    const dg=chosen.filter(v=>v.withAff);
-    const metrics=[
-      ["선택 학회",fmt(chosen.length),"전체 "+snapshot.venues.length+"개 학회 중"],
-      ["학회별 제목 수 합계",fmt(n),"같은 학회 안에서 중복 제외"],
-      ["학회당 중앙값",fmt(median(chosen.map(v=>v.count))),"평균 "+fmt(Math.round(n/chosen.length))+"건"],
-      [chosen.length>3?"규모 상위 3곳 비중":"가장 큰 학회 비중",pct(chosen.length>3?sum(leading,v=>v.count):chosen[0].count,n),chosen.length>3?leading.map(v=>v.id).join(" · "):chosen[0].id]
+  function overview() {
+    chosen = selection().sort((a, b) => b.count - a.count);
+    const n = sum(chosen, v => v.count);
+    const leading = chosen.slice(0, 3);
+    const dg = chosen.filter(v => v.withAff);
+    const metrics = [
+      ["선택 학회", fmt(chosen.length), "전체 " + snapshot.venues.length + "개 학회 중"],
+      ["학회별 제목 수 합계", fmt(n), "같은 학회 안에서 중복 제외"],
+      ["학회당 중앙값", fmt(median(chosen.map(v => v.count))), "평균 " + fmt(Math.round(n / chosen.length)) + "건"],
+      [chosen.length > 3 ? "규모 상위 3곳 비중" : "가장 큰 학회 비중", pct(chosen.length > 3 ? sum(leading, v => v.count) : chosen[0].count, n), chosen.length > 3 ? leading.map(v => v.id).join(" · ") : chosen[0].id]
     ];
-    html("ed-kpis",metrics.map(([label,num,sub])=>`<div><span>${label}</span><b>${num}</b><small>${sub}</small></div>`).join(""));
-    const groups=Object.entries(fields).map(([g,label])=>{
-      const list=chosen.filter(v=>v.group===g);
-      return {g,label,n:list.length,count:sum(list,v=>v.count)};
-    }).filter(a=>a.n).sort((a,b)=>b.count-a.count);
-    html("ed-groups",`<div class="ed-stack">${groups.map(g=>`<div class="tone-${g.g}" style="width:${ratio(g.count,n)}%" title="${g.label} ${pct(g.count,n)}"></div>`).join("")}</div>`+
-      groups.map(g=>`<button class="ed-gline" data-group="${g.g}"><span>${swatch(g.g)}${g.label} <small>${g.n}곳</small></span><b>${fmt(g.count)}</b><span>${pct(g.count,n)}</span></button>`).join(""));
-    const months=Array.from({length:12},(_,i)=>chosen.filter(v=>month(v)===i+1).length);
-    const max=Math.max(...months);
-    html("ed-months",months.map((c,i)=>`<button data-month="${i+1}" ${c?"":"disabled"} aria-label="${i+1}월 · ${c}개 학회"><span>${c||""}</span><i style="height:${c/max*84}px"></i><small>${i+1}</small></button>`).join(""));
-    if(!months[pickedMonth-1])pickedMonth=0;
-    showMonth(pickedMonth||months.indexOf(max)+1);
-    const ratesKnown=chosen.filter(v=>v.official).length;
-    html("ed-method",`<p><b>${fmt(sum(chosen,v=>v.rows))}건</b> 중 같은 학회에서 반복된 제목 ${fmt(sum(chosen,v=>v.rows)-n)}건을 한 번씩만 셌습니다. 초청 발표·워크숍·영상도 일부 목록에 포함됩니다.</p>
-      <p>${ratesKnown?ratesKnown+"곳은 공식 투고 수와 채택 수를 확인했습니다.":"이 범위에서는 공식 투고 수와 채택 수를 함께 확인할 수 없습니다."} 채택률은 두 수치가 모두 있는 경우에만 표시합니다.</p>
-      ${dg.length?`<button data-metric="dgist" class="ed-dgist">DGIST 소속 표기 ${fmt(sum(dg,v=>v.dgist.length))}건 보기 →</button>`:"<p>선택한 학회에 공개된 소속 정보가 없습니다.</p>"}`);
-    mark("field",custom.length?"custom":field);
-    $("ed-choose").setAttribute("aria-pressed",String(!!custom.length));
-    $("ed-choose").textContent=custom.length?"직접 선택 "+custom.length+"곳 · 변경":"학회 직접 선택 ＋";
+    html("ed-kpis", metrics.map(([label, num, sub]) => `<div><span>${label}</span><b>${num}</b><small>${sub}</small></div>`).join(""));
+    const groups = Object.entries(fields).map(([g, label]) => {
+      const list = chosen.filter(v => v.group === g);
+      return {g, label, n: list.length, count: sum(list, v => v.count)};
+    }).filter(a => a.n).sort((a, b) => b.count - a.count);
+    html("ed-groups", `<div class="ed-stack">${groups.map(g => `<div class="tone-${g.g}" style="width:${ratio(g.count, n)}%" title="${g.label} ${pct(g.count, n)}"></div>`).join("")}</div>` +
+      groups.map(g => `<button class="ed-gline" data-group="${g.g}"><span>${swatch(g.g)}${g.label} <small>${g.n}곳</small></span><b>${fmt(g.count)}</b><span>${pct(g.count, n)}</span></button>`).join(""));
+    const months = Array.from({length: 12}, (_, i) => chosen.filter(v => month(v) === i + 1).length);
+    const max = Math.max(...months);
+    html("ed-months", months.map((c, i) => `<button data-month="${i + 1}" ${c ? "" : "disabled"} aria-label="${i + 1}월 · ${c}개 학회"><span>${c || ""}</span><i style="height:${c / max * 84}px"></i><small>${i + 1}</small></button>`).join(""));
+    if (!months[pickedMonth - 1]) pickedMonth = 0;
+    showMonth(pickedMonth || months.indexOf(max) + 1);
+    const ratesKnown = chosen.filter(v => v.official).length;
+    html("ed-method", `<p><b>${fmt(sum(chosen, v => v.rows))}건</b> 중 같은 학회에서 반복된 제목 ${fmt(sum(chosen, v => v.rows) - n)}건을 한 번씩만 셌습니다. 초청 발표·워크숍·영상도 일부 목록에 포함됩니다.</p>
+      <p>${ratesKnown ? ratesKnown + "곳은 공식 투고 수와 채택 수를 확인했습니다." : "이 범위에서는 공식 투고 수와 채택 수를 함께 확인할 수 없습니다."} 채택률은 두 수치가 모두 있는 경우에만 표시합니다.</p>
+      ${dg.length ? `<button data-metric="dgist" class="ed-dgist">DGIST 소속 표기 ${fmt(sum(dg, v => v.dgist.length))}건 보기 →</button>` : "<p>선택한 학회에 공개된 소속 정보가 없습니다.</p>"}`);
+    mark("field", custom.length ? "custom" : field);
+    $("ed-choose").setAttribute("aria-pressed", String(!!custom.length));
+    $("ed-choose").textContent = custom.length ? "직접 선택 " + custom.length + "곳 · 변경" : "학회 직접 선택 ＋";
     ranking();
     rates();
     teams();
     sources();
     matrix();
   }
-  function showMonth(m){
-    mark("month",String(m));
-    html("ed-dates",chosen.filter(v=>month(v)===m).sort((a,b)=>a.day.localeCompare(b.day)).map(v=>
-      `<a href="${safe(v.explorer)}"><b>${v.day.slice(5).replace("-","/")}</b> ${v.id} ↗</a>`).join(""));
+
+  function showMonth(m) {
+    mark("month", String(m));
+    html("ed-dates", chosen.filter(v => month(v) === m).sort((a, b) => a.day.localeCompare(b.day)).map(v =>
+      `<a href="${safe(v.explorer)}"><b>${v.day.slice(5).replace("-", "/")}</b> ${v.id} ↗</a>`).join(""));
   }
 
-  function matching(v,category="",query=""){
-    if(!titleData) return [];
-    const pattern=topics.find(t=>t[0]===category)?.[1];
-    const q=norm(query);
-    const cacheKey=v.id+"/"+category;
-    if(!hits.has(cacheKey)){
-      const keys=titleKeys.get(v.id);
-      hits.set(cacheKey,keys.flatMap((s,i)=>!pattern||pattern.test(s)?[i]:[]));
+  function matching(v, category = "", query = "") {
+    if (!titleData) return [];
+    const q = norm(query);
+    if (!category) {
+      const keys = titleKeys.get(v.id);
+      if (!q) return Array.from({length: keys.length}, (_, i) => i);
+      const out = [];
+      for (let i = 0; i < keys.length; i++) if (keys[i].includes(q)) out.push(i);
+      return out;
     }
-    const indexes=hits.get(cacheKey);
-    return q?indexes.filter(i=>titleKeys.get(v.id)[i].includes(q)):indexes;
+    const resolved = resolveTopic(category);
+    const indexes = hits.get(v.id + "/" + resolved) || [];
+    if (!q) return indexes;
+    const keys = titleKeys.get(v.id);
+    return indexes.filter(i => keys[i].includes(q));
   }
-  function ranking(){
-    const searching=metric==="titles" && !!(topic||term);
-    const relative=searching||metric==="dgist";
-    const filtered=chosen.filter(v=>metric==="official"?v.official:metric==="dgist"?v.withAff:true);
-    const total=sum(filtered,v=>metric==="dgist"?v.withAff:v.count);
-    const byShare=relative&&rankBy==="share";
-    mark("metric",metric); mark("rank",rankBy);
-    $("ed-search").hidden=metric!=="titles";
-    $("ed-rank").hidden=!relative;
-    $("ed-scope").textContent={
-      titles:"학회 안에서 중복을 제거한 논문·발표 제목입니다. 막대를 누르면 목록이 열립니다.",
-      rows:"Explorer별 수록 건수입니다. 같은 논문을 여러 세션에서 발표한 경우 중복될 수 있습니다.",
-      official:"투고·채택 수가 확인된 학회만 비교합니다. 막대를 누르면 공식 통계 출처가 열립니다.",
-      dgist:"DGIST·대구경북과학기술원·영문 정식 명칭이 소속에 나온 제목입니다. 분모는 소속이 있는 제목 수입니다. iSpaRo는 발표자 기준입니다."
+
+  function ranking() {
+    const searching = metric === "titles" && !!(topic || term);
+    const relative = searching || metric === "dgist";
+    const filtered = chosen.filter(v => metric === "official" ? v.official : metric === "dgist" ? v.withAff : true);
+    const total = sum(filtered, v => metric === "dgist" ? v.withAff : v.count);
+    const byShare = relative && rankBy === "share";
+    mark("metric", metric); mark("rank", rankBy);
+    $("ed-search").hidden = metric !== "titles";
+    $("ed-rank").hidden = !relative;
+    $("ed-scope").textContent = {
+      titles: "학회 안에서 중복을 제거한 논문·발표 제목입니다. 막대를 누르면 목록이 열립니다.",
+      rows: "Explorer별 수록 건수입니다. 같은 논문을 여러 세션에서 발표한 경우 중복될 수 있습니다.",
+      official: "투고·채택 수가 확인된 학회만 비교합니다. 막대를 누르면 공식 통계 출처가 열립니다.",
+      dgist: "DGIST·대구경북과학기술원·영문 정식 명칭이 소속에 나온 제목입니다. 분모는 소속이 있는 제목 수입니다. iSpaRo는 발표자 기준입니다."
     }[metric];
-    ranked=filtered.map(v=>{
-      const n=metric==="official"?v.official[1]:metric==="rows"?v.rows:metric==="dgist"?v.dgist.length:
-        searching?matching(v,topic,term).length:v.count;
-      const denom=metric==="dgist"?v.withAff:v.count;
-      return {v,n,denom,x:byShare?n/denom:n};
-    }).sort((a,b)=>b.x-a.x||b.n-a.n||b.v.count-a.v.count);
-    document.querySelector(".ed-overview").classList.toggle("compact",ranked.length<13);
-    const found=sum(ranked,r=>r.n);
-    const peak=ranked[0]?.x||1;
-    const waiting=searching&&!titleData;
-    $("ed-total").textContent=waiting?"제목을 불러오는 중…":relative?
-      `${fmt(found)} / ${fmt(total)}건 · ${pct(found,total)}`:`${ranked.length}개 학회 · ${fmt(found)}${metric==="official"?"편":"건"}`;
-    html("ed-bars",!ranked.length?"<p>이 범위에 공개된 자료가 없습니다.</p>":waiting?"":
-      ranked.map(({v,n,denom,x},i)=>{
-        const text=`<small>${i+1}</small><b>${v.id}</b><span class="ed-track"><i class="tone-${v.group}" style="width:${x/peak*100}%"></i></span><strong>${fmt(n)}</strong>${relative?`<span>${pct(n,denom)}</span>`:""}`;
-        const base=`class="ed-bar ${relative?"relative":""}" title="${v.id} · ${fmt(n)}${relative?" / "+fmt(denom):""}"`;
-        return metric==="official"?`<a ${base} href="${safe(v.official[3])}" target="_blank" rel="noopener">${text}</a>`:
-          `<button ${base} data-open="${v.id}" ${!titleData||!n?"disabled":""}>${text}</button>`;
+    ranked = filtered.map(v => {
+      const n = metric === "official" ? v.official[1] : metric === "rows" ? v.rows : metric === "dgist" ? v.dgist.length :
+        searching ? matching(v, topic, term).length : v.count;
+      const denom = metric === "dgist" ? v.withAff : v.count;
+      return {v, n, denom, x: byShare ? n / denom : n};
+    }).sort((a, b) => b.x - a.x || b.n - a.n || b.v.count - a.v.count);
+    document.querySelector(".ed-overview").classList.toggle("compact", ranked.length < 13);
+    const found = sum(ranked, r => r.n);
+    const peak = ranked[0]?.x || 1;
+    const waiting = searching && !titleData;
+    $("ed-total").textContent = waiting ? "제목을 불러오는 중…" : relative ?
+      `${fmt(found)} / ${fmt(total)}건 · ${pct(found, total)}` : `${ranked.length}개 학회 · ${fmt(found)}${metric === "official" ? "편" : "건"}`;
+    html("ed-bars", !ranked.length ? "<p>이 범위에 공개된 자료가 없습니다.</p>" : waiting ? "" :
+      ranked.map(({v, n, denom, x}, i) => {
+        const text = `<small>${i + 1}</small><b>${v.id}</b><span class="ed-track"><i class="tone-${v.group}" style="width:${x / peak * 100}%"></i></span><strong>${fmt(n)}</strong>${relative ? `<span>${pct(n, denom)}</span>` : ""}`;
+        const base = `class="ed-bar ${relative ? "relative" : ""}" title="${v.id} · ${fmt(n)}${relative ? " / " + fmt(denom) : ""}"`;
+        return metric === "official" ? `<a ${base} href="${safe(v.official[3])}" target="_blank" rel="noopener">${text}</a>` :
+          `<button ${base} data-open="${v.id}" ${!titleData || !n ? "disabled" : ""}>${text}</button>`;
       }).join(""));
-    let note="";
-    if(waiting)note="검색용 제목을 준비하고 있습니다.";
-    else if(!ranked.length)note="선택한 학회에는 이 지표의 자료가 없습니다.";
-    else if(!found)note=relative?"일치하는 제목이 없습니다. 분야나 검색어를 바꿔 보세요.":"이 분야에는 집계 가능한 자료가 없습니다.";
-    else if(relative && ranked.length===1){
-      note=ranked[0].v.id+"에서 "+fmt(ranked[0].denom)+"건 중 "+fmt(found)+"건이 일치합니다.";
-    }else if(relative){
-      const number=[...ranked].sort((a,b)=>b.n-a.n)[0];
-      const share=[...ranked].sort((a,b)=>b.n/b.denom-a.n/a.denom)[0];
-      note=`건수 최다 <b>${number.v.id} ${fmt(number.n)}건</b> · 비중 최고 <b>${share.v.id} ${pct(share.n,share.denom)}</b> (${share.n}/${fmt(share.denom)}).${metric==="dgist"?" 소속 자료가 없는 학회는 제외했습니다.":""}`;
-    }else if(metric==="rows"){
-      note=`같은 학회 안에서 중복된 수록 항목은 <b>${fmt(found-total)}건</b>입니다. 막대에서 중복을 합친 제목 목록을 확인할 수 있습니다.`;
-    }else if(metric==="official"){
-      note="학회마다 유효 투고, 일반 투고, 메인 트랙 등 집계 범위가 다릅니다. 아래 표에서 분모를 확인하세요.";
-    }else if(ranked.length===1){
-      note=safe(ranked[0].v.note);
-    }else{
-      const mid=median(ranked.map(r=>r.n));
-      note=`<b>${ranked[0].v.id}</b>의 수록 제목 수는 선택한 학회 중앙값의 <b>${(ranked[0].n/mid).toFixed(1)}배</b>입니다. 연구 주제는 학회 내 비중으로도 비교해 보세요.`;
+    let note = "";
+    if (waiting) note = "검색용 제목을 준비하고 있습니다.";
+    else if (!ranked.length) note = "선택한 학회에는 이 지표의 자료가 없습니다.";
+    else if (!found) note = relative ? "일치하는 제목이 없습니다. 분야나 검색어를 바꿔 보세요." : "이 분야에는 집계 가능한 자료가 없습니다.";
+    else if (relative && ranked.length === 1) {
+      note = ranked[0].v.id + "에서 " + fmt(ranked[0].denom) + "건 중 " + fmt(found) + "건이 일치합니다.";
+    } else if (relative) {
+      const number = [...ranked].sort((a, b) => b.n - a.n)[0];
+      const share = [...ranked].sort((a, b) => b.n / b.denom - a.n / a.denom)[0];
+      note = `건수 최다 <b>${number.v.id} ${fmt(number.n)}건</b> · 비중 최고 <b>${share.v.id} ${pct(share.n, share.denom)}</b> (${share.n}/${fmt(share.denom)}).${metric === "dgist" ? " 소속 자료가 없는 학회는 제외했습니다." : ""}`;
+    } else if (metric === "rows") {
+      note = `같은 학회 안에서 중복된 수록 항목은 <b>${fmt(found - total)}건</b>입니다. 막대에서 중복을 합친 제목 목록을 확인할 수 있습니다.`;
+    } else if (metric === "official") {
+      note = "학회마다 유효 투고, 일반 투고, 메인 트랙 등 집계 범위가 다릅니다. 아래 표에서 분모를 확인하세요.";
+    } else if (ranked.length === 1) {
+      note = safe(ranked[0].v.note);
+    } else {
+      const mid = median(ranked.map(r => r.n));
+      note = `<b>${ranked[0].v.id}</b>의 수록 제목 수는 선택한 학회 중앙값의 <b>${(ranked[0].n / mid).toFixed(1)}배</b>입니다. 연구 주제는 학회 내 비중·특화도로도 비교해 보세요.`;
     }
-    html("ed-finding",note);
-    updateURL();
-  }
-  function rates(){
-    const rows=chosen.filter(v=>v.official).sort((a,b)=>b.official[1]/b.official[0]-a.official[1]/a.official[0]);
-    html("ed-rates",rows.length?`<table><thead><tr><th>학회·출처</th><th>투고</th><th>채택</th><th>채택률</th></tr></thead>
-      <tbody>${rows.map(v=>{
-        const [sub,acc,kind,link]=v.official;
-        return `<tr><th>${external(link,v.id)}<small>${kind}</small></th><td>${fmt(sub)}</td><td>${fmt(acc)}</td><td class="ed-rate"><b>${pct(acc,sub)}</b><div class="ed-track"><i class="tone-${v.group}" style="width:${ratio(acc,sub)}%"></i></div></td></tr>`;
-      }).join("")}</tbody></table><p class="hint">공식 집계에는 제목 검색을 적용하지 않습니다. 반올림 방식에 따라 학회 발표 비율과 소수점 차이가 날 수 있습니다.</p>`:"<p>투고·채택 수를 함께 확인한 학회가 없습니다.</p>");
-  }
-  function teams(){
-    const rows=chosen.filter(v=>v.team).sort((a,b)=>b.team.median-a.team.median||b.team.mean-a.team.mean);
-    html("ed-teams",rows.length?rows.map(v=>{
-      const t=v.team;
-      const detail=t.bins.map(n=>fmt(n)).join(" / ");
-      return `<button class="ed-team-row" data-all="${v.id}" title="${v.id} · ${detail}건 · 평균 ${t.mean}명">
-        <b>${v.id}</b><span class="ed-stack">${t.bins.map((n,i)=>`<i class="band${i}" style="width:${ratio(n,t.n)}%"></i>`).join("")}</span><span>${t.median}명</span></button>`;
-    }).join("")+"<p class='hint'>행을 선택하면 저자 수 구간별 건수와 평균을 볼 수 있습니다.</p>":"<p>이 분야는 비교 가능한 저자 목록이 없습니다.</p>");
-  }
-  function sources(){
-    html("ed-sources",chosen.map(v=>`<details><summary>${swatch(v.group)}${v.id} · 수록 ${fmt(v.rows)}건 · 제목 ${fmt(v.count)}개</summary>
-      <p>${safe(v.note)} ${v.withAff?"소속 표기가 있는 제목 "+fmt(v.withAff)+"개 중 DGIST "+fmt(v.dgist.length)+"개.":"소속 자료 없음."}</p>
-      <p>${external(v.explorer,"Explorer")} &nbsp; ${external(v.source,"수록 원자료")} ${v.official?" &nbsp; "+external(v.official[3],"채택 통계"):""}</p></details>`).join(""));
-  }
-  function matrix(){
-    mark("unit",measure); mark("family",family);
-    if(!titleData){html("ed-heat","<p>제목별 주제어를 집계하고 있습니다…</p>");return;}
-    const start=Object.keys(families).indexOf(family)*8;
-    const labels=topics.slice(start,start+8).map(t=>t[0]);
-    const index=labels.indexOf(sortCol);
-    const rows=chosen.map(v=>{
-      const n=labels.map(l=>matching(v,l).length);
-      const nums=n.map(c=>measure==="pct"?ratio(c,v.count):c);
-      return {v,n,nums};
-    });
-    if(index!==-1)rows.sort((a,b)=>b.nums[index]-a.nums[index]||b.v.count-a.v.count);
-    const peaks=labels.map((_,j)=>Math.max(...rows.map(r=>r.nums[j]))||1);
-    html("ed-heat",`<div class="ed-flex between ed-scale"><span>각 열의 최댓값을 기준으로 색을 표시합니다.</span><span>0 <i></i> 최댓값</span></div>
-      <div class="ed-scroll" tabindex="0" aria-label="연구 주제별 학회 비교표">
-        <table class="ed-matrix"><thead><tr><th><button data-column="">학회 ${index<0?"↓":""}</button></th>${labels.map(l=>`<th><button data-column="${l}">${l}${l===sortCol?" ↓":""}</button></th>`).join("")}</tr></thead>
-        <tbody>${rows.map(({v,n,nums})=>`<tr><th>${v.id}</th>${nums.map((value,j)=>{
-          const power=Math.sqrt(value/peaks[j]);
-          const text=n[j]===0?"0":measure==="n"?fmt(n[j]):value<0.05?"<0.1%":pct(n[j],v.count);
-          const hint=`${v.id} · ${labels[j]} · ${n[j]} / ${fmt(v.count)}건`;
-          return `<td><button data-cell="${v.id}" data-label="${labels[j]}" aria-label="${hint}" title="${hint}" style="background:color-mix(in srgb,#1554aa ${power*93}%,#f3f7fe);color:${power>.68?"white":"#1f3760"}" ${n[j]?"":"disabled"}>${safe(text)}</button></td>`;
-        }).join("")}</tr>`).join("")}</tbody></table></div>`);
+    html("ed-finding", note);
     updateURL();
   }
 
-  function openList(id,kind,category){
-    const v=chosen.find(x=>x.id===id);
-    if(!v||!titleData)return;
-    const dg=kind==="rank" && metric==="dgist";
-    const label=kind==="rank"&&metric==="titles"?topic:category||"";
-    const q=kind==="rank"&&metric==="titles"?term:"";
-    currentVenue=v;
-    const idx=dg?v.dgist:matching(v,label,q);
-    currentList=idx.map(i=>titleData[id][i]);
-    const subtitle=[dg?"DGIST":label,q].filter(Boolean).join(" · ");
-    $("ed-dialog-title").textContent=id+(subtitle?" · "+subtitle:"")+" · "+fmt(idx.length)+"건";
-    const t=v.team;
-    html("ed-detail",`<p>${safe(v.note)}</p>${t?`<p>학회 전체 저자 수 평균 ${t.mean}명 · 중앙값 ${t.median}명 · 저자 수록 ${fmt(t.n)}건<br>${["1–2명","3–5명","6–9명","10명 이상"].map((l,i)=>l+" "+fmt(t.bins[i])+"건").join(" · ")}</p>`:""}
-      <p>${external(v.explorer,"Explorer 열기")} &nbsp; ${external(v.source,"수록 원자료")} ${v.official?" &nbsp; "+external(v.official[3],"채택 통계"):""}</p>`);
-    offset=0;
-    $("ed-in-list").value="";
+  function rates() {
+    const rows = chosen.filter(v => v.official).sort((a, b) => b.official[1] / b.official[0] - a.official[1] / a.official[0]);
+    html("ed-rates", rows.length ? `<table><thead><tr><th>학회·출처</th><th>투고</th><th>채택</th><th>채택률</th></tr></thead>
+      <tbody>${rows.map(v => {
+        const [sub, acc, kind, link] = v.official;
+        return `<tr><th>${external(link, v.id)}<small>${kind}</small></th><td>${fmt(sub)}</td><td>${fmt(acc)}</td><td class="ed-rate"><b>${pct(acc, sub)}</b><div class="ed-track"><i class="tone-${v.group}" style="width:${ratio(acc, sub)}%"></i></div></td></tr>`;
+      }).join("")}</tbody></table><p class="hint">공식 집계에는 제목 검색을 적용하지 않습니다. 반올림 방식에 따라 학회 발표 비율과 소수점 차이가 날 수 있습니다.</p>` : "<p>투고·채택 수를 함께 확인한 학회가 없습니다.</p>");
+  }
+
+  function teams() {
+    const rows = chosen.filter(v => v.team).sort((a, b) => b.team.median - a.team.median || b.team.mean - a.team.mean);
+    html("ed-teams", rows.length ? rows.map(v => {
+      const t = v.team;
+      const detail = t.bins.map(n => fmt(n)).join(" / ");
+      return `<button class="ed-team-row" data-all="${v.id}" title="${v.id} · ${detail}건 · 평균 ${t.mean}명">
+        <b>${v.id}</b><span class="ed-stack">${t.bins.map((n, i) => `<i class="band${i}" style="width:${ratio(n, t.n)}%"></i>`).join("")}</span><span>${t.median}명</span></button>`;
+    }).join("") + "<p class='hint'>행을 선택하면 저자 수 구간별 건수와 평균을 볼 수 있습니다.</p>" : "<p>이 분야는 비교 가능한 저자 목록이 없습니다.</p>");
+  }
+
+  function sources() {
+    html("ed-sources", chosen.map(v => `<details><summary>${swatch(v.group)}${v.id} · 수록 ${fmt(v.rows)}건 · 제목 ${fmt(v.count)}개</summary>
+      <p>${safe(v.note)} ${v.withAff ? "소속 표기가 있는 제목 " + fmt(v.withAff) + "개 중 DGIST " + fmt(v.dgist.length) + "개." : "소속 자료 없음."}</p>
+      <p>${external(v.explorer, "Explorer")} &nbsp; ${external(v.source, "수록 원자료")} ${v.official ? " &nbsp; " + external(v.official[3], "채택 통계") : ""}</p></details>`).join(""));
+  }
+
+  function renderInsightStrip(stats) {
+    const top = stats.topicRank[0];
+    const topPair = [...stats.pairs].sort((a, b) => b.count - a.count || b.lift - a.lift)[0];
+    const spec = stats.bestSpec;
+    html("ed-topic-summary", `
+      <div class="ed-insight-card">
+        <span class="ed-ins-label">주제 분류율</span>
+        <b class="ed-ins-value">${pct(stats.totalCovered, stats.totalTitles)}</b>
+        <small>${fmt(stats.totalCovered)} / ${fmt(stats.totalTitles)}건 · 다중 주제 ${pct(stats.totalMulti, stats.totalTitles)}</small>
+      </div>
+      <button type="button" class="ed-insight-card ed-ins-btn" ${top && top.count ? `data-cross-topic="${safe(top.label)}"` : "disabled"}>
+        <span class="ed-ins-label">가장 많은 주제</span>
+        <b class="ed-ins-value">${top && top.count ? safe(top.label) : "—"}</b>
+        <small>${top && top.count ? `${pct(top.count, stats.totalTitles)} · ${fmt(top.count)}건 (클릭해서 보기)` : "일치 없음"}</small>
+      </button>
+      <button type="button" class="ed-insight-card ed-ins-btn" ${topPair ? `data-pair-a="${safe(topPair.labelA)}" data-pair-b="${safe(topPair.labelB)}"` : "disabled"}>
+        <span class="ed-ins-label">최다 융합 조합</span>
+        <b class="ed-ins-value">${topPair ? `${safe(topPair.labelA)} × ${safe(topPair.labelB)}` : "—"}</b>
+        <small>${topPair ? `${fmt(topPair.count)}건 · Lift ${topPair.lift.toFixed(1)}× (교집합 보기)` : "동시 출현 없음"}</small>
+      </button>
+      <button type="button" class="ed-insight-card ed-ins-btn" ${spec ? `data-cell="${safe(spec.vid)}" data-label="${safe(spec.label)}"` : "disabled"}>
+        <span class="ed-ins-label">최고 특화 학회</span>
+        <b class="ed-ins-value">${spec ? `${safe(spec.vid)} · ${safe(spec.label)}` : "—"}</b>
+        <small>${spec ? `${spec.lift.toFixed(1)}× (${spec.n}/${fmt(spec.denom)}건)` : "데이터 없음"}</small>
+      </button>
+    `);
+  }
+
+  function renderMatrixSubview(stats) {
+    const activeColumns = family === "top"
+      ? stats.topicRank.slice(0, 8).map(t => ({kind: "topic", key: t.label, label: t.label, family: t.family, idx: t.idx}))
+      : topics.filter(t => t[0] === family).map(([fk, label]) => ({kind: "topic", key: label, label, family: fk, idx: topicMap.get(label).idx}));
+    const kwColumns = customKws.map(kw => ({kind: "kw", key: "kw:" + kw, label: kw, family: "kw", kw}));
+    const cols = [...activeColumns, ...kwColumns];
+
+    // If current sortCol is not in visible columns (and not __cov__ / __name__), reset gracefully
+    const validSortKeys = new Set(["", "__cov__", "__name__", ...cols.map(c => c.key)]);
+    const effectiveSortCol = validSortKeys.has(sortCol) ? sortCol : "";
+
+    const rows = chosen.map(v => {
+      const cells = cols.map(col => {
+        if (col.kind === "topic") {
+          const n = venueTopicCounts.get(v.id)[col.idx];
+          const share = v.count ? ratio(n, v.count) : 0;
+          const bCount = stats.baseCounts[col.idx];
+          const bShare = stats.baseTotal ? bCount / stats.baseTotal : 0;
+          const lift = bShare > 0 ? (n / v.count) / bShare : 0;
+          return {col, n, share, lift};
+        }
+        const arr = kwIndices(v.id, col.kw);
+        const n = arr.length;
+        const share = v.count ? ratio(n, v.count) : 0;
+        return {col, n, share, lift: 0};
+      });
+      const cov = stats.perVenueCov.get(v.id);
+      return {v, cells, cov};
+    });
+
+    // Compute totals & lift baselines for custom keywords
+    const colTotals = cols.map((col, j) => {
+      if (col.kind === "topic") return stats.topicTotals[col.idx];
+      return sum(rows, r => r.cells[j].n);
+    });
+    const kwAllTotals = cols.map((col, j) => {
+      if (col.kind === "topic") return stats.baseCounts[col.idx];
+      return chosen.length >= 2 ? colTotals[j] : sum(snapshot.venues, sv => kwIndices(sv.id, col.kw).length);
+    });
+    for (let j = 0; j < cols.length; j++) {
+      if (cols[j].kind !== "kw") continue;
+      const bShare = stats.baseTotal ? kwAllTotals[j] / stats.baseTotal : 0;
+      for (const r of rows) {
+        r.cells[j].lift = bShare > 0 ? (r.cells[j].n / r.v.count) / bShare : 0;
+      }
+    }
+
+    const metricVal = cell => measure === "pct" ? cell.share : measure === "n" ? cell.n : cell.lift;
+
+    if (effectiveSortCol) {
+      const mul = sortDir === "asc" ? 1 : -1;
+      if (effectiveSortCol === "__name__") {
+        rows.sort((a, b) => mul * a.v.id.localeCompare(b.v.id, "en", {sensitivity: "base"}));
+      } else if (effectiveSortCol === "__cov__") {
+        rows.sort((a, b) => mul * (a.cov.pct - b.cov.pct) || (b.v.count - a.v.count));
+      } else {
+        const idx = cols.findIndex(c => c.key === effectiveSortCol);
+        if (idx !== -1) {
+          rows.sort((a, b) => mul * (metricVal(a.cells[idx]) - metricVal(b.cells[idx])) || mul * (a.cells[idx].n - b.cells[idx].n) || (b.v.count - a.v.count));
+        }
+      }
+    }
+
+    const colPeaks = cols.map((_, j) => Math.max(...rows.map(r => metricVal(r.cells[j]))) || 1);
+    const globalPeak = Math.max(...colPeaks, 1e-9);
+    const isLift = measure === "lift";
+    const baselineNote = chosen.length >= 2 ? "선택 학회 전체 평균 = 1.0×" : "전체 30개 학회 평균 = 1.0×";
+
+    const sortArrow = key => effectiveSortCol === key ? (sortDir === "asc" ? " ↑" : " ↓") : "";
+    const ariaSort = key => effectiveSortCol === key ? (sortDir === "asc" ? "ascending" : "descending") : "none";
+
+    const cellStyle = (val, n, peak) => {
+      if (!n) return "background:#f5f7fb;color:#8a96ad";
+      if (isLift) {
+        if (val >= 1) {
+          const raw = clamp((val - 1) / 3.5, 0, 1);
+          const damp = n < 3 ? (n / 3) * 0.65 + 0.1 : 1;
+          const p = Math.sqrt(raw) * damp;
+          return `background:color-mix(in srgb,#1554aa ${(14 + p * 80).toFixed(1)}%,#eef4fd);color:${p > 0.6 ? "#ffffff" : "#18335d"}`;
+        }
+        const sub = clamp(val, 0, 1);
+        return `background:color-mix(in srgb,#dbe6f6 ${(sub * 55).toFixed(1)}%,#f6f8fc);color:#5a6984`;
+      }
+      const denom = scaleMode === "global" ? globalPeak : peak;
+      const p = Math.sqrt(clamp(val / denom, 0, 1));
+      return `background:color-mix(in srgb,#1554aa ${(p * 93).toFixed(1)}%,#f3f7fe);color:${p > 0.66 ? "#ffffff" : "#1f3760"}`;
+    };
+
+    const cellText = (cell, venueCount) => {
+      if (!cell.n) return "0";
+      if (measure === "n") return fmt(cell.n);
+      if (measure === "lift") return cell.lift >= 10 ? Math.round(cell.lift) + "×" : cell.lift.toFixed(1) + "×";
+      return cell.share < 0.05 ? "<0.1%" : pct(cell.n, venueCount);
+    };
+
+    const scaleLegend = isLift
+      ? `<span><b>특화도(Lift)</b> · ${baselineNote} · 3건 미만은 색 강도를 낮춤</span><span class="ed-lift-legend">0.5× <i class="ed-lift-bar"></i> 1× <i class="ed-lift-bar hi"></i> 4×+</span>`
+      : `<span>${scaleMode === "global" ? "표 전체의 최댓값을 기준으로 색을 비교합니다." : "각 열의 최댓값을 기준으로 색을 표시합니다."}</span><span>0 <i></i> 최댓값</span>`;
+
+    html("ed-subview-body", `
+      <div class="ed-matrix-tools">
+        <div class="ed-flex ed-family-tabs">
+          <div class="ed-seg">${menu("family", topicFamilies)}</div>
+        </div>
+        <div class="ed-flex ed-unit-tools">
+          <div class="ed-seg">${menu("unit", unitLabels)}</div>
+          <div class="ed-seg" ${isLift ? "hidden" : ""}>${menu("scale", scaleLabels)}</div>
+        </div>
+      </div>
+      <div class="ed-kw-bar">
+        <form id="ed-kw-form" class="ed-kw-form">
+          <input type="search" id="ed-kw-input" maxlength="40" placeholder="키워드 열 추가 · 예: mamba, tactile" aria-label="사용자 키워드 열 추가">
+          <button type="submit" id="ed-kw-add" ${customKws.length >= 4 ? "disabled" : ""}>추가</button>
+        </form>
+        <div class="ed-kw-chips">
+          ${customKws.map(kw => `<span class="ed-kw-chip"><b>${safe(kw)}</b><button type="button" data-kw-del="${safe(kw)}" aria-label="${safe(kw)} 제거">×</button></span>`).join("")}
+          ${!customKws.length ? `<small class="ed-kw-hint">최대 4개까지 나만의 키워드 열을 직접 비교할 수 있습니다.</small>` : ""}
+        </div>
+      </div>
+      <div class="ed-flex between ed-scale">${scaleLegend}</div>
+      <div class="ed-scroll" tabindex="0" aria-label="연구 주제별 학회 비교표">
+        <table class="ed-matrix">
+          <thead>
+            <tr>
+              <th aria-sort="${ariaSort("__name__")}"><button type="button" data-column="__name__">학회${sortArrow("__name__") || " · 규모"}</button></th>
+              ${cols.map(col => `
+                <th aria-sort="${ariaSort(col.key)}" class="${col.kind === "kw" ? "ed-kw-col" : ""}">
+                  <button type="button" data-column="${safe(col.key)}" title="${col.kind === "kw" ? "사용자 키워드: " + safe(col.label) : safe(topicFamilies[col.family]) + " · " + safe(col.label)}">
+                    <span class="ed-col-dot" style="background:${familyColors[col.family]}"></span>${safe(col.label)}${sortArrow(col.key)}
+                  </button>
+                </th>
+              `).join("")}
+              <th aria-sort="${ariaSort("__cov__")}" class="ed-cov-col">
+                <button type="button" data-column="__cov__" title="40개 주제 중 1개 이상 매칭된 제목 비율 · 숫자를 누르면 미분류 제목 확인">분류율${sortArrow("__cov__")}</button>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="ed-summary-row">
+              <th>선택 전체 <small>${fmt(stats.totalTitles)}</small></th>
+              ${cols.map((col, j) => {
+                const tot = colTotals[j];
+                const txt = measure === "n" ? fmt(tot) : isLift ? "1.0×" : pct(tot, stats.totalTitles);
+                const disabled = col.kind === "kw" || !tot;
+                return `<td class="${col.kind === "kw" ? "ed-kw-col" : ""}"><button type="button" ${col.kind === "topic" && tot ? `data-cross-topic="${safe(col.label)}"` : ""} ${disabled ? "disabled" : ""} title="선택 전체 ${safe(col.label)} · ${fmt(tot)} / ${fmt(stats.totalTitles)}건 (${pct(tot, stats.totalTitles)})">${safe(txt)}</button></td>`;
+              }).join("")}
+              <td class="ed-cov-col"><span class="ed-cov-summary">${pct(stats.totalCovered, stats.totalTitles)}</span></td>
+            </tr>
+            ${rows.map(({v, cells, cov}) => `
+              <tr>
+                <th><span class="ed-venue-cell">${swatch(v.group)}<span class="ed-venue-name">${safe(v.id)}</span><small>${fmt(v.count)}</small></span></th>
+                ${cells.map((cell, j) => {
+                  const liftStr = cell.lift ? cell.lift.toFixed(2) + "×" : "—";
+                  const hint = `${v.id} · ${cell.col.label} · ${fmt(cell.n)} / ${fmt(v.count)}건 (${pct(cell.n, v.count)}) · 특화도 ${liftStr}`;
+                  const dataAttr = cell.col.kind === "kw"
+                    ? `data-kw-cell="${safe(v.id)}" data-kw="${safe(cell.col.kw)}"`
+                    : `data-cell="${safe(v.id)}" data-label="${safe(cell.col.label)}"`;
+                  return `<td class="${cell.col.kind === "kw" ? "ed-kw-col" : ""}"><button type="button" ${dataAttr} aria-label="${safe(hint)}" title="${safe(hint)}" style="${cellStyle(metricVal(cell), cell.n, colPeaks[j])}" ${cell.n ? "" : "disabled"}>${safe(cellText(cell, v.count))}</button></td>`;
+                }).join("")}
+                <td class="ed-cov-col">
+                  <button type="button" class="ed-cov-btn" data-unclass="${safe(v.id)}" ${cov.unclass ? "" : "disabled"} title="${v.id} · 분류 ${fmt(cov.covered)}건 / 미분류 ${fmt(cov.unclass)}건 (클릭하면 미분류 제목 보기)">${pct(cov.covered, v.count)}</button>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    `);
+    mark("family", family);
+    mark("unit", measure);
+    mark("scale", scaleMode);
+    const kwForm = $("ed-kw-form");
+    if (kwForm) {
+      kwForm.onsubmit = e => {
+        e.preventDefault();
+        addCustomKeywords($("ed-kw-input").value);
+      };
+    }
+  }
+
+  function renderTrendsSubview(stats) {
+    const filteredTopics = trendFamily === "all"
+      ? stats.topicRank
+      : stats.topicRank.filter(t => t.family === trendFamily);
+    const visibleTopics = showAllTopics ? filteredTopics : filteredTopics.slice(0, 15);
+    const maxTopic = filteredTopics[0]?.count || 1;
+
+    const sortedPairs = [...stats.pairs];
+    if (pairMode === "lift") {
+      const qual = sortedPairs.filter(p => p.qualifiedLift);
+      const list = qual.length ? qual : sortedPairs;
+      list.sort((a, b) => b.lift - a.lift || b.count - a.count);
+      sortedPairs.length = 0;
+      sortedPairs.push(...list);
+    } else {
+      sortedPairs.sort((a, b) => b.count - a.count || b.lift - a.lift);
+    }
+    const topPairs = sortedPairs.slice(0, 15);
+
+    html("ed-subview-body", `
+      <div class="ed-trends-grid">
+        <div class="ed-trend-pane">
+          <div class="ed-flex between">
+            <h3>주제별 논문 분포</h3>
+            <small>${filteredTopics.length}개 주제 · 행 클릭 시 전체 제목 보기</small>
+          </div>
+          <div class="ed-flex ed-mini-pills">
+            ${Object.entries({all: "전체", ...Object.fromEntries(familyOrder.map(k => [k, topicFamilies[k]]))}).map(([k, label]) =>
+              `<button type="button" data-tfam="${k}" aria-pressed="${trendFamily === k}">${safe(label)}</button>`
+            ).join("")}
+          </div>
+          <div class="ed-topic-bars">
+            ${visibleTopics.map((t, i) => `
+              <div class="ed-topic-row">
+                <button type="button" class="ed-topic-main" data-cross-topic="${safe(t.label)}" ${t.count ? "" : "disabled"}>
+                  <small class="ed-trank">${i + 1}</small>
+                  <span class="ed-tname"><i class="dot" style="background:${familyColors[t.family]}"></i>${safe(t.label)}</span>
+                  <span class="ed-track"><i style="width:${t.count / maxTopic * 100}%;background:${familyColors[t.family]}"></i></span>
+                  <strong class="ed-tnum">${fmt(t.count)}</strong>
+                  <span class="ed-tpct">${pct(t.count, stats.totalTitles)}</span>
+                </button>
+                <div class="ed-tvenues">
+                  ${t.topVenues.map(tv => `<button type="button" class="ed-mini-badge" data-cell="${safe(tv.id)}" data-label="${safe(t.label)}" title="${safe(tv.id)} · ${safe(t.label)} ${tv.n}건">${safe(tv.id)} <span>${(tv.share * 100).toFixed(1)}%</span></button>`).join("")}
+                </div>
+              </div>
+            `).join("")}
+          </div>
+          ${filteredTopics.length > 15 ? `<button type="button" class="ed-more-btn" data-toggle-all-topics="1">${showAllTopics ? "상위 15개만 보기 ↑" : `전체 ${filteredTopics.length}개 보기 ↓`}</button>` : ""}
+        </div>
+        <div class="ed-trend-pane">
+          <div class="ed-flex between">
+            <h3>자주 함께 등장하는 융합 주제</h3>
+            <div class="ed-seg">${menu("pair", pairModes)}</div>
+          </div>
+          <p class="hint ed-tight-hint">${pairMode === "lift" ? `기대값 대비 결합 강도가 높은 조합입니다 (최소 ${stats.minPair}건 기준).` : "같은 논문 제목에 두 주제가 동시에 매칭된 빈도입니다. 카드를 눌러 교집합 제목을 확인하세요."}</p>
+          <div class="ed-pair-list">
+            ${topPairs.length ? topPairs.map((p, i) => `
+              <button type="button" class="ed-pair-card" data-pair-a="${safe(p.labelA)}" data-pair-b="${safe(p.labelB)}">
+                <span class="ed-pair-rank">${i + 1}</span>
+                <span class="ed-pair-names">
+                  <b>${safe(p.labelA)}</b>
+                  <span class="ed-pair-x">×</span>
+                  <b>${safe(p.labelB)}</b>
+                </span>
+                <span class="ed-pair-meta">
+                  <strong>${fmt(p.count)}건</strong>
+                  <em class="ed-lift-pill ${p.lift >= 3 ? "strong" : ""}">Lift ${p.lift.toFixed(1)}×</em>
+                  ${p.topVenue ? `<small>${safe(p.topVenue[0])} ${p.topVenue[1]}건</small>` : ""}
+                </span>
+              </button>
+            `).join("") : `<p class="hint">선택한 학회에서 2건 이상 동시 출현한 주제 조합이 없습니다.</p>`}
+          </div>
+        </div>
+      </div>
+    `);
+    mark("pair", pairMode);
+  }
+
+  function renderVenuesSubview(stats) {
+    ensureVenuePhrases();
+    const q = norm(venueFilter);
+    const cards = chosen.map(v => {
+      const vc = venueTopicCounts.get(v.id);
+      const cov = stats.perVenueCov.get(v.id);
+      const repTopics = topics.map(([, label], idx) => ({
+        label, family: topics[idx][0], n: vc[idx], share: v.count ? vc[idx] / v.count : 0
+      })).filter(t => t.n > 0).sort((a, b) => b.share - a.share || b.n - a.n).slice(0, 3);
+      const specTopics = topics.map(([, label], idx) => {
+        const n = vc[idx];
+        const bShare = globalTopicTotals[idx] / allTotal;
+        const lift = bShare > 0 ? (n / v.count) / bShare : 0;
+        return {label, family: topics[idx][0], n, lift};
+      }).filter(t => t.n >= 2 && t.lift > 1.15).sort((a, b) => b.lift - a.lift || b.n - a.n).slice(0, 3);
+      const phrases = venuePhrases.get(v.id) || [];
+      const sims = venueSimilarity.get(v.id) || [];
+      const maxLift = specTopics[0]?.lift || 0;
+      return {v, cov, repTopics, specTopics, phrases, sims, maxLift};
+    });
+
+    const filtered = q ? cards.filter(c =>
+      norm(c.v.id).includes(q) ||
+      norm(fields[c.v.group]).includes(q) ||
+      c.repTopics.some(t => norm(t.label).includes(q)) ||
+      c.specTopics.some(t => norm(t.label).includes(q)) ||
+      c.phrases.some(p => norm(p.label).includes(q))
+    ) : cards;
+
+    if (venueSort === "cov") filtered.sort((a, b) => b.cov.pct - a.cov.pct || b.v.count - a.v.count);
+    else if (venueSort === "lift") filtered.sort((a, b) => b.maxLift - a.maxLift || b.v.count - a.v.count);
+    else filtered.sort((a, b) => b.v.count - a.v.count);
+
+    html("ed-subview-body", `
+      <div class="ed-venue-tools">
+        <div class="ed-seg">${menu("vsort", venueSorts)}</div>
+        <input type="search" id="ed-venue-filter" value="${safe(venueFilter)}" maxlength="60" placeholder="학회·주제·특징 구문 필터…" aria-label="학회 시그니처 필터">
+      </div>
+      <div class="ed-venue-grid">
+        ${filtered.length ? filtered.map(({v, cov, repTopics, specTopics, phrases, sims}) => `
+          <article class="ed-venue-card">
+            <div class="ed-vc-head">
+              <div class="ed-vc-title">${swatch(v.group)}<h3>${safe(v.id)}</h3><small>${fmt(v.count)}건</small></div>
+              <div class="ed-vc-pills">
+                <span class="ed-vc-field">${safe(fields[v.group])}</span>
+                <button type="button" class="ed-vc-cov" data-unclass="${safe(v.id)}" ${cov.unclass ? "" : "disabled"} title="클릭하면 미분류 제목 보기">분류율 ${pct(cov.covered, v.count)}</button>
+              </div>
+            </div>
+            <div class="ed-vc-row">
+              <span class="ed-vc-label">대표 주제</span>
+              <div class="ed-sig-chips">
+                ${repTopics.length ? repTopics.map(t => `<button type="button" class="ed-sig-chip" data-cell="${safe(v.id)}" data-label="${safe(t.label)}"><i class="dot" style="background:${familyColors[t.family]}"></i>${safe(t.label)} <b>${(t.share * 100).toFixed(1)}%</b></button>`).join("") : `<small>매칭 없음</small>`}
+              </div>
+            </div>
+            <div class="ed-vc-row">
+              <span class="ed-vc-label">특화 주제</span>
+              <div class="ed-sig-chips">
+                ${specTopics.length ? specTopics.map(t => `<button type="button" class="ed-sig-chip spec" data-cell="${safe(v.id)}" data-label="${safe(t.label)}">${safe(t.label)} <b>${t.lift.toFixed(1)}×</b></button>`).join("") : `<small>두드러진 특화 주제 없음</small>`}
+              </div>
+            </div>
+            <div class="ed-vc-row">
+              <span class="ed-vc-label">특징 구문</span>
+              <div class="ed-sig-chips">
+                ${phrases.length ? phrases.map(p => `<button type="button" class="ed-phrase-chip" data-phrase-venue="${safe(v.id)}" data-phrase-canon="${safe(p.canon)}" data-phrase-label="${safe(p.label)}">${safe(p.label)} <small>${p.count}</small></button>`).join("") : `<small>추출된 고유 구문 없음</small>`}
+              </div>
+            </div>
+            <div class="ed-sim-row">
+              <span class="ed-vc-label">유사 학회</span>
+              <div class="ed-sim-list">
+                ${sims.map(s => `<span class="ed-sim-tag">${safe(s.id)} <small>${Math.round(s.score * 100)}%</small></span>`).join("")}
+              </div>
+              <button type="button" class="ed-sim-compare" data-compare="${safe([v.id, ...sims.map(s => s.id)].join(","))}">비교 →</button>
+            </div>
+          </article>
+        `).join("") : `<p class="hint">필터 조건에 맞는 학회가 없습니다.</p>`}
+      </div>
+    `);
+    mark("vsort", venueSort);
+    const vf = $("ed-venue-filter");
+    if (vf) {
+      vf.oninput = e => {
+        const pos = e.target.selectionStart;
+        venueFilter = e.target.value;
+        renderVenuesSubview(stats);
+        const nf = $("ed-venue-filter");
+        if (nf) { nf.focus(); try { nf.setSelectionRange(pos, pos); } catch {} }
+      };
+    }
+  }
+
+  function matrix() {
+    mark("subview", subview);
+    if (!titleData) {
+      html("ed-topic-summary", "");
+      html("ed-subview-body", "<p>제목별 주제어를 집계하고 있습니다…</p>");
+      return;
+    }
+    const stats = computeScopeStats();
+    renderInsightStrip(stats);
+    if (subview === "trends") renderTrendsSubview(stats);
+    else if (subview === "venues") renderVenuesSubview(stats);
+    else renderMatrixSubview(stats);
+    updateURL();
+  }
+
+  function addCustomKeywords(raw) {
+    let added = false;
+    for (const part of raw.split(",")) {
+      const cleaned = part.trim().slice(0, 40);
+      const nk = norm(cleaned);
+      if (!cleaned || !nk) continue;
+      if (customKws.some(k => norm(k) === nk)) continue;
+      if (customKws.length >= 4) { toast("사용자 키워드는 최대 4개까지 추가할 수 있습니다."); break; }
+      customKws.push(cleaned);
+      added = true;
+    }
+    if (added) matrix();
+    else if ($("ed-kw-input")) $("ed-kw-input").value = "";
+  }
+
+  function showModal(title, detailHtml, listItems, exportName) {
+    currentIsCross = listItems.length > 0 && typeof listItems[0] === "object";
+    currentList = listItems;
+    $("ed-dialog-title").textContent = title;
+    $("ed-detail").innerHTML = detailHtml;
+    $("ed-save").dataset.filename = exportName;
+    offset = 0;
+    $("ed-in-list").value = "";
     displayList();
     $("ed-modal").showModal();
-    $("ed-modal").scrollTop=0;
+    $("ed-modal").scrollTop = 0;
   }
-  function displayList(){
-    const q=norm($("ed-in-list").value);
-    selected=currentList.filter(t=>!q||norm(t).includes(q));
-    const items=selected.slice(offset,offset+12);
-    html("ed-titles",items.length?`<ol start="${offset+1}">${items.map(t=>`<li>${safe(t)}</li>`).join("")}</ol>`:"<p>일치하는 제목이 없습니다.</p>");
-    $("ed-titles").scrollTop=0;
-    $("ed-page").textContent=`${selected.length?fmt(offset+1)+"–"+fmt(offset+items.length):"0"} / ${fmt(selected.length)}`;
-    $("ed-prev").disabled=offset===0;
-    $("ed-next").disabled=offset+12>=selected.length;
-    $("ed-save").disabled=!selected.length;
+
+  function openList(id, kind, category) {
+    const v = chosen.find(x => x.id === id);
+    if (!v || !titleData) return;
+    currentVenue = v;
+    const t = v.team;
+    const teamSummary = t ? `<p>학회 전체 저자 수 평균 ${t.mean}명 · 중앙값 ${t.median}명 · 저자 수록 ${fmt(t.n)}건<br>${["1–2명", "3–5명", "6–9명", "10명 이상"].map((l, i) => l + " " + fmt(t.bins[i]) + "건").join(" · ")}</p>` : "";
+    const links = `<p>${external(v.explorer, "Explorer 열기")} &nbsp; ${external(v.source, "수록 원자료")} ${v.official ? " &nbsp; " + external(v.official[3], "채택 통계") : ""}</p>`;
+
+    if (kind === "unclassified") {
+      const cov = venueCovered.get(v.id);
+      const idx = [];
+      for (let i = 0; i < cov.length; i++) if (cov[i] === 0) idx.push(i);
+      const titles = idx.map(i => titleData[id][i]);
+      showModal(`${id} · 미분류 제목 · ${fmt(idx.length)}건`, `<p>40개 주제어 중 어느 주제에도 매칭되지 않은 제목입니다. (${fmt(v.count)}건 중 ${pct(idx.length, v.count)})</p>${links}`, titles, `${id}-2026-unclassified`);
+      return;
+    }
+
+    if (kind === "kw") {
+      const idx = kwIndices(id, category);
+      const titles = idx.map(i => titleData[id][i]);
+      showModal(`${id} · 키워드 “${category}” · ${fmt(idx.length)}건`, `<p>${safe(v.note)}</p>${links}`, titles, `${id}-2026-kw`);
+      return;
+    }
+
+    const dg = kind === "rank" && metric === "dgist";
+    const label = kind === "rank" && metric === "titles" ? topic : category || "";
+    const q = kind === "rank" && metric === "titles" ? term : "";
+    const idx = dg ? v.dgist : matching(v, label, q);
+    const titles = idx.map(i => titleData[id][i]);
+    const subtitle = [dg ? "DGIST" : label, q].filter(Boolean).join(" · ");
+    showModal(
+      `${id}${subtitle ? " · " + subtitle : ""} · ${fmt(idx.length)}건`,
+      `<p>${safe(v.note)}</p>${teamSummary}${links}`,
+      titles,
+      `${id}-2026-titles`
+    );
   }
-  function csv(filename,rows){
-    const encode=x=>'"'+String(x??"").replace(/^[=+\-@\t\r]/,"'$&").replace(/"/g,'""')+'"';
-    const file=new Blob(["\ufeff"+rows.map(row=>row.map(encode).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});
-    const a=document.createElement("a");
-    a.href=URL.createObjectURL(file); a.download=filename+".csv";
-    a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+
+  function openPhraseModal(vid, canon, label) {
+    ensureVenuePhrases();
+    const v = chosen.find(x => x.id === vid);
+    if (!v || !titleData) return;
+    currentVenue = v;
+    const idx = venuePhraseIndices.get(vid)?.get(canon) || [];
+    const titles = idx.map(i => titleData[vid][i]);
+    showModal(
+      `${vid} · 특징 구문 “${label}” · ${fmt(idx.length)}건`,
+      `<p>나머지 29개 학회 대비 평활화 로그-오즈 Z점수로 추출된 고유 구문입니다. (단·복수형 통합 매칭)</p><p>${external(v.explorer, "Explorer 열기")} &nbsp; ${external(v.source, "수록 원자료")}</p>`,
+      titles,
+      `${vid}-2026-phrase`
+    );
   }
-  function exportStats(){
-    const cols=["학회","분야","개막일","수록 건수","중복 제외 제목","투고","채택","채택률","소속 수록","DGIST 표기","저자 수록","저자 중앙값","저자 평균","1-2명","3-5명","6-9명","10명 이상","선택 지표","검색 조건","선택 지표 값","집계 범위","Explorer","출처","채택 출처",...topics.map(([l])=>l+" 제목 수")];
-    csv("conference-eda-2026",[cols,...chosen.map(v=>{
-      const t=v.team,o=v.official;
-      return [v.id,fields[v.group],v.day,v.rows,v.count,o?.[0],o?.[1],o?pct(o[1],o[0]):"",v.withAff||"",v.withAff?v.dgist.length:"",t?.n,t?.median,t?.mean,...(t?.bins||["","","",""]),modes[metric],metric==="titles"?[topic,term].filter(Boolean).join(" · "):"",ranked.find(r=>r.v===v)?.n,v.note,v.explorer,v.source,o?.[3],...topics.map(([l])=>matching(v,l).length)];
+
+  function openCrossTopicModal(label) {
+    if (!titleData) return;
+    const resolved = resolveTopic(label);
+    if (!resolved) return;
+    currentVenue = null;
+    const items = [];
+    const counts = [];
+    for (const v of chosen) {
+      const idx = hits.get(v.id + "/" + resolved) || [];
+      if (!idx.length) continue;
+      counts.push({id: v.id, n: idx.length});
+      for (const i of idx) items.push({venue: v.id, title: titleData[v.id][i]});
+    }
+    counts.sort((a, b) => b.n - a.n);
+    const breakdown = counts.slice(0, 8).map(c => `${safe(c.id)} ${fmt(c.n)}`).join(" · ") + (counts.length > 8 ? ` 외 ${counts.length - 8}곳` : "");
+    showModal(
+      `선택 학회 전체 · ${resolved} · ${fmt(items.length)}건`,
+      `<p><b>학회별 분포:</b> ${breakdown || "없음"}</p>`,
+      items,
+      `topics-2026-${resolved.replace(/[^\w가-힣]+/g, "_")}`
+    );
+  }
+
+  function openCrossPairModal(labelA, labelB) {
+    if (!titleData) return;
+    currentVenue = null;
+    const items = [];
+    const counts = [];
+    for (const v of chosen) {
+      const a = hits.get(v.id + "/" + labelA) || [];
+      const b = hits.get(v.id + "/" + labelB) || [];
+      const both = intersectSorted(a, b);
+      if (!both.length) continue;
+      counts.push({id: v.id, n: both.length});
+      for (const i of both) items.push({venue: v.id, title: titleData[v.id][i]});
+    }
+    counts.sort((a, b) => b.n - a.n);
+    const breakdown = counts.slice(0, 8).map(c => `${safe(c.id)} ${fmt(c.n)}`).join(" · ") + (counts.length > 8 ? ` 외 ${counts.length - 8}곳` : "");
+    showModal(
+      `융합 주제 · ${labelA} × ${labelB} · ${fmt(items.length)}건`,
+      `<p>두 주제가 제목에 동시에 매칭된 논문입니다. <b>학회별 분포:</b> ${breakdown || "없음"}</p>`,
+      items,
+      `pair-2026-intersection`
+    );
+  }
+
+  function displayList() {
+    const q = norm($("ed-in-list").value);
+    selected = currentList.filter(item => {
+      if (!q) return true;
+      if (typeof item === "string") return norm(item).includes(q);
+      return norm(item.venue + " " + item.title).includes(q);
+    });
+    const items = selected.slice(offset, offset + 12);
+    html("ed-titles", items.length ? `<ol start="${offset + 1}">${items.map(item =>
+      typeof item === "string"
+        ? `<li>${safe(item)}</li>`
+        : `<li><span class="ed-modal-venue">${safe(item.venue)}</span>${safe(item.title)}</li>`
+    ).join("")}</ol>` : "<p>일치하는 제목이 없습니다.</p>");
+    $("ed-titles").scrollTop = 0;
+    $("ed-page").textContent = `${selected.length ? fmt(offset + 1) + "–" + fmt(offset + items.length) : "0"} / ${fmt(selected.length)}`;
+    $("ed-prev").disabled = offset === 0;
+    $("ed-next").disabled = offset + 12 >= selected.length;
+    $("ed-save").disabled = !selected.length;
+  }
+
+  function csv(filename, rows) {
+    const encode = x => '"' + String(x ?? "").replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""') + '"';
+    const file = new Blob(["\ufeff" + rows.map(row => row.map(encode).join(",")).join("\r\n")], {type: "text/csv;charset=utf-8"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(file); a.download = filename + ".csv";
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  }
+
+  function exportStats() {
+    const cols = ["학회", "분야", "개막일", "수록 건수", "중복 제외 제목", "투고", "채택", "채택률", "소속 수록", "DGIST 표기", "저자 수록", "저자 중앙값", "저자 평균", "1-2명", "3-5명", "6-9명", "10명 이상", "선택 지표", "검색 조건", "선택 지표 값", "집계 범위", "Explorer", "출처", "채택 출처", ...topics.map(([, l]) => l + " 제목 수")];
+    csv("conference-eda-2026", [cols, ...chosen.map(v => {
+      const t = v.team, o = v.official;
+      return [v.id, fields[v.group], v.day, v.rows, v.count, o?.[0], o?.[1], o ? pct(o[1], o[0]) : "", v.withAff || "", v.withAff ? v.dgist.length : "", t?.n, t?.median, t?.mean, ...(t?.bins || ["", "", "", ""]), modes[metric], metric === "titles" ? [topic, term].filter(Boolean).join(" · ") : "", ranked.find(r => r.v === v)?.n, v.note, v.explorer, v.source, o?.[3], ...topics.map((_, idx) => venueTopicCounts.get(v.id)?.[idx] ?? 0)];
     })]);
   }
+
   let toastTimer;
-  function toast(s){
-    $("ed-toast").textContent=s;
-    $("ed-toast").hidden=false;
+  function toast(s) {
+    $("ed-toast").textContent = s;
+    $("ed-toast").hidden = false;
     clearTimeout(toastTimer);
-    toastTimer=setTimeout(()=>$("ed-toast").hidden=true,1800);
+    toastTimer = setTimeout(() => $("ed-toast").hidden = true, 1800);
   }
-  function setScope(next,ids=[]){
-    if(next===field && custom.join(",")===ids.join(","))return;
+
+  function setScope(next, ids = []) {
+    if (next === field && custom.join(",") === ids.join(",")) return;
     updateURL();
-    history.pushState(null,"",location.href);
-    field=next;
-    custom=ids.length===snapshot.venues.length?[]:ids;
+    history.pushState(null, "", location.href);
+    field = next;
+    custom = ids.length === snapshot.venues.length ? [] : ids;
     overview();
   }
-  function wirePicker(){
-    const picker=$("ed-picker");
-    const inputs=[...picker.querySelectorAll('input[type=checkbox]')];
-    const current=()=>inputs.filter(e=>e.checked).map(e=>e.value);
-    function update(){
-      const n=current().length;
-      $("ed-picked").textContent=n+"곳 선택";
-      $("ed-apply").disabled=!n;
+
+  function wirePicker() {
+    const picker = $("ed-picker");
+    const inputs = [...picker.querySelectorAll('input[type=checkbox]')];
+    const current = () => inputs.filter(e => e.checked).map(e => e.value);
+    function update() {
+      const n = current().length;
+      $("ed-picked").textContent = n + "곳 선택";
+      $("ed-apply").disabled = !n;
     }
-    $("ed-choose").onclick=()=>{
-      const ids=field==="all"?custom:chosen.map(v=>v.id);
-      inputs.forEach(e=>e.checked=ids.includes(e.value));
+    $("ed-choose").onclick = () => {
+      const ids = field === "all" ? custom : chosen.map(v => v.id);
+      inputs.forEach(e => e.checked = ids.includes(e.value));
       update();
       picker.showModal();
-      $("ed-options").scrollTop=0;
+      $("ed-options").scrollTop = 0;
     };
-    $("ed-options").onchange=update;
-    $("ed-cancel").onclick=()=>picker.close();
-    $("ed-select-all").onclick=()=>{inputs.forEach(e=>e.checked=true);update();};
-    $("ed-select-none").onclick=()=>{inputs.forEach(e=>e.checked=false);update();};
-    $("ed-apply").onclick=()=>{
-      const ids=current();
-      if(!ids.length)return;
+    $("ed-options").onchange = update;
+    $("ed-cancel").onclick = () => picker.close();
+    $("ed-select-all").onclick = () => { inputs.forEach(e => e.checked = true); update(); };
+    $("ed-select-none").onclick = () => { inputs.forEach(e => e.checked = false); update(); };
+    $("ed-apply").onclick = () => {
+      const ids = current();
+      if (!ids.length) return;
       picker.close();
-      setScope("all",ids);
+      setScope("all", ids);
     };
-    window.addEventListener("popstate",()=>{
-      if(page.search===location.search)return;
-      for(const dialog of document.querySelectorAll("#eda dialog[open]"))dialog.close();
+    window.addEventListener("popstate", () => {
+      if (page.search === location.search) return;
+      for (const dialog of document.querySelectorAll("#eda dialog[open]")) dialog.close();
       clearTimeout(filterTimer);
       readURL();
-      $("ed-topic").value=topic;
-      $("ed-query").value=term;
+      $("ed-topic").value = topic;
+      $("ed-query").value = term;
       overview();
     });
   }
-  function wire(){
+
+  function wire() {
     wirePicker();
-    $("ed-query").oninput=e=>{
-      term=e.target.value.trim();
+    $("ed-query").oninput = e => {
+      term = e.target.value.trim();
       clearTimeout(filterTimer);
-      filterTimer=setTimeout(ranking,100);
+      filterTimer = setTimeout(ranking, 100);
     };
-    $("ed-topic").onchange=e=>{topic=e.target.value;ranking();};
-    $("ed-reset").onclick=()=>{
-      $("ed-query").value=term="";$("ed-topic").value=topic="";
-      rankBy="number"; ranking();
+    $("ed-topic").onchange = e => { topic = e.target.value; ranking(); };
+    $("ed-reset").onclick = () => {
+      $("ed-query").value = term = ""; $("ed-topic").value = topic = "";
+      rankBy = "number"; ranking();
     };
-    $("ed-export").onclick=()=>{ranking();exportStats();};
-    $("ed-share").onclick=async()=>{
+    $("ed-export").onclick = () => { ranking(); exportStats(); };
+    $("ed-share").onclick = async () => {
       updateURL();
-      try{await navigator.clipboard.writeText(location.href);toast("선택 조건을 담은 링크를 복사했습니다.");}
-      catch{prompt("링크 복사",location.href);}
+      try { await navigator.clipboard.writeText(location.href); toast("선택 조건을 담은 링크를 복사했습니다."); }
+      catch { prompt("링크 복사", location.href); }
     };
-    $("ed-in-list").oninput=()=>{offset=0;displayList();};
-    $("ed-close").onclick=()=>$("ed-modal").close();
-    $("ed-prev").onclick=()=>{offset-=12;displayList();};
-    $("ed-next").onclick=()=>{offset+=12;displayList();};
-    $("ed-save").onclick=()=>csv(currentVenue.id+"-2026-titles",[["학회","제목"],...selected.map(t=>[currentVenue.id,t])]);
-    $("eda").addEventListener("click",e=>{
-      const b=e.target.closest("button");
-      if(!b)return;
-      const d=b.dataset;
-      if(d.field||d.group){
-        setScope(d.field||(field===d.group?"all":d.group));
-      }else if(d.metric){
-        metric=d.metric;ranking();
-        if(b.classList.contains("ed-dgist"))document.querySelector(".ed-volume").scrollIntoView();
-      }else if(d.rank){rankBy=d.rank;ranking();}
-      else if(d.month){pickedMonth=+d.month;showMonth(pickedMonth);updateURL();}
-      else if(d.family){family=d.family;sortCol="";matrix();}
-      else if(d.unit){measure=d.unit;matrix();}
-      else if("column" in d){
-        const x=$("ed-heat").querySelector(".ed-scroll").scrollLeft;
-        sortCol=d.column;matrix();
-        $("ed-heat").querySelector(".ed-scroll").scrollLeft=x;
-      }
-      else if(d.cell)openList(d.cell,"cell",d.label);
-      else if(d.all)openList(d.all,"team");
-      else if(d.open)openList(d.open,"rank");
+    $("ed-in-list").oninput = () => { offset = 0; displayList(); };
+    $("ed-close").onclick = () => $("ed-modal").close();
+    $("ed-prev").onclick = () => { offset -= 12; displayList(); };
+    $("ed-next").onclick = () => { offset += 12; displayList(); };
+    $("ed-save").onclick = () => {
+      const fname = $("ed-save").dataset.filename || "titles";
+      const rows = selected.map(item => typeof item === "string" ? [currentVenue.id, item] : [item.venue, item.title]);
+      csv(fname, [["학회", "제목"], ...rows]);
+    };
+    $("eda").addEventListener("click", e => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      const d = b.dataset;
+      if (d.field || d.group) {
+        setScope(d.field || (field === d.group ? "all" : d.group));
+      } else if (d.metric) {
+        metric = d.metric; ranking();
+        if (b.classList.contains("ed-dgist")) document.querySelector(".ed-volume").scrollIntoView();
+      } else if (d.rank) { rankBy = d.rank; ranking(); }
+      else if (d.month) { pickedMonth = +d.month; showMonth(pickedMonth); updateURL(); }
+      else if (d.subview) { subview = d.subview; matrix(); }
+      else if (d.family) { family = d.family; sortCol = ""; sortDir = "desc"; matrix(); }
+      else if (d.unit) { measure = d.unit; matrix(); }
+      else if (d.scale) { scaleMode = d.scale; matrix(); }
+      else if (d.pair) { pairMode = d.pair; matrix(); }
+      else if (d.tfam) { trendFamily = d.tfam; showAllTopics = false; matrix(); }
+      else if (d.toggleAllTopics) { showAllTopics = !showAllTopics; matrix(); }
+      else if (d.vsort) { venueSort = d.vsort; matrix(); }
+      else if (d.kwDel) {
+        const target = norm(d.kwDel);
+        customKws = customKws.filter(k => norm(k) !== target);
+        if (sortCol.startsWith("kw:") && norm(sortCol.slice(3)) === target) { sortCol = ""; sortDir = "desc"; }
+        matrix();
+      } else if ("column" in d) {
+        const scroller = $("ed-matrix").querySelector(".ed-scroll");
+        const x = scroller ? scroller.scrollLeft : 0;
+        const col = d.column;
+        if (sortCol !== col) {
+          sortCol = col;
+          sortDir = col === "__name__" ? "asc" : "desc";
+        } else if ((col === "__name__" && sortDir === "asc") || (col !== "__name__" && sortDir === "desc")) {
+          sortDir = col === "__name__" ? "desc" : "asc";
+        } else {
+          sortCol = "";
+          sortDir = "desc";
+        }
+        matrix();
+        const nextScroller = $("ed-matrix").querySelector(".ed-scroll");
+        if (nextScroller) nextScroller.scrollLeft = x;
+      } else if (d.compare) {
+        const ids = d.compare.split(",").filter(Boolean);
+        setScope("all", ids);
+        $("ed-matrix").scrollIntoView();
+      } else if (d.crossTopic) openCrossTopicModal(d.crossTopic);
+      else if (d.pairA && d.pairB) openCrossPairModal(d.pairA, d.pairB);
+      else if (d.phraseVenue) openPhraseModal(d.phraseVenue, d.phraseCanon, d.phraseLabel);
+      else if (d.unclass) openList(d.unclass, "unclassified");
+      else if (d.kwCell) openList(d.kwCell, "kw", d.kw);
+      else if (d.cell) openList(d.cell, "cell", d.label);
+      else if (d.all) openList(d.all, "team");
+      else if (d.open) openList(d.open, "rank");
     });
   }
-  async function getJSON(name){
-    const r=await fetch("eda/"+name+".json");
-    if(!r.ok)throw Error(r.status);
+
+  async function getJSON(name) {
+    const r = await fetch("eda/" + name + ".json");
+    if (!r.ok) throw Error(r.status);
     return r.json();
   }
-  async function init(){
-    snapshot=await getJSON("summary");
+
+  async function init() {
+    snapshot = await getJSON("summary");
     readURL();
     layout(); wire();
-    $("ed-export").disabled=true;
+    $("ed-export").disabled = true;
     overview();
-    titleData=await getJSON("titles");
-    for(const v of snapshot.venues){
-      if(titleData[v.id]?.length!==v.count)throw Error("Data mismatch");
-      titleKeys.set(v.id,titleData[v.id].map(norm));
+    titleData = await getJSON("titles");
+    for (const v of snapshot.venues) {
+      if (titleData[v.id]?.length !== v.count) throw Error("Data mismatch");
+      titleKeys.set(v.id, titleData[v.id].map(norm));
     }
-    $("ed-export").disabled=false;
+    buildIndex();
+    $("ed-export").disabled = false;
     ranking();
     matrix();
-    if(["ed-accept","ed-team","ed-matrix"].includes(jumpTo))$(jumpTo).scrollIntoView();
+    if (["ed-accept", "ed-team", "ed-matrix"].includes(jumpTo)) $(jumpTo).scrollIntoView();
   }
-  init().catch(e=>{
+
+  init().catch(e => {
     console.error(e);
-    html("eda",'<p class="loading">통계를 불러오지 못했습니다. <a href="?view=eda">새로고침</a> · <a href="./">학회 목록</a></p>');
+    html("eda", '<p class="loading">통계를 불러오지 못했습니다. <a href="?view=eda">새로고침</a> · <a href="./">학회 목록</a></p>');
   });
 })();
