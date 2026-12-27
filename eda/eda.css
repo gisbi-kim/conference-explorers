@@ -229,8 +229,11 @@ html:not(.eda-mode) #eda,.eda-mode main>.hero,.eda-mode main>.grid,.eda-mode mai
 :is(#ed-modal,#ed-picker)::backdrop{background:rgba(21,33,65,.44);backdrop-filter:blur(3px)}
 body:has(#eda dialog[open]){overflow:hidden}
 #ed-detail{font-size:13px}
-#ed-titles{max-height:43dvh;overflow:auto;overscroll-behavior:contain;margin:12px 0 17px}
-#ed-titles ol{padding-left:39px;margin:0}
+#eda #ed-modal[open]{display:flex;flex-direction:column;max-height:88dvh}
+#ed-titles{flex:1 1 auto;min-height:180px;overflow-y:auto;overscroll-behavior:contain;margin:10px 0 12px}
+#ed-titles ol{padding-left:46px;margin:0}
+.ed-modal-foot{padding-top:8px;border-top:1px solid var(--ed-line);font-size:13px;color:var(--muted)}
+#eda #ed-top{padding:5px 10px;font-size:12.5px}
 #ed-titles li{padding:9px 6px;border-bottom:1px solid var(--ed-line);line-height:1.55}
 #ed-titles li::marker{color:#657797}
 #ed-toast{background:#16223d;color:white;padding:11px 18px;position:fixed;bottom:28px;left:50%;transform:translateX(-50%);border-radius:12px;z-index:150}

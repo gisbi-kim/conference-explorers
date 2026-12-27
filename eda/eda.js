@@ -191,7 +191,8 @@
   }
 
   const jumpTo = location.hash.slice(1);
-  let titleData, snapshot, chosen, ranked, selected, currentList, currentVenue, currentIsCross = false, offset, filterTimer;
+  const BATCH_SIZE = 100;
+  let titleData, snapshot, chosen, ranked, selected, currentList, currentVenue, currentIsCross = false, renderedCount = 0, filterTimer;
   const titleKeys = new Map();
   const hits = new Map();
   const venueCovered = new Map();
@@ -617,7 +618,10 @@
         <div id="ed-detail"></div>
         <div class="ed-search"><input type="search" id="ed-in-list" placeholder="목록 안에서 제목 검색" aria-label="목록 안에서 제목 검색"><button id="ed-save">제목 CSV ↓</button></div>
         <div id="ed-titles"></div>
-        <div class="ed-flex between"><button id="ed-prev">← 이전</button><span id="ed-page"></span><button id="ed-next">다음 →</button></div>
+        <div class="ed-flex between ed-modal-foot">
+          <span id="ed-page" aria-live="polite"></span>
+          <button type="button" id="ed-top" hidden>맨 위로 ↑</button>
+        </div>
       </dialog>
       <dialog id="ed-picker" aria-labelledby="ed-picker-title">
         <div class="ed-flex between"><h2 id="ed-picker-title">비교할 학회 선택</h2><button id="ed-cancel" autofocus>취소</button></div>
@@ -1191,7 +1195,7 @@
     $("ed-dialog-title").textContent = title;
     $("ed-detail").innerHTML = detailHtml;
     $("ed-save").dataset.filename = exportName;
-    offset = 0;
+    renderedCount = 0;
     $("ed-in-list").value = "";
     displayList();
     $("ed-modal").showModal();
@@ -1297,6 +1301,22 @@
     );
   }
 
+  function appendMoreTitles() {
+    if (renderedCount >= selected.length) return;
+    const ol = $("ed-title-ol");
+    if (!ol) return;
+    const batch = selected.slice(renderedCount, renderedCount + BATCH_SIZE);
+    ol.insertAdjacentHTML("beforeend", batch.map(item =>
+      typeof item === "string"
+        ? `<li>${safe(item)}</li>`
+        : `<li><span class="ed-modal-venue">${safe(item.venue)}</span>${safe(item.title)}</li>`
+    ).join(""));
+    renderedCount += batch.length;
+    $("ed-page").textContent = renderedCount < selected.length
+      ? `${fmt(renderedCount)} / ${fmt(selected.length)}건 표시 중 · 아래로 스크롤하면 계속 불러옵니다`
+      : `전체 ${fmt(selected.length)}건`;
+  }
+
   function displayList() {
     const q = norm($("ed-in-list").value);
     selected = currentList.filter(item => {
@@ -1304,17 +1324,17 @@
       if (typeof item === "string") return norm(item).includes(q);
       return norm(item.venue + " " + item.title).includes(q);
     });
-    const items = selected.slice(offset, offset + 12);
-    html("ed-titles", items.length ? `<ol start="${offset + 1}">${items.map(item =>
-      typeof item === "string"
-        ? `<li>${safe(item)}</li>`
-        : `<li><span class="ed-modal-venue">${safe(item.venue)}</span>${safe(item.title)}</li>`
-    ).join("")}</ol>` : "<p>일치하는 제목이 없습니다.</p>");
+    renderedCount = 0;
     $("ed-titles").scrollTop = 0;
-    $("ed-page").textContent = `${selected.length ? fmt(offset + 1) + "–" + fmt(offset + items.length) : "0"} / ${fmt(selected.length)}`;
-    $("ed-prev").disabled = offset === 0;
-    $("ed-next").disabled = offset + 12 >= selected.length;
+    $("ed-top").hidden = true;
     $("ed-save").disabled = !selected.length;
+    if (!selected.length) {
+      html("ed-titles", "<p>일치하는 제목이 없습니다.</p>");
+      $("ed-page").textContent = "0건";
+      return;
+    }
+    html("ed-titles", '<ol id="ed-title-ol"></ol>');
+    appendMoreTitles();
   }
 
   function csv(filename, rows) {
@@ -1405,10 +1425,16 @@
       try { await navigator.clipboard.writeText(location.href); toast("선택 조건을 담은 링크를 복사했습니다."); }
       catch { prompt("링크 복사", location.href); }
     };
-    $("ed-in-list").oninput = () => { offset = 0; displayList(); };
+    $("ed-in-list").oninput = () => displayList();
     $("ed-close").onclick = () => $("ed-modal").close();
-    $("ed-prev").onclick = () => { offset -= 12; displayList(); };
-    $("ed-next").onclick = () => { offset += 12; displayList(); };
+    $("ed-titles").addEventListener("scroll", () => {
+      const el = $("ed-titles");
+      $("ed-top").hidden = el.scrollTop < 240;
+      if (el.scrollTop + el.clientHeight >= el.scrollHeight - 280 && renderedCount < selected.length) {
+        appendMoreTitles();
+      }
+    });
+    $("ed-top").onclick = () => $("ed-titles").scrollTo({top: 0, behavior: "smooth"});
     $("ed-save").onclick = () => {
       const fname = $("ed-save").dataset.filename || "titles";
       const rows = selected.map(item => typeof item === "string" ? [currentVenue.id, item] : [item.venue, item.title]);
