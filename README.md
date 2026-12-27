@@ -10,6 +10,9 @@ This repository collects links to the public 2026 conference explorer sites.
 
 | Conference | Explorer | Repository |
 |---|---|---|
+| IV 2026 | [Paper Explorer](https://gisbi-kim.github.io/iv2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/iv2026-explorer/#trends) | [iv2026-explorer](https://github.com/gisbi-kim/iv2026-explorer) |
+| BMVC 2026 | [Paper Explorer](https://gisbi-kim.github.io/bmvc2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/bmvc2026-explorer/#trends) | [bmvc2026-explorer](https://github.com/gisbi-kim/bmvc2026-explorer) |
+| ITSC 2026 | [Paper Explorer](https://gisbi-kim.github.io/itsc2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/itsc2026-explorer/#trends) | [itsc2026-explorer](https://github.com/gisbi-kim/itsc2026-explorer) |
 | Humanoids 2026 | [Paper Explorer](https://gisbi-kim.github.io/humanoids2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/humanoids2026-explorer/#trends) | [humanoids2026-explorer](https://github.com/gisbi-kim/humanoids2026-explorer) |
 | UR 2026 | [Paper Explorer](https://gisbi-kim.github.io/ur2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/ur2026-explorer/#trends) | [ur2026-explorer](https://github.com/gisbi-kim/ur2026-explorer) |
 | WAFR 2026 | [Paper Explorer](https://gisbi-kim.github.io/wafr2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/wafr2026-explorer/#trends) | [wafr2026-explorer](https://github.com/gisbi-kim/wafr2026-explorer) |
