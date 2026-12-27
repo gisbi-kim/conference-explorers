@@ -10,6 +10,7 @@ This repository collects links to the public 2026 conference explorer sites.
 
 | Conference | Explorer | Repository |
 |---|---|---|
+| HRI 2026 | [Programme Explorer](https://gisbi-kim.github.io/hri2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/hri2026-explorer/#trends) | [hri2026-explorer](https://github.com/gisbi-kim/hri2026-explorer) |
 | IV 2026 | [Paper Explorer](https://gisbi-kim.github.io/iv2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/iv2026-explorer/#trends) | [iv2026-explorer](https://github.com/gisbi-kim/iv2026-explorer) |
 | BMVC 2026 | [Paper Explorer](https://gisbi-kim.github.io/bmvc2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/bmvc2026-explorer/#trends) | [bmvc2026-explorer](https://github.com/gisbi-kim/bmvc2026-explorer) |
 | ITSC 2026 | [Paper Explorer](https://gisbi-kim.github.io/itsc2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/itsc2026-explorer/#trends) | [itsc2026-explorer](https://github.com/gisbi-kim/itsc2026-explorer) |
