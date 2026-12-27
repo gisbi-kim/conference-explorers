@@ -92,11 +92,18 @@ function card(p) {
     details.append(element("p", time(e) + " MST · " + e.session + " · " + e.room + board, "schedule"));
   }
   article.append(meta, title, element("p", p.authors.map(a => a[0]).join(", "), "authors"));
-  const tldr = tldrText(p);
-  if (tldr) {
-    const box = element("div", null, "tldr-box");
-    box.append(element("b", "TL;DR"), document.createTextNode(" " + tldr));
-    article.append(box);
+  const tv = tldrs[String(p.id)];
+  if (tv) {
+    const ko = Array.isArray(tv) ? (tv[0] || "") : String(tv);
+    const en = Array.isArray(tv) ? (tv[1] || "") : "";
+    if (ko || en) {
+      const box = element("div", null, "tldr-box");
+      const koEl = element("span", null, "tldr-ko");
+      koEl.append(element("span", "TL;DR", "tldr-badge"), document.createTextNode(ko || en));
+      box.append(koEl);
+      if (ko && en) box.append(element("span", en, "tldr-en"));
+      article.append(box);
+    }
   }
   article.append(links, details);
   return article;
