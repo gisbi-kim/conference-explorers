@@ -6,12 +6,13 @@ Live index:
 
 This repository collects links to the public 2026 conference explorer sites.
 
-The [통계 · EDA tab](https://gisbi-kim.github.io/conference-explorers/?view=eda) compares 29 venues. Search 40,752 paper and presentation titles, inspect the records behind each research topic and export a filtered CSV. See the [data dictionary, coverage notes and refresh instructions](eda/README.md).
+The [통계 · EDA tab](https://gisbi-kim.github.io/conference-explorers/?view=eda) compares 30 venues. Search 40,968 paper and presentation titles, inspect the records behind each research topic and export a filtered CSV. See the [data dictionary, coverage notes and refresh instructions](eda/README.md).
 
 ## Explorers
 
 | Conference | Explorer | Repository |
 |---|---|---|
+| ISMAR 2026 | [Paper Explorer](https://gisbi-kim.github.io/ismar2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/ismar2026-explorer/#trends) | [ismar2026-explorer](https://github.com/gisbi-kim/ismar2026-explorer) |
 | MFI 2026 | [Paper Explorer](https://gisbi-kim.github.io/mfi2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/mfi2026-explorer/#trends) | [mfi2026-explorer](https://github.com/gisbi-kim/mfi2026-explorer) |
 | ISRR 2026 | [Paper Explorer](https://gisbi-kim.github.io/isrr2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/isrr2026-explorer/#trends) | [isrr2026-explorer](https://github.com/gisbi-kim/isrr2026-explorer) |
 | ISPRS 2026 | [Paper Explorer](https://gisbi-kim.github.io/isprs2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/isprs2026-explorer/#trends) | [isprs2026-explorer](https://github.com/gisbi-kim/isprs2026-explorer) |
@@ -51,6 +52,7 @@ ICRA and IROS counts come from official conference emails for contributed submis
 | [ACCV 2026, programme p. 6](https://accv2026.org/wp-content/uploads/2026/12/accv2026_program.pdf#page=6) | 1,308 | 373 | 28.5% |
 | [3DV 2026, programme p. 1](https://drive.google.com/file/d/1z37ck0ZAmVwLq_UjKsci9spdEv_yJ6gp/view) | 404 | 177 | 43.8% |
 | ICRA 2026 | 4,947 | 1,882 | 38.04% |
+| [SIGGRAPH Asia 2026 Technical Papers, TOG editorial](https://doi.org/10.1145/3842938) | 1,315 | 322 | 24.5% |
 | IROS 2026 | 4,348 | 1,585 | 36% |
 | [CoRL 2026](https://x.com/corl_conf/status/2095971635593404733) | 2,094 active | 687 | 32.8% |
 | [ICLR 2026](https://blog.iclr.cc/2026/03/31/a-retrospective-on-the-iclr-2026-review-process/) | 19,525 | 5,355 | 27.4% |
@@ -59,6 +61,8 @@ ICRA and IROS counts come from official conference emails for contributed submis
 | [ECCV 2026 proceedings](https://link.springer.com/book/10.1007/978-3-032-37132-4) | 10,473 | 2,834 | 27.1% |
 | [WACV 2026, programme p. 4](https://media.eventhosts.cc/Conferences/WACV2026/wacv_2026_program_v18_Digital.pdf#page=4) | 2,550 | 832 | 32.6% |
 | [NeurIPS 2026 main track](https://blog.neurips.cc/2026/12/04/reflections-on-the-neurips-2026-main-track-review-process/) | 30,709 | 7,899 | 25.7% |
+
+SIGGRAPH Asia received 1,315 complete submissions. Two were withdrawn before sorting. The 322 acceptances include 94 journal and 228 proceedings papers. The schedule lists 339 distinct works, including journal presentations and papers carried over from other events.
 
 The August ECCV explorer snapshot contains 2,864 titles. The WACV explorer lists 831 papers and the October NeurIPS snapshot lists 6,696 current papers. Programme snapshots and final decisions may cover different dates, tracks and presentation formats. RSS lists 210 accepted papers without a verified submission denominator in this dataset.
 

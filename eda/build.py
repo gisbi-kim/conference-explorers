@@ -19,10 +19,11 @@ HUB = "https://gisbi-kim.github.io/conference-explorers/"
 README = "https://github.com/gisbi-kim/conference-explorers#official-2026-acceptance-statistics"
 # Rows before title deduplication. Require manual reconciliation on upstream changes.
 COVERAGE = {
+    "ISMAR": ("graphics", 216, "학회 논문집 78편과 TVCG 특집호 120편, 그 외 TVCG 발표 18편입니다. 워크숍·포스터는 제외했습니다."),
     "MFI": ("control", 53, "공식 프로그램의 논문 발표 53편입니다. 튜토리얼과 기조 강연은 제외했습니다."),
     "ISRR": ("robotics", 47, "본회의 논문 세션 9개의 발표 47편입니다."),
     "ISPRS": ("geospatial", 921, "토론토 총회 논문집 10권의 Annals 345편과 Archives 576편입니다. 서문 10건은 제외했습니다."),
-    "SIGGRAPH Asia": ("graphics", 339, "기술논문 55개 세션의 339편입니다. 수상 세션 중복과 발표가 연기된 논문 1편은 제외했습니다."),
+    "SIGGRAPH Asia": ("graphics", 339, "기술논문 55개 세션에서 발표한 339편입니다. 이월·저널 발표가 포함돼, 이번에 채택한 학회 논문 228편과 저널 논문 94편의 합계와 범위가 다릅니다."),
     "3DV": ("vision", 177, "구두 발표 22편도 포스터로 발표했습니다. 포스터 세션 기준으로 각 논문을 한 번만 셉니다."),
     "ACCV": ("vision", 373, "본회의 구두·포스터 발표 409건을 논문 번호 기준으로 373편으로 묶었습니다. 구두 36편은 포스터도 발표했습니다."),
     "ICRA": ("robotics", 2964, "일반 투고 채택 외에 다른 발표와 Late-Breaking 항목도 포함합니다."),
@@ -51,6 +52,7 @@ COVERAGE = {
 }
 # Denominators are venue-specific. Never infer acceptances from scheduled appearances.
 OFFICIAL = {
+    "SIGGRAPH Asia": [1315, 322, "철회 2편 포함 전체 투고", "https://doi.org/10.1145/3842938"],
     "3DV": [404, 177, "유효 정규 논문 투고", "https://drive.google.com/file/d/1z37ck0ZAmVwLq_UjKsci9spdEv_yJ6gp/view"],
     "ACCV": [1308, 373, "11월 18일 기준", "https://accv2026.org/wp-content/uploads/2026/12/accv2026_program.pdf#page=6"],
     "WACV": [2550, 832, "두 차수 유효 투고", "https://media.eventhosts.cc/Conferences/WACV2026/wacv_2026_program_v18_Digital.pdf#page=4"],
@@ -177,7 +179,7 @@ def main():
     with ThreadPoolExecutor(5) as pool:
         venues = list(pool.map(build, sorted(items)))
     print([(v["id"], v["rows"], v["count"]) for v in venues])
-    assert sum(v["count"] for v in venues) == 40752
+    assert sum(v["count"] for v in venues) == 40968
     titles = {v["id"]: v.pop("titles") for v in venues}
     for path, data in [("summary.json", {"asOf": args.date, "venues": venues}), ("titles.json", titles)]:
         (HERE / path).write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n",
