@@ -15,7 +15,7 @@
   const safe = v => String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
   const norm = t => t.normalize("NFKC").toLowerCase().replace(/[-‐‑‒–—_/]+/g," ").replace(/\s+/g," ").trim();
   const external = (url,label) => `<a href="${safe(url)}" target="_blank" rel="noopener">${safe(label)} ↗</a>`;
-  const fields = {robotics:"로보틱스",control:"제어·시스템",mobility:"자율주행·교통",vision:"컴퓨터 비전",ml:"머신러닝"};
+  const fields = {robotics:"로보틱스",control:"제어·시스템",mobility:"자율주행·교통",vision:"컴퓨터 비전",graphics:"그래픽스·XR",ml:"머신러닝"};
   const core = ["ICRA","IROS","RSS","CoRL"];
   const topics = [
     ["SLAM",/\bslam\b|simultaneous locali[sz]ation and mapping|동시 위치 추정 및 지도/],

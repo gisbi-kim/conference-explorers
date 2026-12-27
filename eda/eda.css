@@ -52,6 +52,7 @@ html:not(.eda-mode) #eda,.eda-mode main>.hero,.eda-mode main>.grid,.eda-mode mai
 #eda .tone-control{background:#128372}
 #eda .tone-ml{background:#6555c6}
 #eda .tone-vision{background:#df7740}
+#eda .tone-graphics{background:#8842a2}
 #eda .tone-mobility{background:#b04680}
 #eda .ed-bar,#eda .ed-gline,#eda .ed-team-row{display:grid;align-items:center;width:100%;column-gap:10px;border:0;background:none;font-weight:520;text-align:right;padding:5px;border-radius:7px;color:var(--ink);font-size:14px}
 #eda .ed-bar{grid-template-columns:19px 85px minmax(0,1fr) 52px}
