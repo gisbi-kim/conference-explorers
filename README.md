@@ -6,12 +6,15 @@ Live index:
 
 This repository collects links to the public 2026 conference explorer sites.
 
-The [통계 · EDA tab](https://gisbi-kim.github.io/conference-explorers/?view=eda) compares 26 venues. Search 39,731 paper and presentation titles, inspect the records behind each research topic and export a filtered CSV. See the [data dictionary, coverage notes and refresh instructions](eda/README.md).
+The [통계 · EDA tab](https://gisbi-kim.github.io/conference-explorers/?view=eda) compares 29 venues. Search 40,752 paper and presentation titles, inspect the records behind each research topic and export a filtered CSV. See the [data dictionary, coverage notes and refresh instructions](eda/README.md).
 
 ## Explorers
 
 | Conference | Explorer | Repository |
 |---|---|---|
+| MFI 2026 | [Paper Explorer](https://gisbi-kim.github.io/mfi2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/mfi2026-explorer/#trends) | [mfi2026-explorer](https://github.com/gisbi-kim/mfi2026-explorer) |
+| ISRR 2026 | [Paper Explorer](https://gisbi-kim.github.io/isrr2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/isrr2026-explorer/#trends) | [isrr2026-explorer](https://github.com/gisbi-kim/isrr2026-explorer) |
+| ISPRS 2026 | [Paper Explorer](https://gisbi-kim.github.io/isprs2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/isprs2026-explorer/#trends) | [isprs2026-explorer](https://github.com/gisbi-kim/isprs2026-explorer) |
 | SIGGRAPH Asia 2026 | [Paper Explorer](https://gisbi-kim.github.io/siggraphasia2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/siggraphasia2026-explorer/#trends) | [siggraphasia2026-explorer](https://github.com/gisbi-kim/siggraphasia2026-explorer) |
 | 3DV 2026 | [Paper Explorer](https://gisbi-kim.github.io/3dv2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/3dv2026-explorer/#trends) | [3dv2026-explorer](https://github.com/gisbi-kim/3dv2026-explorer) |
 | ACCV 2026 | [Paper Explorer](https://gisbi-kim.github.io/accv2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/accv2026-explorer/#trends) | [accv2026-explorer](https://github.com/gisbi-kim/accv2026-explorer) |

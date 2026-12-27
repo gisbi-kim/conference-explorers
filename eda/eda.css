@@ -53,10 +53,11 @@ html:not(.eda-mode) #eda,.eda-mode main>.hero,.eda-mode main>.grid,.eda-mode mai
 #eda .tone-ml{background:#6555c6}
 #eda .tone-vision{background:#df7740}
 #eda .tone-graphics{background:#8842a2}
+#eda .tone-geospatial{background:#237785}
 #eda .tone-mobility{background:#b04680}
 #eda .ed-bar,#eda .ed-gline,#eda .ed-team-row{display:grid;align-items:center;width:100%;column-gap:10px;border:0;background:none;font-weight:520;text-align:right;padding:5px;border-radius:7px;color:var(--ink);font-size:14px}
-#eda .ed-bar{grid-template-columns:19px 85px minmax(0,1fr) 52px}
-#eda .ed-bar.relative{grid-template-columns:19px 85px minmax(0,1fr) 52px 52px}
+#eda .ed-bar{grid-template-columns:19px 105px minmax(0,1fr) 52px}
+#eda .ed-bar.relative{grid-template-columns:19px 105px minmax(0,1fr) 52px 52px}
 #eda .ed-bar small{color:#76819a;font-size:11px;text-align:left}
 #eda .ed-bar strong{font-family:"Plus Jakarta Sans",var(--font);font-weight:750}
 #eda .ed-bar b,#eda .ed-team-row b,#eda .ed-gline>span:first-child{text-align:left}
@@ -94,7 +95,7 @@ html:not(.eda-mode) #eda,.eda-mode main>.hero,.eda-mode main>.grid,.eda-mode mai
 #eda .ed-matrix thead th{position:sticky;top:0;z-index:2;background:#fff}
 #eda .ed-matrix thead th:first-child{z-index:3}
 #eda .ed-matrix button{border:0;padding:9px 3px;width:100%;border-radius:6px;white-space:nowrap;font-size:13px}
-#eda .ed-matrix th button{color:#26395c;background:#e9f1ff}
+#eda .ed-matrix th button{white-space:normal;line-height:1.3;color:#26395c;background:#e9f1ff}
 #eda .ed-matrix td button:hover:not(:disabled){box-shadow:inset 0 0 0 2px #ed781c}
 #eda details{border-top:1px solid var(--ed-line);margin-top:12px;padding:12px 0 0;color:var(--ed-text)}
 #eda summary{font-weight:650;cursor:pointer;color:var(--ink)}
@@ -104,7 +105,7 @@ html:not(.eda-mode) #eda,.eda-mode main>.hero,.eda-mode main>.grid,.eda-mode mai
 .ed-rate .ed-track{height:6px;margin-top:4px}
 .team-legend{font-size:12px;color:var(--muted);gap:15px;margin-bottom:8px}
 .band0{background:#8fc4ed}.band1{background:#236bca}.band2{background:#7051ba}.band3{background:#ed8746}
-#eda .ed-team-row{grid-template-columns:86px minmax(0,1fr) 43px}
+#eda .ed-team-row{grid-template-columns:105px minmax(0,1fr) 43px}
 #eda .ed-team-row .ed-stack{height:13px}
 #ed-sources{display:grid;grid-template-columns:1fr 1fr;gap:0 25px;align-items:start}
 #eda dialog#ed-modal{max-width:760px;width:94vw;max-height:90dvh;background:#fff;color:var(--ink);box-shadow:var(--glass-shadow-lg)}

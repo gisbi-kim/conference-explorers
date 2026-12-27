@@ -15,7 +15,7 @@
   const safe = v => String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
   const norm = t => t.normalize("NFKC").toLowerCase().replace(/[-‐‑‒–—_/]+/g," ").replace(/\s+/g," ").trim();
   const external = (url,label) => `<a href="${safe(url)}" target="_blank" rel="noopener">${safe(label)} ↗</a>`;
-  const fields = {robotics:"로보틱스",control:"제어·시스템",mobility:"자율주행·교통",vision:"컴퓨터 비전",graphics:"그래픽스·XR",ml:"머신러닝"};
+  const fields = {robotics:"로보틱스",control:"제어·시스템",mobility:"자율주행·교통",vision:"컴퓨터 비전",graphics:"그래픽스·XR",geospatial:"공간정보",ml:"머신러닝"};
   const core = ["ICRA","IROS","RSS","CoRL"];
   const topics = [
     ["SLAM",/\bslam\b|simultaneous locali[sz]ation and mapping|동시 위치 추정 및 지도/],
@@ -33,7 +33,15 @@
     ["강화학습",/\b(?:reinforcement learning|rl)\b|강화\s?학습/],
     ["확산 모델",/\bdiffusion\b|확산\s?모델/],
     ["3D 재구성",/\b3d (?:scene |surface |object )?reconstruction\b|3차원\s?(?:재구성|복원)/],
-    ["Gaussian",/\b(?:3dgs|4dgs|gaussian splats?|gaussian splatting)\b/]
+    ["Gaussian",/\b(?:3dgs|4dgs|gaussian splats?|gaussian splatting)\b/],
+    ["포인트 클라우드",/\bpoint ?clouds?\b|포인트\s?클라우드|점군/],
+    ["센서 융합",/\b(?:(?:multi ?)?sensor|multi ?modal|radar (?:camera|lidar)|camera (?:radar|lidar)|lidar (?:camera|radar)) fusion\b|센서\s?융합/],
+    ["물체 추적",/\b(?:(?:multi |single )?(?:object|target)|pedestrian|vehicle) track(?:ing|ers?)\b|(?:물체|객체|표적)\s?추적/],
+    ["원격탐사",/\b(?:remote sensing|earth observation|satellite imag(?:ery|es?|ing))\b|원격\s?탐사|위성\s?영상/],
+    ["사진측량",/\bphotogrammetr(?:y|ic|ically)\b|사진\s?측량/],
+    ["XR",/\b(?:[amvx]r|(?:augmented|mixed|virtual|extended) reality)\b|(?:가상|증강|혼합|확장)\s?현실/],
+    ["렌더링",/\brender(?:ing|ers?)\b|렌더링/],
+    ["디지털 트윈",/\bdigital twins?\b|디지털\s?트윈/]
   ];
   const modes = {titles:"제목 수", rows:"수록 건수", official:"채택 수", dgist:"DGIST 소속"};
   const page = new URL(location.href);
@@ -44,7 +52,8 @@
   let term = (params.get("q")||"").trim().slice(0,100);
   let topic = valid("topic",topics.map(t=>t[0]),"");
   let rankBy = valid("rank",["number","share"],"number");
-  let family = valid("family",["robot","ai"],"robot");
+  const families = {robot:"로봇·주행",ai:"AI·비전",space:"공간·센싱"};
+  let family = valid("family",Object.keys(families),"robot");
   let measure = valid("unit",["pct","n"],"pct");
   let sortCol = valid("column",topics.map(t=>t[0]),"");
   let pickedMonth=Number(params.get("month"))||0;
@@ -107,7 +116,7 @@
       </div>
       <section class="ed-panel" id="ed-matrix">
         <div class="ed-flex between"><h2>제목에서 살펴본 연구 주제</h2>
-          <div class="ed-flex"><div class="ed-seg">${menu("family",{robot:"로봇·주행",ai:"AI·비전"})}</div>
+          <div class="ed-flex"><div class="ed-seg">${menu("family",families)}</div>
           <div class="ed-seg">${menu("unit",{pct:"비중",n:"건수"})}</div></div>
         </div>
         <p class="hint">각 학회 전체 제목에서 주제어가 나온 빈도입니다. 열 이름으로 정렬하고 숫자를 눌러 제목을 확인하세요.</p>
@@ -271,7 +280,8 @@
   function matrix(){
     mark("unit",measure); mark("family",family);
     if(!titleData){html("ed-heat","<p>제목별 주제어를 집계하고 있습니다…</p>");return;}
-    const labels=topics.slice(family==="robot"?0:8,family==="robot"?8:16).map(t=>t[0]);
+    const start=Object.keys(families).indexOf(family)*8;
+    const labels=topics.slice(start,start+8).map(t=>t[0]);
     const index=labels.indexOf(sortCol);
     const rows=chosen.map(v=>{
       const n=labels.map(l=>matching(v,l).length);
