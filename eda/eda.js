@@ -583,9 +583,9 @@
         <details id="ed-taxonomy-details"><summary>주제어(40개)와 계산 방법</summary>
           <div class="ed-method-notes">
             <p><b>① 40개 주제어 + 오탐 제외 규칙</b> · 한 제목이 여러 주제에 동시에 포함될 수 있습니다. 대소문자를 구분하지 않고 하이픈·슬래시는 공백으로 바꿉니다. <code>AR</code>(Autoregressive)·<code>VR</code>(Video Restoration)·<code>tamper localization</code>·<code>image manipulation</code>·<code>subspace navigation</code> 등 타 분야 동음이의어 오탐을 줄이기 위해 제외 정규식(Exclude)을 함께 적용했습니다.</p>
-            <p><b>② 특화도 (Lift)</b> · <code>(학회 내 주제 비중) ÷ (기준 전체 주제 비중)</code>입니다. 선택 학회가 2곳 이상이면 선택 학회 전체 평균을, 1곳이면 전체 30개 학회 평균을 기준으로 삼습니다. 1.0×는 평균, 2.0× 이상은 해당 학회에 강하게 집중된 주제입니다. 표본이 3건 미만이면 색 강도를 낮춰 과장을 줄입니다.</p>
+            <p><b>② 특화도 (Lift)</b> · <code>(학회 내 주제 비중) ÷ (기준 전체 주제 비중)</code>입니다. 선택 학회가 2곳 이상이면 선택 학회 전체 평균을, 1곳이면 전체 ${snapshot.venues.length}개 학회 평균을 기준으로 삼습니다. 1.0×는 평균, 2.0× 이상은 해당 학회에 강하게 집중된 주제입니다. 표본이 3건 미만이면 색 강도를 낮춰 과장을 줄입니다.</p>
             <p><b>③ 주제 융합 (Co-occurrence)</b> · 같은 제목에 두 주제가 함께 등장한 횟수입니다. 결합 강도(Lift)는 <code>동시 출현 수 ÷ (독립 가정 기대값)</code>으로 계산하며, 최소 건수 기준을 넘는 조합을 우선 표시합니다.</p>
-            <p><b>④ 자동 추출 특징 구문 &amp; 유사 학회</b> · 정해진 사전과 별개로 각 학회 제목에서 2단어 구문을 추출하고, 나머지 29개 학회 대비 <b>평활화 로그-오즈 Z점수</b>(Smoothed Log-Odds)로 고유 구문을 찾습니다. 유사 학회는 40개 주제 비중 벡터의 <b>코사인 유사도</b>로 계산합니다.</p>
+            <p><b>④ 자동 추출 특징 구문 &amp; 유사 학회</b> · 정해진 사전과 별개로 각 학회 제목에서 2단어 구문을 추출하고, 나머지 ${snapshot.venues.length - 1}개 학회 대비 <b>평활화 로그-오즈 Z점수</b>(Smoothed Log-Odds)로 고유 구문을 찾습니다. 유사 학회는 40개 주제 비중 벡터의 <b>코사인 유사도</b>로 계산합니다.</p>
           </div>
           <div class="ed-taxonomy-list">
             ${familyOrder.map(fk => `
@@ -873,7 +873,7 @@
     const colPeaks = cols.map((_, j) => Math.max(...rows.map(r => metricVal(r.cells[j]))) || 1);
     const globalPeak = Math.max(...colPeaks, 1e-9);
     const isLift = measure === "lift";
-    const baselineNote = chosen.length >= 2 ? "선택 학회 전체 평균 = 1.0×" : "전체 30개 학회 평균 = 1.0×";
+    const baselineNote = chosen.length >= 2 ? "선택 학회 전체 평균 = 1.0×" : `전체 ${snapshot.venues.length}개 학회 평균 = 1.0×`;
 
     const sortArrow = key => effectiveSortCol === key ? (sortDir === "asc" ? " ↑" : " ↓") : "";
     const ariaSort = key => effectiveSortCol === key ? (sortDir === "asc" ? "ascending" : "descending") : "none";
@@ -1245,7 +1245,7 @@
     const titles = idx.map(i => titleData[vid][i]);
     showModal(
       `${vid} · 특징 구문 “${label}” · ${fmt(idx.length)}건`,
-      `<p>나머지 29개 학회 대비 평활화 로그-오즈 Z점수로 추출된 고유 구문입니다. (단·복수형 통합 매칭)</p><p>${external(v.explorer, "Explorer 열기")} &nbsp; ${external(v.source, "수록 원자료")}</p>`,
+      `<p>나머지 ${snapshot.venues.length - 1}개 학회 대비 평활화 로그-오즈 Z점수로 추출된 고유 구문입니다. (단·복수형 통합 매칭)</p><p>${external(v.explorer, "Explorer 열기")} &nbsp; ${external(v.source, "수록 원자료")}</p>`,
       titles,
       `${vid}-2026-phrase`
     );
