@@ -602,18 +602,18 @@ def clean_title_for_embed(title: str) -> str:
     return " ".join(s.split())
 
 
-def load_qwen(model_path: str, device: str = "cuda"):
+def load_qwen(model_path: str, device: str = "cuda", local_files_only: bool = True):
     import torch
     from transformers import AutoModel, AutoTokenizer
 
     tokenizer = AutoTokenizer.from_pretrained(
-        model_path, padding_side="left", local_files_only=True
+        model_path, padding_side="left", local_files_only=local_files_only
     )
     model = AutoModel.from_pretrained(
         model_path,
         dtype=torch.bfloat16 if device == "cuda" else torch.float32,
         use_kernels=False,
-        local_files_only=True,
+        local_files_only=local_files_only,
     )
     model.eval().to(device)
     return tokenizer, model
@@ -904,6 +904,7 @@ def export_embeddings_npz(
     title_embs: np.ndarray,
     assigned: list[list[int]],
     out_path: Path,
+    model_id: str = MODEL_ID,
 ) -> float:
     venue_ids: list[str] = []
     entry_title_idx: list[int] = []
@@ -928,7 +929,7 @@ def export_embeddings_npz(
         topic_labels=np.array([t["label"] for t in TOPICS], dtype=str),
         topic_families=np.array([t["family"] for t in TOPICS], dtype=str),
         topic_matrix=topic_matrix,
-        model=np.array(MODEL_ID),
+        model=np.array(model_id),
         as_of=np.array(summary["asOf"]),
     )
     size_mb = out_path.stat().st_size / (1024 * 1024)
@@ -942,14 +943,16 @@ def write_topics_json(
     title_to_uid: dict[str, int],
     assigned: list[list[int]],
     out_path: Path,
+    model_id: str = MODEL_ID,
     embeddings_meta: dict[str, Any] | None = None,
+    embeddings_list: list[dict[str, Any]] | None = None,
 ):
     venues_out = {}
     for v in summary["venues"]:
         vid = v["id"]
         venues_out[vid] = [assigned[title_to_uid[t]] for t in titles_by_venue[vid]]
     payload: dict[str, Any] = {
-        "model": MODEL_ID,
+        "model": model_id,
         "method": "multi-prototype semantic cosine similarity with contrastive confounders and competition margin (max 3 topics/title)",
         "asOf": summary["asOf"],
         "topics": [
@@ -960,6 +963,8 @@ def write_topics_json(
     }
     if embeddings_meta:
         payload["embeddings"] = embeddings_meta
+    if embeddings_list:
+        payload["embeddingsList"] = embeddings_list
     text = json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n"
     out_path.write_text(text, encoding="utf-8", newline="\n")
     print(f"\nWrote {out_path} ({len(text.encode('utf-8')) / 1024:.1f} KB)")
@@ -968,13 +973,17 @@ def write_topics_json(
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--cache-dir", type=Path, required=True)
+    parser.add_argument("--model-id", type=str, default=MODEL_ID, help="Model identifier stored in outputs")
     parser.add_argument("--model-path", type=str, default=str(DEFAULT_LOCAL_SNAPSHOT))
+    parser.add_argument("--allow-download", action="store_true", help="Download model weights from HuggingFace if missing")
     parser.add_argument("--device", type=str, default="cuda")
     parser.add_argument("--batch-size", type=int, default=256)
     parser.add_argument("--rescore", action="store_true", help="Reuse cached title embeddings")
+    parser.add_argument("--reuse-proto", action="store_true", help="Reuse cached prototype embeddings (fast threshold tuning)")
     parser.add_argument("--audit-only", action="store_true", help="Skip writing eda/topics.json")
     parser.add_argument("--export-npz", type=Path, default=None, help="Export pickle-free compressed NPZ embedding bundle")
     parser.add_argument("--embeddings-url", type=str, default=None, help="Public download URL for the NPZ bundle")
+    parser.add_argument("--extra-embeddings-json", type=str, default=None, help="JSON array (or path to JSON file) of companion embedding entries")
     parser.add_argument("--abs-floor", type=float, default=0.455)
     parser.add_argument("--neg-margin", type=float, default=0.025)
     parser.add_argument("--neg-penalty", type=float, default=1.0)
@@ -1012,21 +1021,29 @@ def main():
             need_title_embed = True
 
     if need_title_embed:
-        tokenizer, model = load_qwen(args.model_path, device=args.device)
+        tokenizer, model = load_qwen(args.model_path, device=args.device, local_files_only=not args.allow_download)
         clean_inputs = [clean_title_for_embed(t) for t in unique_titles]
-        print(f"Embedding {len(clean_inputs):,} unique titles on {args.device}...", flush=True)
+        print(f"Embedding {len(clean_inputs):,} unique titles on {args.device} ({args.model_id}, bs={args.batch_size})...", flush=True)
         title_embs = encode_texts(clean_inputs, tokenizer, model, device=args.device, batch_size=args.batch_size)
         np.save(title_emb_path, title_embs)
         title_list_path.write_text(json.dumps(unique_titles, ensure_ascii=False), encoding="utf-8")
+        if args.device == "cuda":
+            import torch
+            torch.cuda.empty_cache()
     else:
         title_embs = np.load(title_emb_path)
         print(f"Loaded cached title embeddings: {title_embs.shape} ({title_embs.dtype})", flush=True)
 
-    # Always compute prototype embeddings cleanly (takes ~0.5s on GPU, or cache if wanted)
-    if tokenizer is None:
-        tokenizer, model = load_qwen(args.model_path, device=args.device)
-    pos_embs, pos_owner, neg_embs, neg_owner = build_prototype_embeddings(tokenizer, model, device=args.device)
-    np.savez(args.cache_dir / "proto_embs.npz", pos_embs=pos_embs, pos_owner=pos_owner, neg_embs=neg_embs, neg_owner=neg_owner)
+    proto_path = args.cache_dir / "proto_embs.npz"
+    if args.reuse_proto and proto_path.exists():
+        pz = np.load(proto_path)
+        pos_embs, pos_owner, neg_embs, neg_owner = pz["pos_embs"], pz["pos_owner"], pz["neg_embs"], pz["neg_owner"]
+        print(f"Loaded cached prototype embeddings: pos={pos_embs.shape}, neg={neg_embs.shape}", flush=True)
+    else:
+        if tokenizer is None:
+            tokenizer, model = load_qwen(args.model_path, device=args.device, local_files_only=not args.allow_download)
+        pos_embs, pos_owner, neg_embs, neg_owner = build_prototype_embeddings(tokenizer, model, device=args.device)
+        np.savez(proto_path, pos_embs=pos_embs, pos_owner=pos_owner, neg_embs=neg_embs, neg_owner=neg_owner)
 
     assigned, pos_sim, neg_sim, penalized, z = score_and_assign(
         title_embs,
@@ -1048,11 +1065,13 @@ def main():
     run_audit(summary, titles_by_venue, unique_titles, title_to_uid, assigned, pos_sim, neg_sim, penalized, z)
 
     embeddings_meta = None
+    embeddings_list = None
     if args.export_npz is not None:
         size_mb = export_embeddings_npz(
-            summary, titles_by_venue, unique_titles, title_to_uid, title_embs, assigned, args.export_npz
+            summary, titles_by_venue, unique_titles, title_to_uid, title_embs, assigned, args.export_npz, model_id=args.model_id
         )
         embeddings_meta = {
+            "model": args.model_id,
             "url": args.embeddings_url or args.export_npz.name,
             "file": args.export_npz.name,
             "sizeMB": round(size_mb, 1),
@@ -1061,10 +1080,26 @@ def main():
             "dim": int(title_embs.shape[1]),
             "dtype": "float16",
         }
+        embeddings_list = [embeddings_meta]
+        if args.extra_embeddings_json:
+            raw_extra = args.extra_embeddings_json
+            p = Path(raw_extra)
+            extra = json.loads(p.read_text("utf-8")) if p.exists() else json.loads(raw_extra)
+            if isinstance(extra, list):
+                embeddings_list.extend(extra)
+            elif isinstance(extra, dict):
+                embeddings_list.append(extra)
 
     if not args.audit_only:
         write_topics_json(
-            summary, titles_by_venue, title_to_uid, assigned, HERE / "topics.json", embeddings_meta=embeddings_meta
+            summary,
+            titles_by_venue,
+            title_to_uid,
+            assigned,
+            HERE / "topics.json",
+            model_id=args.model_id,
+            embeddings_meta=embeddings_meta,
+            embeddings_list=embeddings_list,
         )
 
 

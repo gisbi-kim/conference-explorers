@@ -208,7 +208,8 @@
 
   const jumpTo = location.hash.slice(1);
   const BATCH_SIZE = 100;
-  const DEFAULT_EMB_URL = "https://github.com/gisbi-kim/conference-explorers/releases/download/embeddings-2026-12-27/conference-embeddings-qwen3-0.6b-fp16.npz";
+  const DEFAULT_EMB_URL = "https://github.com/gisbi-kim/conference-explorers/releases/download/embeddings-2026-12-27/conference-embeddings-qwen3-4b-fp16.npz";
+  const DEFAULT_EMB_06B_URL = "https://github.com/gisbi-kim/conference-explorers/releases/download/embeddings-2026-12-27/conference-embeddings-qwen3-0.6b-fp16.npz";
   let titleData, semanticData = null, linkData = null, linkPromise = null, snapshot, chosen, ranked, selected, currentList, currentVenue, currentIsCross = false, renderedCount = 0, filterTimer;
   const titleKeys = new Map();
   const hits = new Map();
@@ -583,10 +584,11 @@
     $("eda").lang = getLang();
     const emb = semanticData?.embeddings;
     const embUrl = emb?.url || DEFAULT_EMB_URL;
-    const embSize = emb?.sizeMB ? `${emb.sizeMB} MB` : "95.8 MB";
+    const embSize = emb?.sizeMB ? `${emb.sizeMB} MB` : "231.2 MB";
+    const embDim = emb?.dim || 2560;
     const embTitle = tr(
-      `Qwen3-Embedding-0.6B title embeddings (.npz · 1,024-dim float16 · ${embSize})`,
-      `Qwen3-Embedding-0.6B 제목 임베딩 (.npz · 1,024차원 float16 · ${embSize})`
+      `Qwen3-Embedding-4B title embeddings (.npz · ${fmt(embDim)}-dim float16 · ${embSize})`,
+      `Qwen3-Embedding-4B 제목 임베딩 (.npz · ${fmt(embDim)}차원 float16 · ${embSize})`
     );
     html("eda", `
       <div class="ed-head">
@@ -633,7 +635,7 @@
         <div class="ed-flex between ed-topic-head">
           <div>
             <h2>${tr("Research topics from titles", "제목에서 살펴본 연구 주제")}</h2>
-            <p class="hint ed-tight-hint">${tr("Semantic classification with <b>Qwen3-Embedding-0.6B</b> embeddings (5 groups · 40 topics, up to 3 per paper) using multi-prototype similarity and contrastive confounder filtering.", "<b>Qwen3-Embedding-0.6B</b> 임베딩 기반 의미 분류(5개 분야 · 40개 주제, 논문당 최대 3개)입니다. 키워드 단순 매칭 대신 다중 프로토타입 유사도와 동음이의어 대조 제외를 적용합니다.")}</p>
+            <p class="hint ed-tight-hint">${tr("Semantic classification with <b>Qwen3-Embedding-4B</b> embeddings (5 groups · 40 topics, up to 3 per paper) using multi-prototype similarity and contrastive confounder filtering.", "<b>Qwen3-Embedding-4B</b> 임베딩 기반 의미 분류(5개 분야 · 40개 주제, 논문당 최대 3개)입니다. 키워드 단순 매칭 대신 다중 프로토타입 유사도와 동음이의어 대조 제외를 적용합니다.")}</p>
           </div>
           <div class="ed-seg" role="tablist" aria-label="${tr("Research topic analysis views", "연구 주제 분석 보기")}">${menu("subview", subviews())}</div>
         </div>
@@ -654,7 +656,7 @@
       </div>
       <section class="ed-panel"><h2>${tr("Sources &amp; coverage", "자료와 출처")}</h2><p class="hint">${tr("Counting details for the selected venues. Title search only applies to the scale chart above.", "선택한 학회의 집계 내역입니다. 제목 검색은 위의 규모 차트에만 적용됩니다.")}</p>
         <div id="ed-sources"></div>
-        <p class="hint">${external("https://github.com/gisbi-kim/conference-explorers/tree/master/eda", tr("Data pipeline & limitations", "데이터 생성 방식과 한계"))} · <a id="ed-emb-footer" href="${safe(embUrl)}" target="_blank" rel="noopener">${tr("Qwen3 embeddings (.npz) ↓", "Qwen3 임베딩 (.npz) ↓")}</a> · <a href="eda/topics.json" download="topics.json">${tr("Topic JSON ↓", "주제 분류 JSON ↓")}</a> · ${external("neurips2026/DATA_LICENSE.txt", tr("NeurIPS data license", "NeurIPS 데이터 라이선스"))}</p>
+        <p class="hint">${external("https://github.com/gisbi-kim/conference-explorers/tree/master/eda", tr("Data pipeline & limitations", "데이터 생성 방식과 한계"))} · <a id="ed-emb-footer" href="${safe(embUrl)}" target="_blank" rel="noopener">${tr("Qwen3-4B embeddings (.npz) ↓", "Qwen3-4B 임베딩 (.npz) ↓")}</a> · <a id="ed-emb-footer-06b" href="${safe(DEFAULT_EMB_06B_URL)}" target="_blank" rel="noopener">${tr("Qwen3-0.6B embeddings (.npz) ↓", "Qwen3-0.6B 임베딩 (.npz) ↓")}</a> · <a href="eda/topics.json" download="topics.json">${tr("Topic JSON ↓", "주제 분류 JSON ↓")}</a> · ${external("neurips2026/DATA_LICENSE.txt", tr("NeurIPS data license", "NeurIPS 데이터 라이선스"))}</p>
       </section>
       <dialog id="ed-modal" aria-labelledby="ed-dialog-title">
         <div class="ed-flex between"><h2 id="ed-dialog-title"></h2><button id="ed-close" aria-label="${tr("Close", "닫기")}">${tr("Close ×", "닫기 ×")}</button></div>
@@ -1669,42 +1671,52 @@
   function renderTaxonomyDetails() {
     const semDesc = new Map((semanticData?.topics || []).map(t => [t.label, t.desc]));
     const usingSem = !!semanticData?.venues && snapshot.venues.some(v => semanticData.venues[v.id]?.length === v.count);
-    const modelName = semanticData?.model || "Qwen/Qwen3-Embedding-0.6B";
+    const modelName = semanticData?.model || "Qwen/Qwen3-Embedding-4B";
     const emb = semanticData?.embeddings;
+    const embList = semanticData?.embeddingsList || [];
+    const emb06b = embList.find(e => String(e.model || "").includes("0.6B")) || null;
     const embUrl = emb?.url || DEFAULT_EMB_URL;
-    const embSize = emb?.sizeMB ? `${emb.sizeMB} MB` : "95.8 MB";
+    const emb06bUrl = emb06b?.url || DEFAULT_EMB_06B_URL;
+    const embSize = emb?.sizeMB ? `${emb.sizeMB} MB` : "231.2 MB";
+    const emb06bSize = emb06b?.sizeMB ? `${emb06b.sizeMB} MB` : "95.8 MB";
+    const embDim = emb?.dim || 2560;
+    const embCount = emb?.count || 51851;
     const embBtn = $("ed-emb-btn");
     if (embBtn) {
       embBtn.href = embUrl;
       embBtn.title = tr(
-        `${modelName} embeddings for ${fmt(emb?.count || 51851)} unique titles · ${fmt(emb?.dim || 1024)}-dim ${emb?.dtype || "float16"} (.npz · ${embSize})`,
-        `${modelName} 전체 ${fmt(emb?.count || 51851)}개 고유 제목 임베딩 · ${fmt(emb?.dim || 1024)}차원 ${emb?.dtype || "float16"} (.npz · ${embSize})`
+        `${modelName} embeddings for ${fmt(embCount)} unique titles · ${fmt(embDim)}-dim ${emb?.dtype || "float16"} (.npz · ${embSize})`,
+        `${modelName} 전체 ${fmt(embCount)}개 고유 제목 임베딩 · ${fmt(embDim)}차원 ${emb?.dtype || "float16"} (.npz · ${embSize})`
       );
     }
     const embFoot = $("ed-emb-footer");
     if (embFoot) embFoot.href = embUrl;
+    const embFoot06b = $("ed-emb-footer-06b");
+    if (embFoot06b) embFoot06b.href = emb06bUrl;
     const famDict = topicFamilies();
     html("ed-taxonomy-body", `
       <div class="ed-emb-box">
         <div class="ed-flex between">
           <div>
             <b>${tr("Download embeddings &amp; topic tags", "임베딩 · 분류 파일 내려받기")}</b>
-            <small>${tr(`${fmt(emb?.count || 51851)} unique titles · ${fmt(emb?.dim || 1024)}-dim ${safe(emb?.dtype || "float16")} (L2-normalized, pickle-free)`, `전체 ${fmt(emb?.count || 51851)}개 고유 제목 · ${fmt(emb?.dim || 1024)}차원 ${safe(emb?.dtype || "float16")} (L2 정규화, pickle-free)`)}</small>
+            <small>${tr(`${fmt(embCount)} unique titles · L2-normalized, pickle-free (.npz) · 4B (${fmt(embDim)}-dim) &amp; 0.6B (1,024-dim)`, `전체 ${fmt(embCount)}개 고유 제목 · L2 정규화, pickle-free (.npz) · 4B (${fmt(embDim)}차원) &amp; 0.6B (1,024차원)`)}</small>
           </div>
           <div class="ed-flex">
-            <a class="ed-dl-btn primary" href="${safe(embUrl)}" target="_blank" rel="noopener">${tr(`Embeddings (.npz · ${safe(embSize)}) ↓`, `임베딩 받기 (.npz · ${safe(embSize)}) ↓`)}</a>
+            <a class="ed-dl-btn primary" href="${safe(embUrl)}" target="_blank" rel="noopener">${tr(`4B (.npz · ${fmt(embDim)}d · ${safe(embSize)}) ↓`, `4B 임베딩 (.npz · ${fmt(embDim)}d · ${safe(embSize)}) ↓`)}</a>
+            <a class="ed-dl-btn" href="${safe(emb06bUrl)}" target="_blank" rel="noopener">${tr(`0.6B (.npz · 1,024d · ${safe(emb06bSize)}) ↓`, `0.6B 임베딩 (.npz · 1,024d · ${safe(emb06bSize)}) ↓`)}</a>
             <a class="ed-dl-btn" href="eda/topics.json" download="topics.json">${tr("Topic JSON ↓", "주제 분류 JSON ↓")}</a>
           </div>
         </div>
         <pre><code>import numpy as np
-data = np.load("${safe(emb?.file || "conference-embeddings-qwen3-0.6b-fp16.npz")}", allow_pickle=False)
-embs = data["embeddings"].astype(np.float32)  # (${emb?.count || 51851}, ${emb?.dim || 1024})
-titles, topics = data["titles"], data["topic_matrix"]  # (${emb?.count || 51851}, 40)</code></pre>
+data = np.load("${safe(emb?.file || "conference-embeddings-qwen3-4b-fp16.npz")}", allow_pickle=False)
+embs = data["embeddings"].astype(np.float32)  # (${embCount}, ${embDim})
+# Matryoshka slice: embs_1024 = embs[:, :1024]; embs_1024 /= np.linalg.norm(embs_1024, axis=1, keepdims=True)
+titles, topics = data["titles"], data["topic_matrix"]  # (${embCount}, 40)</code></pre>
       </div>
       <div class="ed-method-notes">
         <p>${tr(
-          `<b>① Semantic embedding classification (${safe(usingSem ? modelName : "regex fallback")})</b> · Each title is embedded into a 1,024-dim vector and scored by max cosine similarity against <b>multi-prototype</b> positive anchors per topic. To curb homonym false positives (e.g., <code>Contrastive/Spatial Alignment</code> or <code>Control Barrier Functions</code> matching AI Alignment, or <code>AR</code> for autoregressive matching XR), <b>contrastive negative confounders</b> and hard vetoes are applied.`,
-          `<b>① 의미 임베딩 분류 (${safe(usingSem ? modelName : "정규식 대체")})</b> · 단순 키워드 일치 대신 각 논문 제목을 1,024차원 의미 벡터로 임베딩하고, 주제별 <b>다중 프로토타입</b>(긍정 정의)과의 최대 코사인 유사도를 계산합니다. <code>Contrastive/Spatial Alignment</code>나 <code>Control Barrier Functions</code>가 <code>AI 정렬·안전·해석</code>에 섞이거나, <code>AR</code>(Autoregressive)·<code>Multi-Head Attention</code>이 <code>XR·가상환경</code>에 섞이는 동음이의어 오탐을 막기 위해 <b>대조 제외(Negative Confounder)</b> 프로토타입과 하드 거부(Veto)를 함께 적용합니다.`
+          `<b>① Semantic embedding classification (${safe(usingSem ? modelName : "regex fallback")})</b> · Each title is embedded into a ${fmt(embDim)}-dim vector and scored by max cosine similarity against <b>multi-prototype</b> positive anchors per topic. To curb homonym false positives (e.g., <code>Contrastive/Spatial Alignment</code> or <code>Control Barrier Functions</code> matching AI Alignment, or <code>AR</code> for autoregressive matching XR), <b>contrastive negative confounders</b> and hard vetoes are applied.`,
+          `<b>① 의미 임베딩 분류 (${safe(usingSem ? modelName : "정규식 대체")})</b> · 단순 키워드 일치 대신 각 논문 제목을 ${fmt(embDim)}차원 의미 벡터로 임베딩하고, 주제별 <b>다중 프로토타입</b>(긍정 정의)과의 최대 코사인 유사도를 계산합니다. <code>Contrastive/Spatial Alignment</code>나 <code>Control Barrier Functions</code>가 <code>AI 정렬·안전·해석</code>에 섞이거나, <code>AR</code>(Autoregressive)·<code>Multi-Head Attention</code>이 <code>XR·가상환경</code>에 섞이는 동음이의어 오탐을 막기 위해 <b>대조 제외(Negative Confounder)</b> 프로토타입과 하드 거부(Veto)를 함께 적용합니다.`
         )}</p>
         <p>${tr(
           `<b>② Per-topic Z-score calibration &amp; multi-label</b> · Similarity scores are standardized per topic across the corpus; up to <b>3 topics per paper</b> are kept when passing both absolute similarity floors and competition margins. Unlisted venues fall back to regex rules.`,
@@ -1755,7 +1767,7 @@ titles, topics = data["titles"], data["topic_matrix"]  # (${emb?.count || 51851}
     overview();
     const [loadedTitles, loadedTopics] = await Promise.all([
       getJSON("titles"),
-      getJSON("topics", "20261227-sem2").catch(() => null)
+      getJSON("topics", "20261227-sem4b").catch(() => null)
     ]);
     titleData = loadedTitles;
     semanticData = loadedTopics;
