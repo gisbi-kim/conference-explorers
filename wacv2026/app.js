@@ -6,7 +6,9 @@ const originWACV = "https://wacv.thecvf.com";
 const doiURL = p => "https://doi.org/" + p.doi;
 const normalize = s => s.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
 const pageSize = 25;
-let papers = [], matches = [], shown = 0, rankBy = 1, facet = null;
+let papers = [], matches = [], shown = 0, rankBy = 1, facet = null, tldrs = {};
+const tldrText = p => { const v = tldrs[String(p.id)]; if (!v) return ""; return Array.isArray(v) ? (v[0] || v[1] || "") : String(v); };
+const tldrSearch = p => { const v = tldrs[String(p.id)]; if (!v) return ""; return Array.isArray(v) ? v.join(" ") : String(v); };
 let mode = "all";
 let saved = new Set();
 
@@ -89,7 +91,14 @@ function card(p) {
     const board = e === p.poster ? " · Board " + p.board : "";
     details.append(element("p", time(e) + " MST · " + e.session + " · " + e.room + board, "schedule"));
   }
-  article.append(meta, title, element("p", p.authors.map(a => a[0]).join(", "), "authors"), links, details);
+  article.append(meta, title, element("p", p.authors.map(a => a[0]).join(", "), "authors"));
+  const tldr = tldrText(p);
+  if (tldr) {
+    const box = element("div", null, "tldr-box");
+    box.append(element("b", "TL;DR"), document.createTextNode(" " + tldr));
+    article.append(box);
+  }
+  article.append(links, details);
   return article;
 }
 
@@ -184,12 +193,13 @@ function exportCSV() {
 }
 
 async function init() {
-  const response = await fetch("papers.json");
+  const [response, tldrRes] = await Promise.all([fetch("papers.json"), fetch("tldrs.json").catch(() => null)]);
   if (!response.ok) throw Error("Programme unavailable");
   papers = await response.json();
+  if (tldrRes && tldrRes.ok) tldrs = await tldrRes.json().catch(() => ({}));
   const sessions = new Map();
   for (const p of papers) {
-    p.search = normalize([p.title, p.abstract, ...p.authors.flat(), p.doi].join(" "));
+    p.search = normalize([p.title, p.abstract, tldrSearch(p), ...p.authors.flat(), p.doi].join(" "));
     for (const e of [p.poster, p.oral].filter(Boolean)) sessions.set(e.session, e.start.slice(0,10));
   }
   for (const [session, date] of [...sessions].sort(([a],[b]) => a.localeCompare(b))) {

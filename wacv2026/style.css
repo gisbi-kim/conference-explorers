@@ -48,6 +48,8 @@ h1, h2, h3, p { margin: 0; }
 h1 { font: 800 clamp(28px, 4vw, 46px)/1.18 "Plus Jakarta Sans", sans-serif; letter-spacing: -.05em; margin: 8px 0; }
 h1 span { background: var(--aprl-spectrum-text); background-clip: text; color: transparent; }
 .hero p, .authors, aside p, footer, .info, .schedule { color: var(--aprl-ink-muted); }
+.tldr-box { margin: 8px 0 6px; padding: 8px 12px; border-left: 3px solid var(--aprl-brand, #1769c7); background: rgba(23,105,199,0.06); border-radius: 0 8px 8px 0; font-size: 13px; line-height: 1.55; color: var(--aprl-ink); }
+.tldr-box b { color: var(--aprl-brand-dark, #1769c7); font-size: 11px; letter-spacing: .04em; margin-right: 4px; }
 .stats { margin-top: 17px; gap: 22px; flex-wrap: wrap; }
 .stats b { font-size: 21px; margin-right: 3px; }
 button, input, select {

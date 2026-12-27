@@ -107,11 +107,13 @@ function choose(field,value){
 function chooseAuthor(id){
  if($('detail').open)$('detail').close();HTMLFormElement.prototype.reset.call($('filters'));authorFilter=id;applyFilters();location.hash='finder';
 }
+let TLDRS={};
+function tldrBlock(p){const t=TLDRS[String(p.id)];if(!t||(!t[0]&&!t[1]))return '';return `<div class="tldr-box"><span class="tldr-ko"><span class="tldr-badge">TL;DR</span>${esc(t[0]||t[1])}</span>${t[1]&&t[0]?`<span class="tldr-en">${esc(t[1])}</span>`:''}</div>`;}
 function details(id){
  const p=papers.find(p=>p.id===id);if(!p)return;
  openPaper=id;
  const s=sessionMap.get(p.session);
- $('detail-body').innerHTML=`<div class="paper-meta"><span class="badge">${esc(p.id)}</span><span>${tr('Paper ID','논문 ID')} ${esc(p.paperId)}</span><span>${formatLabel(p.type)}</span></div><h2 id="detail-title">${esc(p.title)}</h2><p class="muted">${dateLabel(p.date)} · ${p.start}–${p.end} JST<br>${esc(p.room)} · ${esc(s.id)} · ${esc(s.title)}</p>${data.warnings.some(w=>w.session===s.id)?`<p class="warning">${tr('This session contains duplicate oral time slots in the source.','이 세션은 원문에 구두 발표 시간 중복이 있습니다.')}</p>`:''}<div class="detail-actions">${saveButton(p)}<button id="copy-paper">${tr('Copy paper link','논문 링크 복사')}</button><a class="button" href="${esc(p.source)}" target="_blank" rel="noopener">${tr('Official paper entry ↗','공식 논문 항목 ↗')}</a></div><h3>${tr('Authors & affiliations','저자 · 소속')}</h3><ul class="detail-authors">${p.authors.map(a=>`<li><button data-author="${esc(a.id)}">${esc(a.name)}</button><small>${esc(a.affiliation)}</small></li>`).join('')}</ul><h3>${tr('Official keywords','공식 키워드')}</h3><div class="chips">${p.keywords.map(k=>`<button class="chip" data-filter="keyword" data-value="${esc(k)}">${esc(k)}</button>`).join('')}</div><h3 style="margin-top:25px">${tr('Abstract','초록')}</h3><p class="abstract">${esc(p.abstract)}</p><p class="muted">${tr('Title and abstract reproduced from the official programme; original source wording is retained.','제목과 초록은 공식 프로그램의 원문을 그대로 표시합니다.')}</p><p id="detail-feedback" role="status" aria-live="polite"></p>`;
+ $('detail-body').innerHTML=`<div class="paper-meta"><span class="badge">${esc(p.id)}</span><span>${tr('Paper ID','논문 ID')} ${esc(p.paperId)}</span><span>${formatLabel(p.type)}</span></div><h2 id="detail-title">${esc(p.title)}</h2>${tldrBlock(p)}<p class="muted">${dateLabel(p.date)} · ${p.start}–${p.end} JST<br>${esc(p.room)} · ${esc(s.id)} · ${esc(s.title)}</p>${data.warnings.some(w=>w.session===s.id)?`<p class="warning">${tr('This session contains duplicate oral time slots in the source.','이 세션은 원문에 구두 발표 시간 중복이 있습니다.')}</p>`:''}<div class="detail-actions">${saveButton(p)}<button id="copy-paper">${tr('Copy paper link','논문 링크 복사')}</button><a class="button" href="${esc(p.source)}" target="_blank" rel="noopener">${tr('Official paper entry ↗','공식 논문 항목 ↗')}</a></div><h3>${tr('Authors & affiliations','저자 · 소속')}</h3><ul class="detail-authors">${p.authors.map(a=>`<li><button data-author="${esc(a.id)}">${esc(a.name)}</button><small>${esc(a.affiliation)}</small></li>`).join('')}</ul><h3>${tr('Official keywords','공식 키워드')}</h3><div class="chips">${p.keywords.map(k=>`<button class="chip" data-filter="keyword" data-value="${esc(k)}">${esc(k)}</button>`).join('')}</div><h3 style="margin-top:25px">${tr('Abstract','초록')}</h3><p class="abstract">${esc(p.abstract)}</p><p class="muted">${tr('Title and abstract reproduced from the official programme; original source wording is retained.','제목과 초록은 공식 프로그램의 원문을 그대로 표시합니다.')}</p><p id="detail-feedback" role="status" aria-live="polite"></p>`;
  if(!$('detail').open)$('detail').showModal();syncURL();
 }
 async function copyLink(paperOnly=false){
@@ -133,8 +135,9 @@ function exportCSV(){
 }
 async function init(){
  const response=await fetch('data.json');if(!response.ok)throw new Error('Could not load programme data');data=await response.json();
- sessionMap=new Map(data.sessions.map(s=>[s.id,s]));authorMap=new Map();
- papers=data.papers.map(p=>({...p,search:[p.id,p.paperId,p.title,p.abstract,p.session,sessionMap.get(p.session).title,...p.keywords,...p.authors.flatMap(a=>[a.name,a.affiliation,institution(a.affiliation)])].join(' ').toLocaleLowerCase()}));
+TLDRS=await fetch('tldrs.json').then(r=>r.ok?r.json():{}).catch(()=>({}));
+sessionMap=new Map(data.sessions.map(s=>[s.id,s]));authorMap=new Map();
+papers=data.papers.map(p=>{const t=TLDRS[String(p.id)];return {...p,search:[p.id,p.paperId,p.title,p.abstract,p.session,sessionMap.get(p.session).title,...p.keywords,...p.authors.flatMap(a=>[a.name,a.affiliation,institution(a.affiliation)]),t?t[0]:'',t?t[1]:''].join(' ').toLocaleLowerCase()};});
  for(const p of papers)for(const a of p.authors){if(!authorMap.has(a.id))authorMap.set(a.id,{...a,affiliations:new Set(),papers:new Set()});authorMap.get(a.id).affiliations.add(a.affiliation);authorMap.get(a.id).papers.add(p.id);}
  const params=new URLSearchParams(location.search);if(['en','ko'].includes(params.get('lang')))language=params.get('lang');
  appearance();populate();const initialPaper=loadURL();renderOverview();applyFilters();if(initialPaper)details(initialPaper);
