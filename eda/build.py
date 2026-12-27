@@ -19,6 +19,7 @@ HUB = "https://gisbi-kim.github.io/conference-explorers/"
 README = "https://github.com/gisbi-kim/conference-explorers#official-2026-acceptance-statistics"
 # Rows before title deduplication. Require manual reconciliation on upstream changes.
 COVERAGE = {
+    "IEEE VR": ("graphics", 247, "통합 심사 채택 228편은 TVCG 특집호 160편과 학회 논문집 68편입니다. 별도 저널 발표 19편을 합쳐 247편을 수록했습니다."),
     "AAAI": ("ml", 4417, "본 트랙 4,149편, AI Alignment 106편, AI for Social Impact 162편입니다. 부대행사와 시니어 발표는 제외했습니다."),
     "AIM": ("control", 440, "83개 세션의 발표 442건 중 두 차례 발표한 2편을 한 번씩 셌습니다. 저널 발표 20편을 포함합니다."),
     "OCEANS Monterey": ("mobility", 391, "구두 발표 222편, 일반 포스터 147편, 학생 포스터 22편입니다. 이틀간 발표한 학생 포스터는 한 번만 셌습니다."),
@@ -59,6 +60,7 @@ COVERAGE = {
 }
 # Denominators are venue-specific. Never infer acceptances from scheduled appearances.
 OFFICIAL = {
+    "IEEE VR": [775, 228, "통합 심사 · 일본VR학회 보고서", "https://vrsj.org/report/13562/"],
     "RoboSoft": [251, 140, "일반 투고 논문만 포함", "https://www.robosoft2026.org/wp-content/uploads/2026/04/RoboSoft_2026_Digest_V1.8_o.pdf#page=3"],
     "SIGGRAPH Asia": [1315, 322, "철회 2편 포함 전체 투고", "https://doi.org/10.1145/3842938"],
     "3DV": [404, 177, "유효 정규 논문 투고", "https://drive.google.com/file/d/1z37ck0ZAmVwLq_UjKsci9spdEv_yJ6gp/view"],
@@ -187,7 +189,7 @@ def main():
     with ThreadPoolExecutor(5) as pool:
         venues = list(pool.map(build, sorted(items)))
     print([(v["id"], v["rows"], v["count"]) for v in venues])
-    assert sum(v["count"] for v in venues) == 48012
+    assert sum(v["count"] for v in venues) == 48259
     titles = {v["id"]: v.pop("titles") for v in venues}
     for path, data in [("summary.json", {"asOf": args.date, "venues": venues}), ("titles.json", titles)]:
         (HERE / path).write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n",
