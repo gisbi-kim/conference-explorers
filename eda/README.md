@@ -2,13 +2,21 @@
 
 [Open statistics](https://gisbi-kim.github.io/conference-explorers/?view=eda) · [Compare SLAM titles](https://gisbi-kim.github.io/conference-explorers/?view=eda&topic=SLAM) · [Four robotics venues](https://gisbi-kim.github.io/conference-explorers/?view=eda&field=core)
 
-This Korean-language view is part of the existing static conference index. Its December 27, 2026 snapshot covers 41 explorers and 52,299 indexed programme records. It loads the summary and title list only when the statistics view opens. The directory still works independently of these data files.
+This bilingual view is part of the existing static conference index. Its December 27, 2026 snapshot covers 41 explorers and 52,299 indexed programme records. It loads the summary and title list only when the statistics view opens. The directory still works independently of these data files.
 
 Use the year menu to compare [2026 only](https://gisbi-kim.github.io/conference-explorers/?view=eda&year=2026) or examine [ICCV 2025](https://gisbi-kim.github.io/conference-explorers/?view=eda&year=2025). The opening date determines the year. The reference set for topics and similarity follows the same year. The single 2025 edition cannot support a year-over-year trend. The default shows both years, with ICCV labelled 2025.
 
 [Compare the 11 additions](https://gisbi-kim.github.io/conference-explorers/?view=eda&venues=ION+GNSS%2B,ROBIO,IEEE+VR,AIM,IEEE+CASE,AAAI,AAMAS,RoboSoft,OCEANS+Sanya,OCEANS+Monterey,ICCV) across all 40 topics. The 11 programmes contain 10,901 records and 10,900 distinct titles within venues.
 
 Choose **학회 직접 선택** to compare specific conferences across fields. For example, [compare 3DV, ACCV, ISMAR, ISPRS, ISRR, MFI and SIGGRAPH Asia](https://gisbi-kim.github.io/conference-explorers/?view=eda&venues=3DV,ACCV,ISMAR,ISPRS,ISRR,MFI,SIGGRAPH+Asia&family=space). Selection applies to all charts, the source list and the summary CSV. The share link records the selection in the `venues` parameter. Use **전체** to return to the full directory. Back and Forward restore the previous comparison.
+
+## Reading a cell
+
+[Compare robotics summaries](https://gisbi-kim.github.io/conference-explorers/?view=eda&lang=ko&family=robot&summaries=1#ed-matrix) or [open ICRA · SLAM directly](https://gisbi-kim.github.io/conference-explorers/?view=eda&family=robot&cell=ICRA,21#ed-matrix). Hover or use Tab for a preview. Click, tap or press Enter for the title list. **Show summaries in cells** expands the matrix and the share link preserves that choice with `summaries=1`. For a direct link, `cell` takes a URL-encoded venue ID and the numeric topic ID from [topics.json](topics.json), separated by a comma. Use `-1` for the venue's untagged titles.
+
+The December 27 snapshot has 1,203 nonempty venue–topic cells and 437 empty cells. [cell-summaries.json](cell-summaries.json) supplies English and Korean descriptions for every nonempty cell, plus examples for the 41 untagged lists. These AI-written descriptions use the titles assigned to each cell. Large groups use recurring phrases and representative examples. The text describes research questions and methods visible in titles. It cannot establish findings, represent every subtopic or correct a classification error. A zero means no title received that tag in this index. The dialog search filters the list and title export while the description continues to describe the full cell.
+
+The selection row shows examples from up to two selected venues with the largest matching counts. The coverage column describes untagged titles. Custom keyword summaries use the most frequent tags among the matches or an example title. The **40 topics** CSV includes counts, shares and summaries for every selected venue and every standard topic, including zeroes. The existing statistics CSV and title exports keep their original formats.
 
 ## What the numbers represent
 
@@ -43,10 +51,13 @@ From the repository root, use Python 3.10+, Requests and Beautiful Soup.
 python -m pip install requests beautifulsoup4
 python eda/build.py --date 2026-12-27
 python eda/classify_topics.py --cache-dir <local-cache-dir>
+python eda/check_cell_summaries.py
 node --check eda/eda.js
 python -m http.server 8000
 ```
 
-Use the actual review date when refreshing. [build.py](build.py) reads the venue list from the main index, loads local datasets from this checkout and downloads external public JSON or the two HTML-embedded lists from the linked explorers. It checks the set of venues, each original count, title quality and the combined distinct count before writing [summary.json](summary.json) and [titles.json](titles.json). Only title strings, aggregate statistics, source links, coverage notes and title positions matching DGIST are published here. The NeurIPS data retains its [original license](../neurips2026/DATA_LICENSE.txt).
+Use the actual review date when refreshing. [build.py](build.py) reads the venue list from the main index, loads local datasets from this checkout and downloads external public JSON or the two HTML-embedded lists from the linked explorers. It checks the set of venues, each original count, title quality and the combined distinct count before writing [summary.json](summary.json) and [titles.json](titles.json). The EDA files include title strings, topic assignments, summaries, aggregate statistics, source links, coverage notes and title positions matching DGIST. The NeurIPS data retains its [original license](../neurips2026/DATA_LICENSE.txt).
 
-Review changed totals, venue notes and official evidence before updating constants. Verify the [local view](http://localhost:8000/?view=eda) on desktop and mobile. Check title and record totals, the 15 rates, missing affiliation values, field filters, chart sorting, a shared query, a title drill-down and both CSV exports. Check the original directory, its scope counts and sorting separately.
+When refreshing classifications, review the changed title groups and update both languages of the corresponding venue and topic entries in [cell-summaries.json](cell-summaries.json). Store the matching title count as `n`, omit empty groups, and keep the model, date and topic list in sync. Bump the data version in `eda.js` and the script query in `index.html`. [check_cell_summaries.py](check_cell_summaries.py) verifies coverage and counts. Wording still needs review if titles change but counts stay the same. If a summary is unavailable or its model, date or count differs, the browser shows an example title.
+
+Review changed totals, venue notes and official evidence before updating constants. Verify the [local view](http://localhost:8000/?view=eda) on desktop and mobile. Check title and record totals, the 15 rates, missing affiliation values, field filters, chart sorting, a shared query, a title drill-down, the two language settings, compact and expanded summaries and all three CSV exports. Check the original directory, its scope counts and sorting separately.

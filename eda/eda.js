@@ -186,6 +186,7 @@
     subview = valid("subview", Object.keys(subviews()), "matrix");
     family = valid("family", Object.keys(topicFamilies()), "top");
     measure = valid("unit", Object.keys(unitLabels()), "pct");
+    expandNotes = params.get("summaries") === "1";
     scaleMode = valid("scale", Object.keys(scaleLabels()), "col");
     sortDir = valid("dir", ["desc", "asc"], "desc");
     pairMode = valid("pair", Object.keys(pairModes()), "count");
@@ -245,6 +246,7 @@
     if (activeYear) params.set("year", activeYear); else params.delete("year");
     if (custom.length) params.set("venues", custom.join(",")); else params.delete("venues");
     page.hash = ["#ed-accept", "#ed-team", "#ed-matrix"].includes(location.hash) ? location.hash : "";
+    if (expandNotes) params.set("summaries", "1"); else params.delete("summaries");
     if (pickedMonth) params.set("month", pickedMonth); else params.delete("month");
     if (customKws.length) params.set("kw", customKws.join(",")); else params.delete("kw");
     for (const [k, v, def] of [
@@ -679,6 +681,7 @@
         </div>
         <div class="ed-flex between"><strong id="ed-picked" role="status"></strong><button id="ed-apply">${tr("View stats", "통계 보기")}</button></div>
       </dialog>
+      <div id="ed-preview" class="ed-note" aria-hidden="true" hidden></div>
       <div id="ed-toast" hidden role="status"></div>
     `);
     $("ed-topic").value = topic;
@@ -872,6 +875,114 @@
     `);
   }
 
+  // Narratives describe this exact title snapshot. Never reuse them for a fallback or a narrower set.
+  let cellNotes = null, expandNotes = false;
+  const noMatches = () => tr("No titles matched this cell.", "이 조건에 해당하는 제목이 없습니다.");
+
+  function titleExample(vid, i) {
+    const title = titleData[vid][i];
+    return title ? tr("Example title · ", "제목 예시 · ") + title : noMatches();
+  }
+
+  function venueNoteForCell(v, label, n) {
+    if (!n) return label === "untagged"
+      ? tr("All titles are tagged.", "모든 제목에 주제가 있습니다.")
+      : tr("No titles were tagged with this topic.", "이 주제로 분류된 제목이 없습니다.");
+    const note = cellNotes?.venues?.[v.id]?.[label];
+    const current = semanticData?.venues?.[v.id]?.length === v.count;
+    if (current && note?.n === n && note[getLang()]) return note[getLang()];
+    const i = label === "untagged" ? venueCovered.get(v.id).indexOf(0) : hits.get(v.id + "/" + label)?.[0];
+    return titleExample(v.id, i);
+  }
+
+  function keywordNote(venues, keyword) {
+    const counts = new Int32Array(topics.length);
+    let first;
+    for (const v of venues) {
+      const tags = semanticData?.venues?.[v.id];
+      for (const i of kwIndices(v.id, keyword)) {
+        first ??= [v.id, i];
+        if (tags?.length === v.count) for (const t of tags[i]) counts[t]++;
+      }
+    }
+    if (!first) return noMatches();
+    const top = topics.map(([, label], i) => ({label, n: counts[i]}))
+      .filter(t => t.n).sort((a, b) => b.n - a.n).slice(0, 3);
+    if (!top.length) return titleExample(...first);
+    return tr("Topics among matching titles · ", "일치한 제목의 주요 주제 · ") +
+      top.map(t => topicLabel(t.label) + " " + fmt(t.n) + tr("", "건")).join(" · ");
+  }
+
+  function selectionNote(label) {
+    const coverage = label === "untagged" ? computeScopeStats().perVenueCov : null;
+    const entries = chosen.map(v => ({v, n: coverage
+      ? coverage.get(v.id).unclass
+      : venueTopicCounts.get(v.id)[topicMap.get(label).idx]}))
+      .filter(e => e.n).sort((a, b) => b.n - a.n);
+    if (!entries.length) return noMatches();
+    return entries.slice(0, 2).map(({v, n}) =>
+      venueLabel(v.id) + " · " + venueNoteForCell(v, label, n)).join("\n");
+  }
+
+  function summaryBlock(text, scope) {
+    return `<section class="ed-note"><b>${safe(scope)}</b><p>${safe(text)}</p></section>`;
+  }
+
+  function noteButton(attrs, hint, value, note, n) {
+    return `<button type="button" ${attrs} data-note="${safe(note)}" data-hint="${safe(hint)}"
+      aria-label="${safe(hint + ". " + note)}" ${n ? 'aria-haspopup="dialog"' : "data-empty"}><span>${safe(value)}</span><span class="ed-note-text">${safe(note)}</span></button>`;
+  }
+
+  function bindNotePreview() {
+    const table = document.querySelector("#ed-matrix table.ed-matrix");
+    const tip = $("ed-preview");
+    function hide() { tip.hidden = true; }
+    function show(button) {
+      if (expandNotes || !button?.dataset.note || $("ed-modal").open) return;
+      tip.innerHTML = `<b>${safe(button.dataset.hint)}</b><p>${safe(button.dataset.note)}</p>`;
+      tip.hidden = false;
+      const rect = button.getBoundingClientRect();
+      const left = rect.left + (rect.width - tip.offsetWidth) / 2;
+      const above = rect.top - tip.offsetHeight - 8;
+      tip.style.left = clamp(left, 8, innerWidth - tip.offsetWidth - 8) + "px";
+      tip.style.top = (above >= 8 ? above : Math.min(rect.bottom + 8, innerHeight - tip.offsetHeight - 8)) + "px";
+    }
+    // Focus and pointer entry can trigger a scroll in the same frame.
+    function preview(button) {
+      if (!button || expandNotes) return;
+      requestAnimationFrame(() => {
+        if (button.isConnected && button.matches(":hover, :focus-visible")) show(button);
+      });
+    }
+    table.onpointerover = e => {
+      if (e.pointerType !== "touch") preview(e.target.closest("button[data-note]"));
+    };
+    table.onpointerout = e => {
+      if (e.target.closest("button[data-note]") !== e.relatedTarget?.closest?.("button[data-note]")) hide();
+    };
+    table.addEventListener("focusin", e => { if (e.target.matches(":focus-visible")) preview(e.target); });
+    table.addEventListener("focusout", hide);
+    table.parentElement.onscroll = hide;
+    table.onclick = e => {
+      hide();
+      const empty = e.target.closest("button[data-empty]");
+      if (empty) { e.stopPropagation(); show(empty); }
+    };
+  }
+
+  function exportCellNotes() {
+    const headings = isKo()
+      ? ["연도", "학회", "분야", "주제", "제목 수", "학회 전체", "비중", "제목 기반 요약"]
+      : ["Year", "Venue", "Group", "Topic", "Titles", "Venue total", "Share", "Title-based summary"];
+    const fams = topicFamilies();
+    const rows = chosen.flatMap(v => topics.map(([fk, key], i) => {
+      const n = venueTopicCounts.get(v.id)[i];
+      return [editions.get(v.id), v.id, fams[fk], topicLabel(key), n, v.count, pct(n, v.count), venueNoteForCell(v, key, n)];
+    }));
+    csv(`conference-topics-${rangeText()}-${getLang()}`, [headings, ...rows]);
+  }
+
+
   function renderMatrixSubview(stats) {
     const activeColumns = family === "top"
       ? stats.topicRank.slice(0, 8).map(t => ({kind: "topic", key: t.label, label: t.label, family: t.family, idx: t.idx}))
@@ -952,14 +1063,14 @@
           const raw = clamp((val - 1) / 3.5, 0, 1);
           const damp = n < 3 ? (n / 3) * 0.65 + 0.1 : 1;
           const p = Math.sqrt(raw) * damp;
-          return `background:color-mix(in srgb,#1554aa ${(14 + p * 80).toFixed(1)}%,#eef4fd);color:${p > 0.6 ? "#ffffff" : "#18335d"}`;
+          return `--cell-heat:color-mix(in srgb,#1554aa ${(14 + p * 80).toFixed(1)}%,#eef4fd);background:var(--cell-heat);color:${p > 0.6 ? "#ffffff" : "#18335d"}`;
         }
         const sub = clamp(val, 0, 1);
-        return `background:color-mix(in srgb,#dbe6f6 ${(sub * 55).toFixed(1)}%,#f6f8fc);color:#5a6984`;
+        return `--cell-heat:color-mix(in srgb,#dbe6f6 ${(sub * 55).toFixed(1)}%,#f6f8fc);background:var(--cell-heat);color:#5a6984`;
       }
       const denom = scaleMode === "global" ? globalPeak : peak;
       const p = Math.sqrt(clamp(val / denom, 0, 1));
-      return `background:color-mix(in srgb,#1554aa ${(p * 93).toFixed(1)}%,#f3f7fe);color:${p > 0.66 ? "#ffffff" : "#1f3760"}`;
+      return `--cell-heat:color-mix(in srgb,#1554aa ${(p * 93).toFixed(1)}%,#f3f7fe);background:var(--cell-heat);color:${p > 0.66 ? "#ffffff" : "#1f3760"}`;
     };
 
     const cellText = (cell, venueCount) => {
@@ -994,9 +1105,14 @@
           ${!customKws.length ? `<small class="ed-kw-hint">${tr("Compare up to 4 custom keyword columns directly.", "최대 4개까지 나만의 키워드 열을 직접 비교할 수 있습니다.")}</small>` : ""}
         </div>
       </div>
+      <div class="ed-flex between ed-note-tools">
+        <label><input type="checkbox" id="ed-expand-notes" ${expandNotes ? "checked" : ""}>${tr("Show summaries in cells", "셀 안에 요약 표시")}</label>
+        <span>${tr("Hover to preview, or tap for the summary and titles.", "숫자 위에서 요약을 미리 보고, 눌러서 논문 제목을 확인하세요.")}</span>
+        <button type="button" id="ed-export-notes">${tr("All 40 topics · CSV ↓", "40개 주제 요약 CSV ↓")}</button>
+      </div>
       <div class="ed-flex between ed-scale">${scaleLegend}</div>
       <div class="ed-scroll" tabindex="0" aria-label="${tr("Conference by topic comparison matrix", "연구 주제별 학회 비교표")}">
-        <table class="ed-matrix">
+        <table class="ed-matrix${expandNotes ? " ed-expanded" : ""}">
           <thead>
             <tr>
               <th aria-sort="${ariaSort("__name__")}"><button type="button" data-column="__name__">${tr("Venue", "학회")}${sortArrow("__name__") || tr(" · N", " · 규모")}</button></th>
@@ -1022,11 +1138,13 @@
                 const tot = colTotals[j];
                 const display = col.kind === "kw" ? col.label : topicLabel(col.label);
                 const txt = measure === "n" ? fmt(tot) : isLift ? "1.0×" : pct(tot, stats.totalTitles);
-                const disabled = col.kind === "kw" || !tot;
+                const kw = col.kind === "kw";
+                const note = kw ? keywordNote(chosen, col.kw) : selectionNote(col.label);
+                const attrs = kw ? `data-cross-kw="${safe(col.kw)}"` : `data-cross-topic="${safe(col.label)}"`;
                 const tip = tr(`All selected · ${display} · ${fmt(tot)} / ${fmt(stats.totalTitles)} (${pct(tot, stats.totalTitles)})`, `선택 전체 ${display} · ${fmt(tot)} / ${fmt(stats.totalTitles)}건 (${pct(tot, stats.totalTitles)})`);
-                return `<td class="${col.kind === "kw" ? "ed-kw-col" : ""}"><button type="button" ${col.kind === "topic" && tot ? `data-cross-topic="${safe(col.label)}"` : ""} ${disabled ? "disabled" : ""} title="${safe(tip)}">${safe(txt)}</button></td>`;
+                return `<td class="${kw ? "ed-kw-col" : ""}">${noteButton(attrs, tip, txt, note, tot)}</td>`;
               }).join("")}
-              <td class="ed-cov-col"><span class="ed-cov-summary">${pct(stats.totalCovered, stats.totalTitles)}</span></td>
+              <td class="ed-cov-col">${noteButton('data-cross-untagged', tr("All selected · Untagged titles", "선택 전체 · 미분류 제목") + " " + fmt(stats.totalTitles - stats.totalCovered), pct(stats.totalCovered, stats.totalTitles), selectionNote("untagged"), stats.totalTitles - stats.totalCovered)}</td>
             </tr>
             ${rows.map(({v, cells, cov}) => `
               <tr>
@@ -1034,14 +1152,19 @@
                 ${cells.map((cell, j) => {
                   const liftStr = cell.lift ? cell.lift.toFixed(2) + "×" : "—";
                   const display = cell.col.kind === "kw" ? cell.col.label : topicLabel(cell.col.label);
-                  const hint = tr(`${v.id} · ${display} · ${fmt(cell.n)} / ${fmt(v.count)} (${pct(cell.n, v.count)}) · Lift ${liftStr}`, `${v.id} · ${display} · ${fmt(cell.n)} / ${fmt(v.count)}건 (${pct(cell.n, v.count)}) · 특화도 ${liftStr}`);
+                  const hint = tr(`${venueLabel(v.id)} · ${display} · ${fmt(cell.n)} / ${fmt(v.count)} (${pct(cell.n, v.count)}) · Lift ${liftStr}`, `${venueLabel(v.id)} · ${display} · ${fmt(cell.n)} / ${fmt(v.count)}건 (${pct(cell.n, v.count)}) · 특화도 ${liftStr}`);
                   const dataAttr = cell.col.kind === "kw"
                     ? `data-kw-cell="${safe(v.id)}" data-kw="${safe(cell.col.kw)}"`
                     : `data-cell="${safe(v.id)}" data-label="${safe(cell.col.label)}"`;
-                  return `<td class="${cell.col.kind === "kw" ? "ed-kw-col" : ""}"><button type="button" ${dataAttr} aria-label="${safe(hint)}" title="${safe(hint)}" style="${cellStyle(metricVal(cell), cell.n, colPeaks[j])}" ${cell.n ? "" : "disabled"}>${safe(cellText(cell, v.count))}</button></td>`;
+                  const note = cell.col.kind === "kw" ? keywordNote([v], cell.col.kw) : venueNoteForCell(v, cell.col.label, cell.n);
+                  const style = cellStyle(metricVal(cell), cell.n, colPeaks[j]);
+                  const attrs = `${dataAttr} style="${style}"`;
+                  return `<td class="${cell.col.kind === "kw" ? "ed-kw-col" : ""}">${noteButton(attrs, hint, cellText(cell, v.count), note, cell.n)}</td>`;
                 }).join("")}
                 <td class="ed-cov-col">
-                  <button type="button" class="ed-cov-btn" data-unclass="${safe(v.id)}" ${cov.unclass ? "" : "disabled"} title="${safe(tr(`${v.id} · tagged ${fmt(cov.covered)} / untagged ${fmt(cov.unclass)} (click to browse untagged)`, `${v.id} · 분류 ${fmt(cov.covered)}건 / 미분류 ${fmt(cov.unclass)}건 (클릭하면 미분류 제목 보기)`))}">${pct(cov.covered, v.count)}</button>
+                  ${noteButton(`class="ed-cov-btn" data-unclass="${safe(v.id)}"`,
+                    tr(`${venueLabel(v.id)} · tagged ${fmt(cov.covered)} / untagged ${fmt(cov.unclass)}`, `${venueLabel(v.id)} · 분류 ${fmt(cov.covered)}건 / 미분류 ${fmt(cov.unclass)}건`),
+                    pct(cov.covered, v.count), venueNoteForCell(v, "untagged", cov.unclass), cov.unclass)}
                 </td>
               </tr>
             `).join("")}
@@ -1052,6 +1175,14 @@
     mark("family", family);
     mark("unit", measure);
     mark("scale", scaleMode);
+    bindNotePreview();
+    $("ed-expand-notes").onchange = e => {
+      expandNotes = e.target.checked;
+      document.querySelector("#ed-matrix .ed-matrix").classList.toggle("ed-expanded", expandNotes);
+      $("ed-preview").hidden = true;
+      updateURL();
+    };
+    $("ed-export-notes").onclick = exportCellNotes;
     const kwForm = $("ed-kw-form");
     if (kwForm) {
       kwForm.onsubmit = e => {
@@ -1233,6 +1364,7 @@
   }
 
   function matrix() {
+    $("ed-preview").hidden = true;
     mark("subview", subview);
     if (!titleData) {
       html("ed-topic-summary", "");
@@ -1298,6 +1430,7 @@
   }
 
   function showModal(title, detailHtml, listItems, exportName, isCross = false) {
+    $("ed-preview").hidden = true;
     currentIsCross = isCross;
     currentList = listItems;
     $("ed-dialog-title").textContent = title;
@@ -1332,6 +1465,7 @@
       const items = idx.map(i => ({venue: id, idx: i, title: titleData[id][i]}));
       showModal(
         tr(`${venueLabel(id)} · Untagged titles · ${fmt(idx.length)}`, `${venueLabel(id)} · 미분류 제목 · ${fmt(idx.length)}건`),
+        summaryBlock(venueNoteForCell(v, "untagged", idx.length), tr("Examples from untagged titles", "미분류 제목 요약")) +
         `<p>${tr(`Titles that did not pass the threshold for any of the 40 semantic topics (${pct(idx.length, v.count)} of ${fmt(v.count)}).`, `40개 의미 주제 중 임계값 이상으로 분류되지 않은 제목입니다. (${fmt(v.count)}건 중 ${pct(idx.length, v.count)})`)}</p>${links}`,
         items, `${id}-${editions.get(id)}-unclassified`, false
       );
@@ -1343,7 +1477,7 @@
       const items = idx.map(i => ({venue: id, idx: i, title: titleData[id][i]}));
       showModal(
         tr(`${venueLabel(id)} · Keyword “${category}” · ${fmt(idx.length)}`, `${venueLabel(id)} · 키워드 “${category}” · ${fmt(idx.length)}건`),
-        `<p>${safe(venueNote(v))}</p>${links}`,
+        summaryBlock(keywordNote([v], category), tr("Keyword matches", "키워드 검색 결과")) + links,
         items, `${id}-${editions.get(id)}-kw`, false
       );
       return;
@@ -1358,7 +1492,12 @@
     const subtitle = [dg ? "DGIST" : displayLabel, q].filter(Boolean).join(" · ");
     showModal(
       tr(`${venueLabel(id)}${subtitle ? " · " + subtitle : ""} · ${fmt(idx.length)}`, `${venueLabel(id)}${subtitle ? " · " + subtitle : ""} · ${fmt(idx.length)}건`),
-      `<p>${safe(venueNote(v))}</p>${teamSummary}${links}`,
+      label && !q && !dg && topicMap.has(label)
+        ? summaryBlock(venueNoteForCell(v, label, idx.length),
+            tr(`Title-based summary · ${fmt(idx.length)} of ${fmt(v.count)} (${pct(idx.length, v.count)})`,
+               `제목 기반 요약 · 학회 전체 ${fmt(v.count)}건 중 ${fmt(idx.length)}건 (${pct(idx.length, v.count)})`)) +
+          `<details><summary>${tr("Venue scope and sources", "학회 집계 기준과 출처")}</summary><p>${safe(venueNote(v))}</p>${teamSummary}${links}</details>`
+        : `<p>${safe(venueNote(v))}</p>${teamSummary}${links}`,
       items,
       `${id}-${editions.get(id)}-titles`,
       false
@@ -1381,6 +1520,22 @@
     );
   }
 
+  function openCrossExtra(kw) {
+    const items = [];
+    currentVenue = null;
+    for (const v of chosen) {
+      const idx = kw ? kwIndices(v.id, kw) : Array.from(venueCovered.get(v.id).keys()).filter(i => !venueCovered.get(v.id)[i]);
+      for (const i of idx) items.push({venue: v.id, idx: i, title: titleData[v.id][i]});
+    }
+    const label = kw ? tr(`Keyword “${kw}”`, `키워드 “${kw}”`) : tr("Untagged titles", "미분류 제목");
+    showModal(
+      tr(`All selected · ${label} · ${fmt(items.length)}`, `선택 학회 전체 · ${label} · ${fmt(items.length)}건`),
+      summaryBlock(kw ? keywordNote(chosen, kw) : selectionNote("untagged"),
+        kw ? tr("Keyword matches", "키워드 검색 결과") : tr("Examples from venues with the most untagged titles", "미분류 제목이 많은 학회의 연구 예시")),
+      items, `${kw ? "keyword" : "untagged"}-${rangeText()}`, true
+    );
+  }
+
   function openCrossTopicModal(label) {
     if (!titleData) return;
     const resolved = resolveTopic(label);
@@ -1399,6 +1554,7 @@
     const breakdown = counts.slice(0, 8).map(c => `${safe(venueLabel(c.id))} ${fmt(c.n)}`).join(" · ") + more;
     showModal(
       tr(`All selected · ${topicLabel(resolved)} · ${fmt(items.length)}`, `선택 학회 전체 · ${resolved} · ${fmt(items.length)}건`),
+      summaryBlock(selectionNote(resolved), tr("Examples from venues with the most matches", "해당 주제의 제목이 많은 학회에서 뽑은 예시")) +
       `<p><b>${tr("By venue:", "학회별 분포:")}</b> ${breakdown || tr("None", "없음")}</p>`,
       items,
       `topics-${rangeText()}-${resolved.replace(/[^\w가-힣]+/g, "_")}`,
@@ -1585,6 +1741,11 @@
   }
 
   function wireOnce() {
+    const hidePreview = () => { $("ed-preview").hidden = true; };
+    window.addEventListener("scroll", hidePreview, {passive: true});
+    window.addEventListener("resize", hidePreview);
+    document.addEventListener("keydown", e => { if (e.key === "Escape") hidePreview(); });
+    document.addEventListener("pointerdown", hidePreview);
     window.addEventListener("pageshow", () => {
       const el = $("ed-year");
       if (el) el.value = activeYear;
@@ -1658,6 +1819,7 @@
         setScope("all", ids);
         $("ed-matrix").scrollIntoView();
       } else if (d.crossTopic) openCrossTopicModal(d.crossTopic);
+      else if (d.crossKw || "crossUntagged" in d) openCrossExtra(d.crossKw);
       else if (d.pairA && d.pairB) openCrossPairModal(d.pairA, d.pairB);
       else if (d.phraseVenue) openPhraseModal(d.phraseVenue, d.phraseCanon, d.phraseLabel);
       else if (d.unclass) openList(d.unclass, "unclassified");
@@ -1765,12 +1927,16 @@ titles, topics = data["titles"], data["topic_matrix"]  # (${embCount}, 40)</code
     layout(); bindControls(); wireOnce();
     $("ed-export").disabled = true;
     overview();
-    const [loadedTitles, loadedTopics] = await Promise.all([
+    const [notes, loadedTitles, loadedTopics] = await Promise.all([
+      getJSON("cell-summaries", "20261227-1").catch(() => null),
       getJSON("titles"),
       getJSON("topics", "20261227-sem4b").catch(() => null)
     ]);
     titleData = loadedTitles;
     semanticData = loadedTopics;
+    if (notes && notes.asOf === snapshot.asOf && notes.asOf === semanticData?.asOf && notes.model === semanticData.model) {
+      cellNotes = notes;
+    }
     for (const v of snapshot.venues) {
       if (titleData[v.id]?.length !== v.count) throw Error("Data mismatch");
       titleKeys.set(v.id, titleData[v.id].map(norm));
@@ -1781,7 +1947,23 @@ titles, topics = data["titles"], data["topic_matrix"]  # (${embCount}, 40)</code
     ranking();
     matrix();
     linkPromise = getJSON("links", "20261227-1").then(d => { linkData = d; }).catch(() => null);
-    if (["ed-accept", "ed-team", "ed-matrix"].includes(jumpTo)) $(jumpTo).scrollIntoView();
+    if (["ed-accept", "ed-team", "ed-matrix"].includes(jumpTo)) {
+      $(jumpTo).scrollIntoView({behavior: params.has("cell") ? "instant" : "auto"});
+    }
+    // A shared cell link opens once. Closing it leaves a normal comparison URL.
+    if (params.has("cell")) {
+      const [vid, tid] = params.get("cell").split(",");
+      const v = chosen.find(v => v.id === vid);
+      const tag = /^\d+$/.test(tid) ? topics[Number(tid)]?.[1] : "";
+      const untagged = tid === "-1" || tid === "untagged";
+      if (v && (untagged || tag)) {
+        openList(v.id, untagged ? "unclassified" : "cell", tag);
+        $("ed-modal").addEventListener("close", () => {
+          params.delete("cell");
+          updateURL();
+        }, {once: true});
+      }
+    }
   }
 
   init().catch(e => {

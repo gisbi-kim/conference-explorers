@@ -332,3 +332,51 @@ body:has(#eda dialog[open]){overflow:hidden}
  #eda #ed-options small{font-size:11px}
 }
 @media(max-width:365px){#ed-options{grid-template-columns:1fr}}
+
+/* Title summaries share the matrix's compact view, keyboard preview and title dialog. */
+.ed-note-tools{gap:6px 14px;margin:10px 0 0;color:var(--muted);font-size:12px}
+.ed-note-tools label{display:inline-flex;gap:6px;align-items:center;cursor:pointer;font-size:13px;color:var(--ed-blue);font-weight:700}
+#eda .ed-note-tools input{accent-color:var(--ed-blue);width:15px;height:15px;margin:0}
+.ed-note-tools>span{flex:1;min-width:235px}
+#eda #ed-export-notes{padding:5px 10px;border-radius:8px;color:var(--ed-blue);font-size:12px}
+.ed-note-tools+.ed-scale{margin-top:7px}
+#eda .ed-note{border:1px solid #cddffa;background:linear-gradient(116deg,#f1f6ff,#fcfdff);border-radius:12px;padding:12px 15px;margin:12px 0;overflow-wrap:anywhere}
+#eda .ed-note b{display:block;color:var(--ed-blue);font-size:12px;font-weight:750;line-height:1.5}
+#eda .ed-note p{color:var(--ink);font-weight:550;font-size:15px;margin:5px 0 0;line-height:1.6;white-space:pre-line}
+#eda #ed-preview{position:fixed;z-index:1000;pointer-events:none;width:min(385px,calc(100vw - 16px));margin:0;background:white;box-shadow:0 6px 26px #172e5b2b;border-top:3px solid var(--ed-blue);max-height:60vh;overflow:hidden}
+#eda #ed-preview p{font-size:14px}
+#ed-detail details>summary{cursor:pointer;color:var(--ed-blue);font-weight:650;width:fit-content}
+#ed-detail details[open]{max-height:18dvh;overflow:auto}
+#ed-detail>.ed-note+details{margin-bottom:4px}
+#eda .ed-matrix td button:focus-visible{outline:2px solid #ed781c;outline-offset:-2px}
+#eda .ed-matrix td button[data-empty]{cursor:help}
+#eda .ed-note-text{display:none}
+#eda .ed-matrix.ed-expanded{table-layout:fixed;width:max-content}
+#eda .ed-expanded th:first-child{width:142px}
+#eda .ed-expanded thead th:not(:first-child){width:clamp(175px,46vw,248px)}
+#eda .ed-expanded td{height:1px;vertical-align:top}
+#eda .ed-expanded td button{height:100%;white-space:normal;text-align:left;padding:10px 12px;line-height:1.4;display:flex;flex-direction:column;gap:4px;font-size:15px;font-weight:800}
+#eda .ed-expanded .ed-note-text{display:block;white-space:pre-line;font-size:13px;line-height:1.55;font-weight:530;overflow-wrap:anywhere}
+#eda .ed-expanded td button[data-empty]{color:#5e6e88!important;cursor:default}
+#eda .ed-expanded td button:not([data-empty]){background:#f3f7fe!important;color:#19365b!important;border-top:4px solid var(--cell-heat,#c7dbfd)}
+#eda .ed-expanded .ed-summary-row td button:not([data-empty]){background:#e7efff!important;color:#18488b!important}
+#eda .ed-expanded td.ed-cov-col button:not([data-empty]){background:#f5f6fa!important;color:#495976!important;border-top-color:#dce2ee}
+#eda .ed-expanded td.ed-cov-col .ed-note-text::before{content:"Untagged · ";font-weight:750}
+html[lang=ko] #eda .ed-expanded td.ed-cov-col .ed-note-text::before{content:"미분류 · "}
+@media(max-width:640px){
+ .ed-note-tools>span{flex-basis:100%;order:1}
+ #eda .ed-matrix.ed-expanded th:first-child{width:112px;min-width:112px;max-width:112px}
+ #eda .ed-expanded .ed-venue-cell{align-items:flex-start;flex-wrap:wrap;gap:3px}
+ #eda .ed-expanded .ed-venue-cell .dot{margin-top:4px}
+ #eda .ed-expanded .ed-venue-name{max-width:90px;white-space:normal;overflow-wrap:anywhere}
+ #eda .ed-expanded .ed-venue-cell small{width:100%;padding-left:11px}
+ #eda .ed-expanded td button{padding:8px}
+ #eda .ed-note{padding:10px 12px}
+ #eda .ed-note p{font-size:14px}
+ #ed-modal>.ed-flex:first-child{flex-wrap:nowrap}
+ #ed-dialog-title{overflow-wrap:anywhere}
+ #ed-close{flex-shrink:0}
+ #eda #ed-modal .ed-search input{flex:1;min-width:0}
+ #eda #ed-modal #ed-save{font-size:13px;padding:8px}
+ #ed-titles ol{padding-left:32px}
+}
