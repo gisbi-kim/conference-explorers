@@ -20,7 +20,7 @@
   const external = (url, label) => `<a href="${safe(url)}" target="_blank" rel="noopener">${safe(label)} ↗</a>`;
 
   const fields = {
-    robotics: "로보틱스", control: "제어·시스템", mobility: "자율주행·교통",
+    robotics: "로보틱스", control: "제어·시스템", mobility: "이동·항법·교통",
     vision: "컴퓨터 비전", graphics: "그래픽스·XR", geospatial: "공간정보", ml: "머신러닝"
   };
   const core = ["ICRA", "IROS", "RSS", "CoRL"];

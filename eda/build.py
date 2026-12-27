@@ -19,6 +19,10 @@ HUB = "https://gisbi-kim.github.io/conference-explorers/"
 README = "https://github.com/gisbi-kim/conference-explorers#official-2026-acceptance-statistics"
 # Rows before title deduplication. Require manual reconciliation on upstream changes.
 COVERAGE = {
+    "OCEANS Monterey": ("mobility", 391, "구두 발표 222편, 일반 포스터 147편, 학생 포스터 22편입니다. 이틀간 발표한 학생 포스터는 한 번만 셌습니다."),
+    "OCEANS Sanya": ("mobility", 466, "구두 발표 411편과 포스터 55편입니다. 출판 저자 명단을 확인한 452편만 저자 수 통계에 포함합니다."),
+    "RoboSoft": ("robotics", 350, "일반 논문 140편, 이관 논문 18편, 확장 초록 192편입니다. 구두 발표와 전시를 겸한 168건은 한 번만 셌습니다."),
+    "IEEE CASE": ("control", 524, "일반 세션 318편, 특별 세션 190편, 우수논문 세션 16편입니다. 우수논문 세션 발표가 수상을 뜻하지는 않습니다."),
     "ROBIO": ("robotics", 456, "포스터 316편과 구두 발표 140편입니다. 수상 세션 발표 20편은 구두 발표에 포함됩니다."),
     "ISMAR": ("graphics", 216, "학회 논문집 78편과 TVCG 특집호 120편, 그 외 TVCG 발표 18편입니다. 워크숍·포스터는 제외했습니다."),
     "MFI": ("control", 53, "공식 프로그램의 논문 발표 53편입니다. 튜토리얼과 기조 강연은 제외했습니다."),
@@ -53,6 +57,7 @@ COVERAGE = {
 }
 # Denominators are venue-specific. Never infer acceptances from scheduled appearances.
 OFFICIAL = {
+    "RoboSoft": [251, 140, "일반 투고 논문만 포함", "https://www.robosoft2026.org/wp-content/uploads/2026/04/RoboSoft_2026_Digest_V1.8_o.pdf#page=3"],
     "SIGGRAPH Asia": [1315, 322, "철회 2편 포함 전체 투고", "https://doi.org/10.1145/3842938"],
     "3DV": [404, 177, "유효 정규 논문 투고", "https://drive.google.com/file/d/1z37ck0ZAmVwLq_UjKsci9spdEv_yJ6gp/view"],
     "ACCV": [1308, 373, "11월 18일 기준", "https://accv2026.org/wp-content/uploads/2026/12/accv2026_program.pdf#page=6"],
@@ -133,7 +138,7 @@ def records(name, data):
         if isinstance(authors, str):
             authors = [a for a in authors.split(";") if a.strip()]
         # The programme may supply only presenters or an incomplete byline.
-        size = None if name in {"iSpaRo", "ITSC", "IV"} else len(authors) or None
+        size = None if row.get("presenterOnly") or name in {"iSpaRo", "ITSC", "IV"} else len(authors) or None
         yield row["title"], size, affiliations(name, row, data)
 
 
@@ -180,7 +185,7 @@ def main():
     with ThreadPoolExecutor(5) as pool:
         venues = list(pool.map(build, sorted(items)))
     print([(v["id"], v["rows"], v["count"]) for v in venues])
-    assert sum(v["count"] for v in venues) == 41424
+    assert sum(v["count"] for v in venues) == 43155
     titles = {v["id"]: v.pop("titles") for v in venues}
     for path, data in [("summary.json", {"asOf": args.date, "venues": venues}), ("titles.json", titles)]:
         (HERE / path).write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n",

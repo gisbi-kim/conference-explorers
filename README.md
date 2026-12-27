@@ -6,7 +6,7 @@ Live index:
 
 This repository collects links to the public 2026 conference explorer sites.
 
-The [통계 · EDA tab](https://gisbi-kim.github.io/conference-explorers/?view=eda) compares 31 venues. Search 41,424 paper and presentation titles, inspect the records behind each research topic and export a filtered CSV. See the [data dictionary, coverage notes and refresh instructions](eda/README.md).
+The [통계 · EDA tab](https://gisbi-kim.github.io/conference-explorers/?view=eda) compares 35 venues. Search 43,155 paper and presentation titles, inspect the records behind each research topic and export a filtered CSV. See the [data dictionary, coverage notes and refresh instructions](eda/README.md).
 
 Use **학회 직접 선택** to combine venues from different fields in one comparison. Try [seven robotics, vision, graphics and spatial research conferences](https://gisbi-kim.github.io/conference-explorers/?view=eda&venues=3DV,ACCV,ISMAR,ISPRS,ISRR,MFI,SIGGRAPH+Asia&family=space) or [compare SLAM across HRI, WAFR, Humanoids, UR, BMVC, ITSC and IV](https://gisbi-kim.github.io/conference-explorers/?view=eda&venues=HRI,WAFR,Humanoids,UR,BMVC,ITSC,IV&topic=SLAM).
 
@@ -14,6 +14,10 @@ Use **학회 직접 선택** to combine venues from different fields in one comp
 
 | Conference | Explorer | Repository |
 |---|---|---|
+| OCEANS Monterey 2026 | [Paper Explorer](https://gisbi-kim.github.io/oceans-monterey2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/oceans-monterey2026-explorer/#trends) | [oceans-monterey2026-explorer](https://github.com/gisbi-kim/oceans-monterey2026-explorer) |
+| IEEE CASE 2026 | [Paper Explorer](https://gisbi-kim.github.io/case2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/case2026-explorer/#trends) | [case2026-explorer](https://github.com/gisbi-kim/case2026-explorer) |
+| OCEANS Sanya 2026 | [Paper Explorer](https://gisbi-kim.github.io/oceans-sanya2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/oceans-sanya2026-explorer/#trends) | [oceans-sanya2026-explorer](https://github.com/gisbi-kim/oceans-sanya2026-explorer) |
+| RoboSoft 2026 | [Paper Explorer](https://gisbi-kim.github.io/robosoft2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/robosoft2026-explorer/#trends) | [robosoft2026-explorer](https://github.com/gisbi-kim/robosoft2026-explorer) |
 | ROBIO 2026 | [Paper Explorer](https://gisbi-kim.github.io/robio2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/robio2026-explorer/#trends) | [robio2026-explorer](https://github.com/gisbi-kim/robio2026-explorer) |
 | ISMAR 2026 | [Paper Explorer](https://gisbi-kim.github.io/ismar2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/ismar2026-explorer/#trends) | [ismar2026-explorer](https://github.com/gisbi-kim/ismar2026-explorer) |
 | MFI 2026 | [Paper Explorer](https://gisbi-kim.github.io/mfi2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/mfi2026-explorer/#trends) | [mfi2026-explorer](https://github.com/gisbi-kim/mfi2026-explorer) |
@@ -54,6 +58,7 @@ ICRA and IROS counts come from official conference emails for contributed submis
 | --- | ---: | ---: | ---: |
 | [ACCV 2026, programme p. 6](https://accv2026.org/wp-content/uploads/2026/12/accv2026_program.pdf#page=6) | 1,308 | 373 | 28.5% |
 | [3DV 2026, programme p. 1](https://drive.google.com/file/d/1z37ck0ZAmVwLq_UjKsci9spdEv_yJ6gp/view) | 404 | 177 | 43.8% |
+| [RoboSoft 2026, contributed papers, digest p. 3](https://www.robosoft2026.org/wp-content/uploads/2026/04/RoboSoft_2026_Digest_V1.8_o.pdf#page=3) | 251 | 140 | 55.8% |
 | ICRA 2026 | 4,947 | 1,882 | 38.04% |
 | [SIGGRAPH Asia 2026 Technical Papers, TOG editorial](https://doi.org/10.1145/3842938) | 1,315 | 322 | 24.5% |
 | IROS 2026 | 4,348 | 1,585 | 36% |
