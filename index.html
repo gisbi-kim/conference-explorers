@@ -190,6 +190,35 @@ a { color: inherit; text-decoration: none; }
   transform: translateY(-1px);
   box-shadow: 0 6px 18px rgba(18, 97, 203, 0.28);
 }
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+  margin-left: 6px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(237, 241, 250, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: inset 0 1px 2px rgba(27, 34, 60, 0.06);
+}
+.lang-btn {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font: 700 12px/1.2 var(--font);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+.lang-btn:hover { color: var(--accent); }
+.lang-btn[aria-pressed="true"] {
+  background: #fff;
+  color: var(--aprl-brand-ink);
+  box-shadow: 0 2px 6px rgba(32, 62, 104, 0.14);
+}
 
 /* ---- Main Layout ---- */
 .wrap {
@@ -610,9 +639,11 @@ a.acceptance-note:hover { color: var(--accent); text-decoration-color: var(--acc
   .hero { grid-template-columns: 1fr; gap: 22px; }
   .summary { grid-template-columns: repeat(4, 1fr); }
   .aprl .links a { padding: 7px 10px; font-size: 13px; }
+  .lang-btn { padding: 5px 8px; font-size: 11.5px; }
 }
 @media (min-width: 641px) and (max-width: 740px) {
   .aprl .mainline, .aprl .links { flex-wrap: wrap; }
+  .lang-switch { margin-left: 0; }
   .toolbar { flex-wrap: wrap; }
 }
 @media (max-width: 640px) {
@@ -620,9 +651,12 @@ a.acceptance-note:hover { color: var(--accent); text-decoration-color: var(--acc
   .aprl .strip, .aprl .mainline { padding-left: 14px; padding-right: 14px; gap: 10px; }
   .aprl .strip a:not(.dgist):not(.keep-mobile) { display: none; }
   .aprl .mainline { flex-wrap: wrap; gap: 10px; }
+  .aprl .lockup { order: 0; }
   .aprl .lockup img { width: 34px; height: 34px; border-radius: 9px; }
   .aprl strong { font-size: 18px; }
-  .aprl .links { width: 100%; justify-content: flex-start; flex-wrap: wrap; gap: 4px; }
+  .lang-switch { order: 1; margin-left: 0; }
+  .lang-btn { padding: 5px 9px; font-size: 11.5px; }
+  .aprl .links { order: 2; width: 100%; justify-content: flex-start; flex-wrap: wrap; gap: 4px; }
   .aprl .links a { font-size: 12.5px; padding: 6px 11px; }
   .aprl .links a.nav-cta { margin-left: 0; }
   .hero { padding: 20px 18px; border-radius: 20px; }
@@ -646,14 +680,28 @@ a.acceptance-note:hover { color: var(--accent); text-decoration-color: var(--acc
   *, *::before, *::after { transition: none !important; }
 }
 </style>
-<link rel="stylesheet" href="eda/eda.css?v=20261227f">
+<link rel="stylesheet" href="eda/eda.css?v=20261227g">
 <script>
-if (new URLSearchParams(location.search).get("view") === "eda" || location.hash === "#eda") {
-  document.documentElement.classList.add("eda-mode");
-  document.title = "학회 통계 · EDA — APRL DGIST";
-}
+(function () {
+  var q = new URLSearchParams(location.search);
+  var raw = q.get("lang");
+  var saved = null;
+  try { saved = localStorage.getItem("aprl-ce-lang"); } catch (e) {}
+  var lang = (raw === "ko" || raw === "en") ? raw : ((saved === "ko" || saved === "en") ? saved : "en");
+  window.__APRL_INIT_LANG = lang;
+  document.documentElement.lang = lang;
+  document.documentElement.dataset.lang = lang;
+  var isEda = q.get("view") === "eda" || location.hash === "#eda";
+  if (isEda) {
+    document.documentElement.classList.add("eda-mode");
+    document.title = lang === "ko" ? "학회 통계 · EDA — APRL DGIST" : "Conference Statistics · EDA — APRL DGIST";
+  } else {
+    document.title = lang === "ko" ? "학회 논문 탐색기 — APRL DGIST" : "Conference Explorers — APRL DGIST";
+  }
+})();
 </script>
-<script defer src="eda/eda.js?v=20261227f"></script>
+<script defer src="eda/i18n.js?v=20261227g"></script>
+<script defer src="eda/eda.js?v=20261227g"></script>
 </head>
 <body>
 <header class="aprl">
@@ -666,50 +714,54 @@ if (new URLSearchParams(location.search).get("view") === "eda" || location.hash 
   <div class="mainline">
     <a class="lockup" href="./">
       <span class="logo-frame"><img src="aprl/avatar.png" alt=""></span>
-      <span><strong>APRL</strong><small>Conference Explorers</small></span>
+      <span><strong>APRL</strong><small data-i18n="brandSub">Conference Explorers</small></span>
     </a>
     <nav class="links" aria-label="Primary">
-      <a href="#explorers" id="list-link" aria-current="page">Explorers</a>
-      <a href="?view=eda" id="eda-link" lang="ko"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M3 13V9M8 13V3M13 13V6"/></svg>통계 · EDA</a>
+      <a href="#explorers" id="list-link" aria-current="page" data-i18n="navExplorers">Explorers</a>
+      <a href="?view=eda" id="eda-link"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M3 13V9M8 13V3M13 13V6"/></svg><span class="nav-label" data-i18n="navEda">Stats · EDA</span></a>
       <a href="https://gisbi-kim.github.io/robopaper-atlas/" target="_blank" rel="noopener">RoboPaper Atlas ↗</a>
       <a href="https://github.com/gisbi-kim/conference-explorers" target="_blank" rel="noopener">GitHub ↗</a>
-      <a class="nav-cta" href="https://gisbi-kim.github.io/conference-timeline/" target="_blank" rel="noopener noreferrer">Conference Timeline ↗</a>
+      <a class="nav-cta" href="https://gisbi-kim.github.io/conference-timeline/" target="_blank" rel="noopener noreferrer" data-i18n="navTimeline">Conference Timeline ↗</a>
     </nav>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button type="button" class="lang-btn" data-set-lang="en" aria-pressed="true">EN</button>
+      <button type="button" class="lang-btn" data-set-lang="ko" aria-pressed="false" lang="ko">한국어</button>
+    </div>
   </div>
 </header>
 <main class="wrap">
-  <section id="eda" lang="ko" aria-label="학회 통계">
-    <p class="loading">학회별 통계를 불러오는 중입니다…</p>
+  <section id="eda" aria-label="Conference Statistics">
+    <p class="loading" data-i18n="edaLoading">Loading conference statistics…</p>
   </section>
   <section class="hero">
     <div>
-      <div class="hero-eyebrow">APRL Research Launchpad · 2025–2026</div>
-      <h1>Conference paper <span class="spectrum">explorers</span> in one place.</h1>
-      <p class="lede">Browse 2026 conferences and ICCV 2025 across robotics, computer vision, AI, navigation and related fields. Compare paper counts and research topics in the statistics tab.</p>
+      <div class="hero-eyebrow" data-i18n="heroEyebrow">APRL Research Launchpad · 2025–2026</div>
+      <h1 data-i18n-html="heroTitle">Conference paper <span class="spectrum">explorers</span> in one place.</h1>
+      <p class="lede" data-i18n="heroLede">Browse 2026 conferences and ICCV 2025 across robotics, computer vision, AI, navigation and related fields. Compare paper counts and research topics in the statistics tab.</p>
       <div class="venue-line">ICRA · IROS · CoRL · NeurIPS · RSS · CVPR · ECCV · WACV · ICROS · ICLR · ICML · IFAC · iSpaRo · SSRR · ICCAS · RiTA · WAFR · UR · Humanoids · ITSC · BMVC · IV · HRI · ACCV · 3DV · SIGGRAPH Asia · ISPRS · ISRR · MFI · ISMAR · ROBIO · RoboSoft · OCEANS Sanya · IEEE CASE · OCEANS Monterey · AAAI · AIM · IEEE VR · AAMAS · ION GNSS+ · ICCV 2025</div>
     </div>
     <div class="summary">
-      <div class="stat"><div class="n">41</div><div class="l">Conference Entries</div></div>
-      <div class="stat"><div class="n">2</div><div class="l">Conference Years</div></div>
-      <a class="stat stats-entry" href="?view=eda" lang="ko"><div class="n">EDA ↗</div><div class="l">학회별 통계</div></a>
-      <div class="stat"><div class="n">Open</div><div class="l">Public Repos</div></div>
+      <div class="stat"><div class="n">41</div><div class="l" data-i18n="statEntries">Conference Entries</div></div>
+      <div class="stat"><div class="n">2</div><div class="l" data-i18n="statYears">Conference Years</div></div>
+      <a class="stat stats-entry" href="?view=eda"><div class="n">EDA ↗</div><div class="l" data-i18n="statStats">Conference Stats</div></a>
+      <div class="stat"><div class="n" data-i18n="statOpenVal">Open</div><div class="l" data-i18n="statOpen">Public Repos</div></div>
     </div>
   </section>
 
   <div class="toolbar" id="explorers" aria-label="Conference filter and sorting">
     <div class="scope-tabs" role="tablist" aria-label="Conference scope">
-      <button type="button" class="scope-tab" role="tab" data-scope="all" aria-selected="true">All <span class="tab-count" data-count="all">41</span></button>
-      <button type="button" class="scope-tab" role="tab" data-scope="international" aria-selected="false">International <span class="tab-count" data-count="international">40</span></button>
-      <button type="button" class="scope-tab" role="tab" data-scope="domestic" aria-selected="false">Domestic (KR) <span class="tab-count" data-count="domestic">1</span></button>
+      <button type="button" class="scope-tab" role="tab" data-scope="all" aria-selected="true"><span class="tab-label" data-i18n="scopeAll">All</span> <span class="tab-count" data-count="all">41</span></button>
+      <button type="button" class="scope-tab" role="tab" data-scope="international" aria-selected="false"><span class="tab-label" data-i18n="scopeIntl">International</span> <span class="tab-count" data-count="international">40</span></button>
+      <button type="button" class="scope-tab" role="tab" data-scope="domestic" aria-selected="false"><span class="tab-label" data-i18n="scopeDom">Domestic (KR)</span> <span class="tab-count" data-count="domestic">1</span></button>
     </div>
     <div class="toolbar-right">
       <select id="directory-year" aria-label="Conference year">
-        <option value="">All years</option>
+        <option value="" data-i18n="allYears">All years</option>
       </select>
-      <span class="sort-label">Sort</span>
+      <span class="sort-label" data-i18n="sortLabel">Sort</span>
       <div class="sort-controls" role="group" aria-label="Sort explorers">
-        <button type="button" class="sort-btn active" data-sort="date" aria-pressed="true">Time</button>
-        <button type="button" class="sort-btn" data-sort="alpha" aria-pressed="false">Alphabetical</button>
+        <button type="button" class="sort-btn active" data-sort="date" aria-pressed="true" data-i18n="sortTime">Time</button>
+        <button type="button" class="sort-btn" data-sort="alpha" aria-pressed="false" data-i18n="sortAlpha">Alphabetical</button>
       </div>
     </div>
   </div>
@@ -1455,22 +1507,171 @@ if (new URLSearchParams(location.search).get("view") === "eda" || location.hash 
     </article>
   </section>
   <footer class="site-footer">
-    <p class="note">This index is intentionally lightweight: most explorers are independently hosted static sites; CoRL, NeurIPS, iSpaRo, SSRR, ICCAS and WACV explorers are included here. Upcoming venues are listed as they are prepared.</p>
+    <p class="note" data-i18n="footerNote">This index is intentionally lightweight: most explorers are independently hosted static sites; CoRL, NeurIPS, iSpaRo, SSRR, ICCAS and WACV explorers are included here. Upcoming venues are listed as they are prepared.</p>
     <div class="meta-links">
       <span>APRL · DGIST</span>
-      <a href="https://team-aprl.github.io/" target="_blank" rel="noopener">APRL Homepage ↗</a>
+      <a href="https://team-aprl.github.io/" target="_blank" rel="noopener" data-i18n="footerHome">APRL Homepage ↗</a>
       <a href="https://gisbi-kim.github.io/robopaper-atlas/" target="_blank" rel="noopener">RoboPaper Atlas ↗</a>
       <a href="https://github.com/gisbi-kim/conference-explorers" target="_blank" rel="noopener">github.com/gisbi-kim/conference-explorers ↗</a>
     </div>
   </footer>
 </main>
 <script>
+const LANG_KEY = 'aprl-ce-lang';
+const CHROME_I18N = {
+  en: {
+    titleDir: 'Conference Explorers — APRL DGIST',
+    titleEda: 'Conference Statistics · EDA — APRL DGIST',
+    brandSub: 'Conference Explorers',
+    navExplorers: 'Explorers',
+    navEda: 'Stats · EDA',
+    navTimeline: 'Conference Timeline ↗',
+    edaAria: 'Conference Statistics',
+    edaLoading: 'Loading conference statistics…',
+    heroEyebrow: 'APRL Research Launchpad · 2025–2026',
+    heroTitle: 'Conference paper <span class="spectrum">explorers</span> in one place.',
+    heroLede: 'Browse 2026 conferences and ICCV 2025 across robotics, computer vision, AI, navigation and related fields. Compare paper counts and research topics in the statistics tab.',
+    statEntries: 'Conference Entries',
+    statYears: 'Conference Years',
+    statStats: 'Conference Stats',
+    statOpenVal: 'Open',
+    statOpen: 'Public Repos',
+    scopeAll: 'All',
+    scopeIntl: 'International',
+    scopeDom: 'Domestic (KR)',
+    allYears: 'All years',
+    yearAria: 'Conference year',
+    yearOption: y => y,
+    sortLabel: 'Sort',
+    sortTime: 'Time',
+    sortAlpha: 'Alphabetical',
+    footerNote: 'This index is intentionally lightweight: most explorers are independently hosted static sites; CoRL, NeurIPS, iSpaRo, SSRR, ICCAS and WACV explorers are included here. Upcoming venues are listed as they are prepared.',
+    footerHome: 'APRL Homepage ↗'
+  },
+  ko: {
+    titleDir: '학회 논문 탐색기 — APRL DGIST',
+    titleEda: '학회 통계 · EDA — APRL DGIST',
+    brandSub: '학회 논문 탐색기',
+    navExplorers: '학회 목록',
+    navEda: '통계 · EDA',
+    navTimeline: '학회 일정표 ↗',
+    edaAria: '학회 통계',
+    edaLoading: '학회별 통계를 불러오는 중입니다…',
+    heroEyebrow: 'APRL 리서치 런치패드 · 2025–2026',
+    heroTitle: '주요 학회 논문 <span class="spectrum">탐색기</span>를 한곳에.',
+    heroLede: '로보틱스·컴퓨터 비전·AI·항법 분야의 2026년 학회와 ICCV 2025를 한곳에서 둘러보세요. 통계 탭에서 논문 수와 연구 주제를 비교할 수 있습니다.',
+    statEntries: '수록 학회',
+    statYears: '수록 연도',
+    statStats: '학회별 통계',
+    statOpenVal: '공개',
+    statOpen: 'GitHub 저장소',
+    scopeAll: '전체',
+    scopeIntl: '국제 학회',
+    scopeDom: '국내 학회',
+    allYears: '전체 연도',
+    yearAria: '개최 연도',
+    yearOption: y => y + '년',
+    sortLabel: '정렬',
+    sortTime: '시간순',
+    sortAlpha: '이름순',
+    footerNote: '이 색인은 가볍게 유지됩니다. 대부분의 탐색기는 별도의 정적 사이트로 운영되며, CoRL·NeurIPS·iSpaRo·SSRR·ICCAS·WACV 탐색기가 이 저장소에 포함됩니다.',
+    footerHome: 'APRL 홈페이지 ↗'
+  }
+};
+
+let currentLang = (window.__APRL_INIT_LANG === 'ko' || window.__APRL_INIT_LANG === 'en') ? window.__APRL_INIT_LANG : 'en';
+const langButtons = [...document.querySelectorAll('.lang-btn')];
+const lockupLink = document.querySelector('.aprl .lockup');
+const yearPicker = document.getElementById('directory-year');
+const edaSection = document.getElementById('eda');
+const listLink = document.getElementById('list-link');
+
+function syncNavLangLinks() {
+  const isEda = document.documentElement.classList.contains('eda-mode');
+  const qsYear = new URLSearchParams(location.search).get('year') || '';
+  const dirYear = yearPicker ? yearPicker.value : '';
+  const targetYear = isEda ? qsYear : dirYear;
+
+  const edaUrl = new URL('?view=eda', location.href);
+  if (targetYear) edaUrl.searchParams.set('year', targetYear);
+  else edaUrl.searchParams.delete('year');
+  if (currentLang === 'ko') edaUrl.searchParams.set('lang', 'ko');
+  else edaUrl.searchParams.delete('lang');
+  document.querySelectorAll('#eda-link, .stats-entry').forEach(a => { a.href = edaUrl.href; });
+
+  if (lockupLink) {
+    const home = new URL('./', location.href);
+    if (currentLang === 'ko') home.searchParams.set('lang', 'ko');
+    lockupLink.href = home.href;
+  }
+  if (listLink && isEda) {
+    const listUrl = new URL('./', location.href);
+    if (targetYear) listUrl.searchParams.set('year', targetYear);
+    if (currentLang === 'ko') listUrl.searchParams.set('lang', 'ko');
+    listUrl.hash = 'explorers';
+    listLink.href = listUrl.href;
+  } else if (listLink) {
+    listLink.href = '#explorers';
+  }
+}
+
+function applyChrome() {
+  const t = CHROME_I18N[currentLang];
+  const isEda = document.documentElement.classList.contains('eda-mode');
+  document.documentElement.lang = currentLang;
+  document.documentElement.dataset.lang = currentLang;
+  document.title = isEda ? t.titleEda : t.titleDir;
+  langButtons.forEach(btn => btn.setAttribute('aria-pressed', btn.dataset.setLang === currentLang ? 'true' : 'false'));
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.dataset.i18n;
+    if (key in t) el.textContent = t[key];
+  });
+  document.querySelectorAll('[data-i18n-html]').forEach(el => {
+    const key = el.dataset.i18nHtml;
+    if (key in t) el.innerHTML = t[key];
+  });
+  if (edaSection) edaSection.setAttribute('aria-label', t.edaAria);
+  if (yearPicker) {
+    yearPicker.setAttribute('aria-label', t.yearAria);
+    [...yearPicker.options].forEach(opt => {
+      if (opt.value) opt.textContent = t.yearOption(opt.value);
+    });
+  }
+  syncNavLangLinks();
+}
+
+function setLang(next, opts = {}) {
+  if (next !== 'en' && next !== 'ko') return;
+  const changed = next !== currentLang;
+  currentLang = next;
+  if (opts.persist !== false) {
+    try { localStorage.setItem(LANG_KEY, next); } catch (e) {}
+  }
+  if (opts.updateUrl !== false) {
+    const u = new URL(location.href);
+    if (next === 'ko') u.searchParams.set('lang', 'ko');
+    else u.searchParams.delete('lang');
+    if (u.href !== location.href) history.replaceState(history.state, '', u);
+  }
+  applyChrome();
+  if (changed && opts.dispatch !== false) {
+    window.dispatchEvent(new CustomEvent('aprl:langchange', { detail: { lang: next } }));
+  }
+}
+
+window.APRL_LANG = {
+  get: () => currentLang,
+  set: setLang,
+  applyChrome
+};
+
+langButtons.forEach(btn => btn.addEventListener('click', () => setLang(btn.dataset.setLang)));
+
 const scopeTabs = [...document.querySelectorAll('.scope-tab')];
 const sortButtons = [...document.querySelectorAll('.sort-btn')];
 const grid = document.querySelector('.grid');
 const cards = [...document.querySelectorAll('.card[data-title][data-date]')];
 
-const yearPicker = document.getElementById('directory-year');
 const years = [...new Set(cards.map(card => card.dataset.date.slice(0, 4)))].sort().reverse();
 years.forEach(year => yearPicker.add(new Option(year, year)));
 const inYear = card => !yearPicker.value || card.dataset.date.startsWith(yearPicker.value + '-');
@@ -1483,9 +1684,7 @@ function updateScopeCounts() {
     tab.querySelector('[data-count]').textContent = String(n);
     tab.disabled = n === 0;
   }
-  const eda = new URL('?view=eda', location.href);
-  if (yearPicker.value) eda.searchParams.set('year', yearPicker.value);
-  document.querySelectorAll('#eda-link, .stats-entry').forEach(a => a.href = eda.href);
+  syncNavLangLinks();
 }
 
 let activeScope = 'all';
@@ -1518,6 +1717,8 @@ function setScope(scope, updateUrl = false) {
     else u.searchParams.delete('year');
     if (scope === 'all') u.searchParams.delete('scope');
     else u.searchParams.set('scope', scope);
+    if (currentLang === 'ko') u.searchParams.set('lang', 'ko');
+    else u.searchParams.delete('lang');
     if (u.href !== location.href) history.pushState(history.state, '', u);
   }
   applyView();
@@ -1538,7 +1739,13 @@ sortButtons.forEach(button => button.addEventListener('click', () => setSort(but
 
 function restoreDirectory() {
   const query = new URL(location.href).searchParams;
+  const qLang = query.get('lang');
+  if (qLang === 'ko' || qLang === 'en') {
+    currentLang = qLang;
+    try { localStorage.setItem(LANG_KEY, qLang); } catch (e) {}
+  }
   yearPicker.value = years.includes(query.get('year')) ? query.get('year') : '';
+  applyChrome();
   updateScopeCounts();
   setScope(query.get('scope') || 'all');
 }
@@ -1550,6 +1757,8 @@ if (!document.documentElement.classList.contains('eda-mode')) {
   restoreDirectory();
   window.addEventListener('popstate', restoreDirectory);
   window.addEventListener('pageshow', restoreDirectory);
+} else {
+  applyChrome();
 }
 </script>
 </body>
