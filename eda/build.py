@@ -19,6 +19,7 @@ HUB = "https://gisbi-kim.github.io/conference-explorers/"
 README = "https://github.com/gisbi-kim/conference-explorers#official-2026-acceptance-statistics"
 # Rows before title deduplication. Require manual reconciliation on upstream changes.
 COVERAGE = {
+    "ACCV": ("vision", 373, "본회의 구두·포스터 발표 409건을 논문 번호 기준으로 373편으로 묶었습니다. 구두 36편은 포스터도 발표했습니다."),
     "ICRA": ("robotics", 2964, "일반 투고 채택 외에 다른 발표와 Late-Breaking 항목도 포함합니다."),
     "IROS": ("robotics", 1933, "프로그램 전체를 수록해 일반 투고 채택 수와 범위가 다릅니다."),
     "RSS": ("robotics", 210, "공개 채택 논문 목록입니다."),
@@ -45,6 +46,7 @@ COVERAGE = {
 }
 # Denominators are venue-specific. Never infer acceptances from scheduled appearances.
 OFFICIAL = {
+    "ACCV": [1308, 373, "11월 18일 기준", "https://accv2026.org/wp-content/uploads/2026/12/accv2026_program.pdf#page=6"],
     "WACV": [2550, 832, "두 차수 유효 투고", "https://media.eventhosts.cc/Conferences/WACV2026/wacv_2026_program_v18_Digital.pdf#page=4"],
     "ECCV": [10473, 2834, "출판사 논문집 기준", "https://link.springer.com/book/10.1007/978-3-032-37132-4"],
     "ICRA": [4947, 1882, "일반 투고", README],
@@ -169,7 +171,7 @@ def main():
     with ThreadPoolExecutor(5) as pool:
         venues = list(pool.map(build, sorted(items)))
     print([(v["id"], v["rows"], v["count"]) for v in venues])
-    assert sum(v["count"] for v in venues) == 38842
+    assert sum(v["count"] for v in venues) == 39215
     titles = {v["id"]: v.pop("titles") for v in venues}
     for path, data in [("summary.json", {"asOf": args.date, "venues": venues}), ("titles.json", titles)]:
         (HERE / path).write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n",

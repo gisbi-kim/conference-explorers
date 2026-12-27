@@ -6,12 +6,13 @@ Live index:
 
 This repository collects links to the public 2026 conference explorer sites.
 
-The [통계 · EDA tab](https://gisbi-kim.github.io/conference-explorers/?view=eda) compares 23 venues. Search 38,842 paper and presentation titles, inspect the records behind each research topic and export a filtered CSV. See the [data dictionary, coverage notes and refresh instructions](eda/README.md).
+The [통계 · EDA tab](https://gisbi-kim.github.io/conference-explorers/?view=eda) compares 24 venues. Search 39,215 paper and presentation titles, inspect the records behind each research topic and export a filtered CSV. See the [data dictionary, coverage notes and refresh instructions](eda/README.md).
 
 ## Explorers
 
 | Conference | Explorer | Repository |
 |---|---|---|
+| ACCV 2026 | [Paper Explorer](https://gisbi-kim.github.io/accv2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/accv2026-explorer/#trends) | [accv2026-explorer](https://github.com/gisbi-kim/accv2026-explorer) |
 | NeurIPS 2026 | [Paper Explorer](neurips2026/) · [Card View](neurips2026/card.html) | Included in this repository |
 | HRI 2026 | [Programme Explorer](https://gisbi-kim.github.io/hri2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/hri2026-explorer/#trends) | [hri2026-explorer](https://github.com/gisbi-kim/hri2026-explorer) |
 | IV 2026 | [Paper Explorer](https://gisbi-kim.github.io/iv2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/iv2026-explorer/#trends) | [iv2026-explorer](https://github.com/gisbi-kim/iv2026-explorer) |
@@ -42,6 +43,7 @@ ICRA and IROS counts come from official conference emails for contributed submis
 
 | Conference | Submissions | Accepted | Acceptance rate |
 | --- | ---: | ---: | ---: |
+| [ACCV 2026, programme p. 6](https://accv2026.org/wp-content/uploads/2026/12/accv2026_program.pdf#page=6) | 1,308 | 373 | 28.5% |
 | ICRA 2026 | 4,947 | 1,882 | 38.04% |
 | IROS 2026 | 4,348 | 1,585 | 36% |
 | [CoRL 2026](https://x.com/corl_conf/status/2095971635593404733) | 2,094 active | 687 | 32.8% |
