@@ -19,6 +19,8 @@ HUB = "https://gisbi-kim.github.io/conference-explorers/"
 README = "https://github.com/gisbi-kim/conference-explorers#official-2026-acceptance-statistics"
 # Rows before title deduplication. Require manual reconciliation on upstream changes.
 COVERAGE = {
+    "ION GNSS+": ("mobility", 262, "본 논문집 1–3,647쪽의 262편입니다. 현장 발표 예정 190편, 예비 발표 34편, 온디맨드 38편입니다."),
+    "AAMAS": ("ml", 647, "정규 연구 논문 338편과 확장 초록 185편을 포함한 647건입니다. 제목이 같은 정규 논문과 박사과정 발표는 제목 통계에서 하나로 합치고 저자 수 통계에서는 제외했습니다."),
     "IEEE VR": ("graphics", 247, "통합 심사 채택 228편은 TVCG 특집호 160편과 학회 논문집 68편입니다. 별도 저널 발표 19편을 합쳐 247편을 수록했습니다."),
     "AAAI": ("ml", 4417, "본 트랙 4,149편, AI Alignment 106편, AI for Social Impact 162편입니다. 부대행사와 시니어 발표는 제외했습니다."),
     "AIM": ("control", 440, "83개 세션의 발표 442건 중 두 차례 발표한 2편을 한 번씩 셌습니다. 저널 발표 20편을 포함합니다."),
@@ -160,7 +162,13 @@ def build(item):
             raise ValueError(f"{name}: title requires review")
         key = title.casefold()
         if key in unique and unique[key][1] != size:
-            raise ValueError(f"{name}: inconsistent repeated title")
+            # A full paper and a doctoral consortium contribution share a title.
+            # Both are searchable. There is no single byline for the title.
+            if (name == "AAMAS" and key == "an algebraic structuring of epistemic states for bdi agents in uncertain environments"
+                    and {size, unique[key][1]} == {1, 3}):
+                unique[key][1] = None
+            else:
+                raise ValueError(f"{name}: inconsistent repeated title")
         entry = unique.setdefault(key, [title, size, set()])
         entry[2].update(clean(a) for a in labels if usable(a))
     titles = [t for t, _, _ in unique.values()]
@@ -189,7 +197,7 @@ def main():
     with ThreadPoolExecutor(5) as pool:
         venues = list(pool.map(build, sorted(items)))
     print([(v["id"], v["rows"], v["count"]) for v in venues])
-    assert sum(v["count"] for v in venues) == 48259
+    assert sum(v["count"] for v in venues) == 49167
     titles = {v["id"]: v.pop("titles") for v in venues}
     for path, data in [("summary.json", {"asOf": args.date, "venues": venues}), ("titles.json", titles)]:
         (HERE / path).write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n",

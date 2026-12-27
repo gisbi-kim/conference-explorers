@@ -6,7 +6,7 @@ Live index:
 
 This repository collects links to the public 2026 conference explorer sites.
 
-The [통계 · EDA tab](https://gisbi-kim.github.io/conference-explorers/?view=eda) compares 38 venues. Search 48,259 paper and presentation titles, inspect the records behind each research topic and export a filtered CSV. See the [data dictionary, coverage notes and refresh instructions](eda/README.md).
+The [통계 · EDA tab](https://gisbi-kim.github.io/conference-explorers/?view=eda) compares 40 venues. Search 49,167 paper and presentation titles, inspect the records behind each research topic and export a filtered CSV. See the [data dictionary, coverage notes and refresh instructions](eda/README.md).
 
 Use **학회 직접 선택** to combine venues from different fields in one comparison. Try [seven robotics, vision, graphics and spatial research conferences](https://gisbi-kim.github.io/conference-explorers/?view=eda&venues=3DV,ACCV,ISMAR,ISPRS,ISRR,MFI,SIGGRAPH+Asia&family=space) or [compare SLAM across HRI, WAFR, Humanoids, UR, BMVC, ITSC and IV](https://gisbi-kim.github.io/conference-explorers/?view=eda&venues=HRI,WAFR,Humanoids,UR,BMVC,ITSC,IV&topic=SLAM).
 
@@ -14,6 +14,8 @@ Use **학회 직접 선택** to combine venues from different fields in one comp
 
 | Conference | Explorer | Repository |
 |---|---|---|
+| ION GNSS+ 2026 | [Paper Explorer](https://gisbi-kim.github.io/iongnss2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/iongnss2026-explorer/#trends) | [iongnss2026-explorer](https://github.com/gisbi-kim/iongnss2026-explorer) |
+| AAMAS 2026 | [Paper Explorer](https://gisbi-kim.github.io/aamas2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/aamas2026-explorer/#trends) | [aamas2026-explorer](https://github.com/gisbi-kim/aamas2026-explorer) |
 | IEEE VR 2026 | [Paper Explorer](https://gisbi-kim.github.io/ieeevr2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/ieeevr2026-explorer/#trends) | [ieeevr2026-explorer](https://github.com/gisbi-kim/ieeevr2026-explorer) |
 | AIM 2026 | [Paper Explorer](https://gisbi-kim.github.io/aim2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/aim2026-explorer/#trends) | [aim2026-explorer](https://github.com/gisbi-kim/aim2026-explorer) |
 | AAAI 2026 | [Paper Explorer](https://gisbi-kim.github.io/aaai2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/aaai2026-explorer/#trends) | [aaai2026-explorer](https://github.com/gisbi-kim/aaai2026-explorer) |
