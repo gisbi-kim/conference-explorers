@@ -19,6 +19,8 @@ HUB = "https://gisbi-kim.github.io/conference-explorers/"
 README = "https://github.com/gisbi-kim/conference-explorers#official-2026-acceptance-statistics"
 # Rows before title deduplication. Require manual reconciliation on upstream changes.
 COVERAGE = {
+    "AAAI": ("ml", 4417, "본 트랙 4,149편, AI Alignment 106편, AI for Social Impact 162편입니다. 부대행사와 시니어 발표는 제외했습니다."),
+    "AIM": ("control", 440, "83개 세션의 발표 442건 중 두 차례 발표한 2편을 한 번씩 셌습니다. 저널 발표 20편을 포함합니다."),
     "OCEANS Monterey": ("mobility", 391, "구두 발표 222편, 일반 포스터 147편, 학생 포스터 22편입니다. 이틀간 발표한 학생 포스터는 한 번만 셌습니다."),
     "OCEANS Sanya": ("mobility", 466, "구두 발표 411편과 포스터 55편입니다. 출판 저자 명단을 확인한 452편만 저자 수 통계에 포함합니다."),
     "RoboSoft": ("robotics", 350, "일반 논문 140편, 이관 논문 18편, 확장 초록 192편입니다. 구두 발표와 전시를 겸한 168건은 한 번만 셌습니다."),
@@ -185,7 +187,7 @@ def main():
     with ThreadPoolExecutor(5) as pool:
         venues = list(pool.map(build, sorted(items)))
     print([(v["id"], v["rows"], v["count"]) for v in venues])
-    assert sum(v["count"] for v in venues) == 43155
+    assert sum(v["count"] for v in venues) == 48012
     titles = {v["id"]: v.pop("titles") for v in venues}
     for path, data in [("summary.json", {"asOf": args.date, "venues": venues}), ("titles.json", titles)]:
         (HERE / path).write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n",

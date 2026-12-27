@@ -6,7 +6,7 @@ Live index:
 
 This repository collects links to the public 2026 conference explorer sites.
 
-The [통계 · EDA tab](https://gisbi-kim.github.io/conference-explorers/?view=eda) compares 35 venues. Search 43,155 paper and presentation titles, inspect the records behind each research topic and export a filtered CSV. See the [data dictionary, coverage notes and refresh instructions](eda/README.md).
+The [통계 · EDA tab](https://gisbi-kim.github.io/conference-explorers/?view=eda) compares 37 venues. Search 48,012 paper and presentation titles, inspect the records behind each research topic and export a filtered CSV. See the [data dictionary, coverage notes and refresh instructions](eda/README.md).
 
 Use **학회 직접 선택** to combine venues from different fields in one comparison. Try [seven robotics, vision, graphics and spatial research conferences](https://gisbi-kim.github.io/conference-explorers/?view=eda&venues=3DV,ACCV,ISMAR,ISPRS,ISRR,MFI,SIGGRAPH+Asia&family=space) or [compare SLAM across HRI, WAFR, Humanoids, UR, BMVC, ITSC and IV](https://gisbi-kim.github.io/conference-explorers/?view=eda&venues=HRI,WAFR,Humanoids,UR,BMVC,ITSC,IV&topic=SLAM).
 
@@ -14,6 +14,8 @@ Use **학회 직접 선택** to combine venues from different fields in one comp
 
 | Conference | Explorer | Repository |
 |---|---|---|
+| AIM 2026 | [Paper Explorer](https://gisbi-kim.github.io/aim2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/aim2026-explorer/#trends) | [aim2026-explorer](https://github.com/gisbi-kim/aim2026-explorer) |
+| AAAI 2026 | [Paper Explorer](https://gisbi-kim.github.io/aaai2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/aaai2026-explorer/#trends) | [aaai2026-explorer](https://github.com/gisbi-kim/aaai2026-explorer) |
 | OCEANS Monterey 2026 | [Paper Explorer](https://gisbi-kim.github.io/oceans-monterey2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/oceans-monterey2026-explorer/#trends) | [oceans-monterey2026-explorer](https://github.com/gisbi-kim/oceans-monterey2026-explorer) |
 | IEEE CASE 2026 | [Paper Explorer](https://gisbi-kim.github.io/case2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/case2026-explorer/#trends) | [case2026-explorer](https://github.com/gisbi-kim/case2026-explorer) |
 | OCEANS Sanya 2026 | [Paper Explorer](https://gisbi-kim.github.io/oceans-sanya2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/oceans-sanya2026-explorer/#trends) | [oceans-sanya2026-explorer](https://github.com/gisbi-kim/oceans-sanya2026-explorer) |
