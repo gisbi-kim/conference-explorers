@@ -6,7 +6,7 @@ Live index:
 
 This repository collects links to the public 2026 conference explorer sites.
 
-The [통계 · EDA tab](https://gisbi-kim.github.io/conference-explorers/?view=eda) compares 30 venues. Search 40,968 paper and presentation titles, inspect the records behind each research topic and export a filtered CSV. See the [data dictionary, coverage notes and refresh instructions](eda/README.md).
+The [통계 · EDA tab](https://gisbi-kim.github.io/conference-explorers/?view=eda) compares 31 venues. Search 41,424 paper and presentation titles, inspect the records behind each research topic and export a filtered CSV. See the [data dictionary, coverage notes and refresh instructions](eda/README.md).
 
 Use **학회 직접 선택** to combine venues from different fields in one comparison. Try [seven robotics, vision, graphics and spatial research conferences](https://gisbi-kim.github.io/conference-explorers/?view=eda&venues=3DV,ACCV,ISMAR,ISPRS,ISRR,MFI,SIGGRAPH+Asia&family=space) or [compare SLAM across HRI, WAFR, Humanoids, UR, BMVC, ITSC and IV](https://gisbi-kim.github.io/conference-explorers/?view=eda&venues=HRI,WAFR,Humanoids,UR,BMVC,ITSC,IV&topic=SLAM).
 
@@ -14,6 +14,7 @@ Use **학회 직접 선택** to combine venues from different fields in one comp
 
 | Conference | Explorer | Repository |
 |---|---|---|
+| ROBIO 2026 | [Paper Explorer](https://gisbi-kim.github.io/robio2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/robio2026-explorer/#trends) | [robio2026-explorer](https://github.com/gisbi-kim/robio2026-explorer) |
 | ISMAR 2026 | [Paper Explorer](https://gisbi-kim.github.io/ismar2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/ismar2026-explorer/#trends) | [ismar2026-explorer](https://github.com/gisbi-kim/ismar2026-explorer) |
 | MFI 2026 | [Paper Explorer](https://gisbi-kim.github.io/mfi2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/mfi2026-explorer/#trends) | [mfi2026-explorer](https://github.com/gisbi-kim/mfi2026-explorer) |
 | ISRR 2026 | [Paper Explorer](https://gisbi-kim.github.io/isrr2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/isrr2026-explorer/#trends) | [isrr2026-explorer](https://github.com/gisbi-kim/isrr2026-explorer) |

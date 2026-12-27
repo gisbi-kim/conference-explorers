@@ -19,6 +19,7 @@ HUB = "https://gisbi-kim.github.io/conference-explorers/"
 README = "https://github.com/gisbi-kim/conference-explorers#official-2026-acceptance-statistics"
 # Rows before title deduplication. Require manual reconciliation on upstream changes.
 COVERAGE = {
+    "ROBIO": ("robotics", 456, "포스터 316편과 구두 발표 140편입니다. 수상 세션 발표 20편은 구두 발표에 포함됩니다."),
     "ISMAR": ("graphics", 216, "학회 논문집 78편과 TVCG 특집호 120편, 그 외 TVCG 발표 18편입니다. 워크숍·포스터는 제외했습니다."),
     "MFI": ("control", 53, "공식 프로그램의 논문 발표 53편입니다. 튜토리얼과 기조 강연은 제외했습니다."),
     "ISRR": ("robotics", 47, "본회의 논문 세션 9개의 발표 47편입니다."),
@@ -179,7 +180,7 @@ def main():
     with ThreadPoolExecutor(5) as pool:
         venues = list(pool.map(build, sorted(items)))
     print([(v["id"], v["rows"], v["count"]) for v in venues])
-    assert sum(v["count"] for v in venues) == 40968
+    assert sum(v["count"] for v in venues) == 41424
     titles = {v["id"]: v.pop("titles") for v in venues}
     for path, data in [("summary.json", {"asOf": args.date, "venues": venues}), ("titles.json", titles)]:
         (HERE / path).write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n",
