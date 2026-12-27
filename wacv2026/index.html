@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WACV 2026 Paper Explorer · APRL DGIST</title>
+  <meta name="description" content="Browse 831 WACV 2026 papers by abstract, author, institution and session. Find all 85 oral talks, poster boards and publication links.">
+  <link rel="icon" href="../aprl/avatar.png">
+  <link rel="stylesheet" href="../aprl/brand-theme.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400..800&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+<header class="aprl">
+  <nav aria-label="Site navigation">
+    <a href="../" class="home"><img src="../aprl/avatar.png" alt="" width="36" height="36">APRL <span>Conference Explorers</span></a>
+    <a href="https://wacv.thecvf.com/Conferences/2026" target="_blank" rel="noopener">WACV website ↗</a>
+  </nav>
+</header>
+<main>
+  <section class="hero">
+    <svg viewBox="0 0 510 200" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+      <defs>
+        <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffc353"/><stop offset="1" stop-color="#ff7347"/></linearGradient>
+        <linearGradient id="ridge"><stop stop-color="#8daceb"/><stop offset="1" stop-color="#565fa7"/></linearGradient>
+        <path id="cactus" d="M0 0v-65m0 40q-17 0-17-11v-12M0-16q15 0 15-10v-12" fill="none" stroke="#354a8a" stroke-width="7" stroke-linecap="round"/>
+      </defs>
+      <circle cx="337" cy="94" r="64" fill="url(#sun)"/>
+      <path d="M152 70h134m-60 7h55m110 12h91m-112 7h58" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+      <path d="M0 200l150-86 20 3 31-20 40 29 51-21 65 25 36-25 20 1 70-56 27 25v125" fill="#f5b197"/>
+      <path d="M0 200l138-52 31-5 59-33 23 2 65 35 50 7 65-33 27-4 52-33v116" fill="#bb99b0"/>
+      <path d="M0 200l165-43 36 4 61-23 56 16 56-27 38 1 46-29 52 35v66" fill="url(#ridge)"/>
+      <path d="M75 200q121-31 196-22t142-19q53-18 97-14v55" fill="#354a8a"/>
+      <use href="#cactus" transform="translate(438 157) scale(1.34)"/>
+      <use href="#cactus" transform="translate(377 177) scale(.55)"/>
+      <use href="#cactus" transform="translate(230 183) scale(.48)"/>
+    </svg>
+    <div class="overline">Tucson, Arizona &nbsp; / &nbsp; March 6–10, 2026</div>
+    <h1><span>WACV 2026</span> Paper Explorer</h1>
+    <p>IEEE/CVF Winter Conference on Applications of Computer Vision</p>
+    <div class="stats"><span><b>831</b> papers</span><span><b>85</b> oral talks</span><span><b>24</b> sessions</span></div>
+  </section>
+
+  <section class="filters" aria-label="Find papers">
+    <div class="search">
+      <input type="search" id="query" aria-label="Search papers" placeholder="Title, abstract, author or institution…" autocomplete="off">
+      <select id="session" aria-label="Session"><option value="">All sessions</option></select>
+    </div>
+    <div class="row">
+      <div id="modes" class="group">
+        <button data-mode="all" aria-pressed="true">All papers</button>
+        <button data-mode="oral" aria-pressed="false">Oral</button>
+        <button data-mode="saved" aria-pressed="false">★ Saved <span id="savedCount">0</span></button>
+      </div>
+      <button id="reset">Reset</button>
+      <button id="csv" disabled>Export CSV ↓</button>
+    </div>
+    <button id="facet" hidden></button>
+    <p id="notice" role="status" hidden></p>
+  </section>
+  <div class="layout">
+    <section id="results" aria-label="Papers">
+      <div class="row"><h2 id="total" aria-live="polite">Loading papers…</h2>
+        <select id="sort" aria-label="Sort papers"><option value="title">Title A–Z</option><option value="time">Presentation time</option></select>
+      </div>
+      <div id="list"></div>
+      <button id="more" hidden>Show more papers</button>
+    </section>
+    <aside>
+      <h2>In these results</h2>
+      <div class="group" id="rankBy">
+        <button data-rank="1" aria-pressed="true">Institutions</button>
+        <button data-rank="0" aria-pressed="false">Authors</button>
+      </div>
+      <div id="ranks"></div>
+      <p>Top 10 by paper count. Select a name to filter. Labels follow the programme and may include variants or shared names.</p>
+    </aside>
+  </div>
+  <noscript>Enable JavaScript to search or visit the <a href="https://wacv.thecvf.com/virtual/2026/papers.html">official paper list</a>.</noscript>
+</main>
+<footer class="site-footer">
+  <p>APRL · DGIST &nbsp; / &nbsp; <a href="../">All conferences</a> · <a href="https://wacv.thecvf.com/virtual/2026/papers.html">Official programme ↗</a> · <a href="https://github.com/gisbi-kim/conference-explorers/tree/master/wacv2026">Data &amp; methods ↗</a></p>
+  <p>Programme snapshot · 27 December 2026. Each oral paper also has a poster. Times are local to Tucson (MST). Saved papers stay in this browser.</p>
+</footer>
+</body>
+</html>

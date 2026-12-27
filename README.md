@@ -21,6 +21,7 @@ This repository collects links to the public 2026 conference explorer sites.
 | RSS 2026 | https://gisbi-kim.github.io/rss2026_explorer/ | https://github.com/gisbi-kim/rss2026_explorer |
 | IFAC 2026 | https://gisbi-kim.github.io/ifac2026-explorer/ | https://github.com/gisbi-kim/ifac2026-explorer |
 | CVPR 2026 | https://gisbi-kim.github.io/cvpr2026-explorer/ | https://github.com/gisbi-kim/cvpr2026-explorer |
+| WACV 2026 | [Paper Explorer](wacv2026/) · [Oral papers](wacv2026/#oral) | Included in this repository |
 | ICROS 2026 | https://gisbi-kim.github.io/icros2026-explorer/ | https://github.com/gisbi-kim/icros2026-explorer |
 | ICLR 2026 | https://gisbi-kim.github.io/iclr2026-explorer/ | https://github.com/gisbi-kim/iclr2026-explorer |
 | ICML 2026 | https://gisbi-kim.github.io/icml2026-explorer/ | https://github.com/gisbi-kim/icml2026-explorer |
@@ -41,6 +42,10 @@ These figures cover contributed paper submissions, as reported in the official c
 ECCV 2026 and RSS 2026 publish accepted-paper lists (2,865 and 210 papers respectively), but no official submission totals or acceptance rates were found.
 
 The site is a static `index.html` hosted with GitHub Pages. When adding new conferences or updating the landing page, follow the APRL design and single-row card layout guidelines in [`AGENTS.md`](AGENTS.md).
+
+## WACV 2026 programme
+
+The [WACV explorer](wacv2026/) indexes 831 main-conference papers with abstracts and publication DOIs. All 85 oral presentations also have posters. Search by title, abstract, author or institution, filter by session, save papers locally and export results as CSV. See the [data sources and rebuild guide](wacv2026/README.md).
 
 ## RiTA 2026 programme
 

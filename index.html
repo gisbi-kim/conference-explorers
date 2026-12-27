@@ -593,6 +593,10 @@ a.acceptance-note:hover { color: var(--accent); text-decoration-color: var(--acc
   .summary { grid-template-columns: repeat(4, 1fr); }
   .aprl .links a { padding: 7px 10px; font-size: 13px; }
 }
+@media (min-width: 641px) and (max-width: 740px) {
+  .aprl .mainline, .aprl .links { flex-wrap: wrap; }
+  .toolbar { flex-wrap: wrap; }
+}
 @media (max-width: 640px) {
   .wrap { padding: 18px 14px 48px; }
   .aprl .strip, .aprl .mainline { padding-left: 14px; padding-right: 14px; gap: 10px; }
@@ -614,6 +618,10 @@ a.acceptance-note:hover { color: var(--accent); text-decoration-color: var(--acc
   .title { font-size: 18px; }
   .when { white-space: normal; }
   .tags, .actions { flex-wrap: wrap; }
+}
+@media (max-width: 370px) {
+  .scope-tab { padding-inline: 4px; font-size: 11.5px; gap: 3px; }
+  .scope-tab .tab-count { padding-inline: 4px; min-width: 17px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -648,10 +656,10 @@ a.acceptance-note:hover { color: var(--accent); text-decoration-color: var(--acc
       <div class="hero-eyebrow">APRL Research Launchpad · 2026</div>
       <h1>Conference paper <span class="spectrum">explorers</span> in one place.</h1>
       <p class="lede">A compact launchpad for the 2026 paper explorer sites: robotics, robot learning, computer vision, Korean robotics, control systems, and machine learning venues.</p>
-      <div class="venue-line">ICRA · IROS · CoRL · NeurIPS · RSS · CVPR · ECCV · ICROS · ICLR · ICML · IFAC · iSpaRo · SSRR · ICCAS · RiTA</div>
+      <div class="venue-line">ICRA · IROS · CoRL · NeurIPS · RSS · CVPR · ECCV · WACV · ICROS · ICLR · ICML · IFAC · iSpaRo · SSRR · ICCAS · RiTA</div>
     </div>
     <div class="summary">
-      <div class="stat"><div class="n">15</div><div class="l">Conference Entries</div></div>
+      <div class="stat"><div class="n">16</div><div class="l">Conference Entries</div></div>
       <div class="stat"><div class="n">2026</div><div class="l">Conference Year</div></div>
       <div class="stat"><div class="n">Static</div><div class="l">GitHub Pages</div></div>
       <div class="stat"><div class="n">Open</div><div class="l">Public Repos</div></div>
@@ -660,8 +668,8 @@ a.acceptance-note:hover { color: var(--accent); text-decoration-color: var(--acc
 
   <div class="toolbar" id="explorers" aria-label="Conference filter and sorting">
     <div class="scope-tabs" role="tablist" aria-label="Conference scope">
-      <button type="button" class="scope-tab" role="tab" data-scope="all" aria-selected="true">All <span class="tab-count" data-count="all">15</span></button>
-      <button type="button" class="scope-tab" role="tab" data-scope="international" aria-selected="false">International <span class="tab-count" data-count="international">14</span></button>
+      <button type="button" class="scope-tab" role="tab" data-scope="all" aria-selected="true">All <span class="tab-count" data-count="all">16</span></button>
+      <button type="button" class="scope-tab" role="tab" data-scope="international" aria-selected="false">International <span class="tab-count" data-count="international">15</span></button>
       <button type="button" class="scope-tab" role="tab" data-scope="domestic" aria-selected="false">Domestic (KR) <span class="tab-count" data-count="domestic">1</span></button>
     </div>
     <div class="toolbar-right">
@@ -933,9 +941,34 @@ a.acceptance-note:hover { color: var(--accent); text-decoration-color: var(--acc
         </div>
       </div>
     </article>
+    <article class="card" data-scope="international" data-title="WACV 2026 Paper Explorer" data-date="2026-03-06">
+      <div class="card-head">
+        <div class="mark cvpr">WACV</div>
+        <div>
+          <div class="title">WACV 2026 Paper Explorer</div>
+          <div class="acceptance" aria-label="WACV 2026 programme counts">
+            <div class="acceptance-stat"><strong>831</strong>Unique papers</div>
+            <div class="acceptance-stat"><strong>85</strong>Oral talks</div>
+            <div class="acceptance-stat"><strong>24</strong>Sessions</div>
+            <a class="acceptance-note" href="https://wacv.thecvf.com/virtual/2026/papers.html">Programme · Orals counted once ↗</a>
+          </div>
+        </div>
+      </div>
+      <div class="card-side">
+        <div class="when">March 6–10, 2026 · Tucson, Arizona</div>
+        <div class="tags">
+          <span class="tag">Computer Vision</span><span class="tag">Authors &amp; institutions</span><span class="tag">Sessions</span>
+        </div>
+        <div class="actions">
+          <a class="btn primary" href="wacv2026/">Open Explorer</a>
+          <a class="btn" href="wacv2026/#oral">Oral Papers</a>
+          <a class="btn" href="https://wacv.thecvf.com/Conferences/2026" target="_blank" rel="noopener">Conference Website</a>
+        </div>
+      </div>
+    </article>
   </section>
   <footer class="site-footer">
-    <p class="note">This index is intentionally lightweight: most explorers are independently hosted static sites; CoRL, NeurIPS, iSpaRo, SSRR and ICCAS explorers are included here. Upcoming venues are listed as they are prepared.</p>
+    <p class="note">This index is intentionally lightweight: most explorers are independently hosted static sites; CoRL, NeurIPS, iSpaRo, SSRR, ICCAS and WACV explorers are included here. Upcoming venues are listed as they are prepared.</p>
     <div class="meta-links">
       <span>APRL · DGIST</span>
       <a href="https://team-aprl.github.io/" target="_blank" rel="noopener">APRL Homepage ↗</a>
