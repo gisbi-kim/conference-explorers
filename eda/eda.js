@@ -53,7 +53,7 @@
     ["ai", "에이전트", /\b(?:agents?|agentic|multi agent)\b|에이전트|다중\s?에이전트/, /\b(?:contrast|chemical|therapeutic|cleaning|anesthetic|anticoagulant|blocking|infectious)\s+agents?\b/],
     ["ai", "강화학습", /\b(?:reinforcement learning|rl|rlhf|rlvr|grpo|ppo|dpo|marl|q learning|actor critic|bandits?)\b|강화\s?학습/, null],
     ["ai", "확산·Flow", /\b(?:diffusion models?|diffusion polic(?:y|ies)|diffusion transformer|latent diffusion|masked diffusion|discrete diffusion|score based|flow matching|rectified flow|diffuser|denoising diffusion|ddpm|ddim)\b|\bdiffusion\b(?!.*(?:\bmri\b|\btensor\b|\breaction\b|\bheat\b|\bthermal\b|\bmolecular\b|\banisotropic\b|\bchemical\b|\bopinion\b))|확산\s?모델/, /\b(?:diffusion mri|diffusion tensor|reaction diffusion|heat diffusion|thermal diffusion|opinion diffusion|anisotropic diffusion|molecular diffusion)\b/],
-    ["ai", "정렬·안전·해석", /\b(?:alignment|safety|safe\b|red teaming|jailbreak|hallucinat(?:ion|ions|ing)|interpretability|mechanistic|explainab(?:le|ility)|unlearning|watermark|privacy|differential privacy|adversarial|backdoor|fairness|guardrails?)\b|안전|설명\s?가능|해석\s?가능|프라이버시/, /\b(?:road|traffic|driving|collision|vehicle|pedestrian|control barrier|cbf)\s+safety\b/],
+    ["ai", "AI 정렬·안전·해석", /\b(?:alignment|safety|safe\b|red teaming|jailbreak|hallucinat(?:ion|ions|ing)|interpretability|mechanistic|explainab(?:le|ility)|unlearning|watermark|privacy|differential privacy|adversarial|backdoor|fairness|guardrails?)\b|안전|설명\s?가능|해석\s?가능|프라이버시/, /\b(?:road|traffic|driving|collision|vehicle|pedestrian|control barrier|cbf)\s+safety\b/],
     ["ai", "효율·적응", /\b(?:fine tun(?:e|ing|ed)|post training|lora|low rank|quantiz(?:ation|ed|ing)|pruning|distill(?:ation|ed|ing)|test time|training free|zero shot|few shot|in context|kv cache|token compression|speculative decoding|rag|retrieval augmented)\b|경량화|증류|양자화|파인튜닝/, null],
 
     // 비전·생성·과학 (8)
@@ -100,6 +100,7 @@
   const topicMap = new Map(topics.map((t, idx) => [t[1], {idx, family: t[0], label: t[1], pos: t[2], neg: t[3]}]));
   const topicLabels = topics.map(t => t[1]);
   const TOPIC_ALIASES = {
+    "정렬·안전·해석": "AI 정렬·안전·해석",
     "SLAM": "SLAM·위치추정",
     "LiDAR": "LiDAR·포인트클라우드",
     "위치 추정": "SLAM·위치추정",
@@ -200,7 +201,7 @@
 
   const jumpTo = location.hash.slice(1);
   const BATCH_SIZE = 100;
-  let titleData, snapshot, chosen, ranked, selected, currentList, currentVenue, currentIsCross = false, renderedCount = 0, filterTimer;
+  let titleData, semanticData = null, snapshot, chosen, ranked, selected, currentList, currentVenue, currentIsCross = false, renderedCount = 0, filterTimer;
   const titleKeys = new Map();
   const hits = new Map();
   const venueCovered = new Map();
@@ -262,19 +263,37 @@
       const cov = new Uint8Array(v.count);
       const counts = new Int32Array(topics.length);
       allTotal += v.count;
-      for (let ti = 0; ti < topics.length; ti++) {
-        const [, label, pos, neg] = topics[ti];
-        const arr = [];
-        for (let i = 0; i < keys.length; i++) {
-          const s = keys[i];
-          if (pos.test(s) && (!neg || !neg.test(s))) {
-            arr.push(i);
-            cov[i] = Math.min(255, cov[i] + 1);
+      const semRows = semanticData?.venues?.[v.id];
+      if (semRows && semRows.length === v.count) {
+        const arrs = Array.from({length: topics.length}, () => []);
+        for (let i = 0; i < semRows.length; i++) {
+          const list = semRows[i];
+          cov[i] = Math.min(255, list.length);
+          for (let k = 0; k < list.length; k++) {
+            const tid = list[k];
+            if (tid >= 0 && tid < topics.length) arrs[tid].push(i);
           }
         }
-        hits.set(v.id + "/" + label, arr);
-        counts[ti] = arr.length;
-        globalTopicTotals[ti] += arr.length;
+        for (let ti = 0; ti < topics.length; ti++) {
+          hits.set(v.id + "/" + topics[ti][1], arrs[ti]);
+          counts[ti] = arrs[ti].length;
+          globalTopicTotals[ti] += arrs[ti].length;
+        }
+      } else {
+        for (let ti = 0; ti < topics.length; ti++) {
+          const [, label, pos, neg] = topics[ti];
+          const arr = [];
+          for (let i = 0; i < keys.length; i++) {
+            const s = keys[i];
+            if (pos.test(s) && (!neg || !neg.test(s))) {
+              arr.push(i);
+              cov[i] = Math.min(255, cov[i] + 1);
+            }
+          }
+          hits.set(v.id + "/" + label, arr);
+          counts[ti] = arr.length;
+          globalTopicTotals[ti] += arr.length;
+        }
       }
       venueCovered.set(v.id, cov);
       venueTopicCounts.set(v.id, counts);
@@ -590,29 +609,14 @@
         <div class="ed-flex between ed-topic-head">
           <div>
             <h2>제목에서 살펴본 연구 주제</h2>
-            <p class="hint ed-tight-hint">5개 분야 · 40개 주제어와 오탐 제외 규칙으로 전체 제목을 분류합니다. 특화도(Lift), 주제 융합, 학회별 특징 구문까지 비교하세요.</p>
+            <p class="hint ed-tight-hint"><b>Qwen3-Embedding-0.6B</b> 임베딩 기반 의미 분류(5개 분야 · 40개 주제, 논문당 최대 3개)입니다. 키워드 단순 매칭 대신 다중 프로토타입 유사도와 동음이의어 대조 제외를 적용합니다.</p>
           </div>
           <div class="ed-seg" role="tablist" aria-label="연구 주제 분석 보기">${menu("subview", subviews)}</div>
         </div>
         <div id="ed-topic-summary" class="ed-topic-summary"></div>
-        <div id="ed-subview-body"><p>제목별 주제어를 집계하고 있습니다…</p></div>
-        <details id="ed-taxonomy-details"><summary>주제어(40개)와 계산 방법</summary>
-          <div class="ed-method-notes">
-            <p><b>① 40개 주제어 + 오탐 제외 규칙</b> · 한 제목이 여러 주제에 동시에 포함될 수 있습니다. 대소문자를 구분하지 않고 하이픈·슬래시는 공백으로 바꿉니다. <code>AR</code>(Autoregressive)·<code>VR</code>(Video Restoration)·<code>tamper localization</code>·<code>image manipulation</code>·<code>subspace navigation</code> 등 타 분야 동음이의어 오탐을 줄이기 위해 제외 정규식(Exclude)을 함께 적용했습니다.</p>
-            <p><b>② 특화도 (Lift)</b> · <code>(학회 내 주제 비중) ÷ (기준 전체 주제 비중)</code>입니다. 선택 학회가 2곳 이상이면 선택 학회 전체 평균을, 1곳이면 전체 ${snapshot.venues.length}개 학회 평균을 기준으로 삼습니다. 1.0×는 평균, 2.0× 이상은 해당 학회에 강하게 집중된 주제입니다. 표본이 3건 미만이면 색 강도를 낮춰 과장을 줄입니다.</p>
-            <p><b>③ 주제 융합 (Co-occurrence)</b> · 같은 제목에 두 주제가 함께 등장한 횟수입니다. 결합 강도(Lift)는 <code>동시 출현 수 ÷ (독립 가정 기대값)</code>으로 계산하며, 최소 건수 기준을 넘는 조합을 우선 표시합니다.</p>
-            <p><b>④ 자동 추출 특징 구문 &amp; 유사 학회</b> · 정해진 사전과 별개로 각 학회 제목에서 2단어 구문을 추출하고, 나머지 ${snapshot.venues.length - 1}개 학회 대비 <b>평활화 로그-오즈 Z점수</b>(Smoothed Log-Odds)로 고유 구문을 찾습니다. 유사 학회는 40개 주제 비중 벡터의 <b>코사인 유사도</b>로 계산합니다.</p>
-          </div>
-          <div class="ed-taxonomy-list">
-            ${familyOrder.map(fk => `
-              <div class="ed-tax-group">
-                <h3>${swatch(fk === "ai" ? "ml" : fk === "robot" ? "robotics" : fk === "space" ? "geospatial" : fk)}${safe(topicFamilies[fk])}</h3>
-                ${topics.filter(t => t[0] === fk).map(([, label, pos, neg]) => `
-                  <p><b>${safe(label)}</b> <code>${safe(pos.source)}</code>${neg ? `<span class="ed-neg-tag">제외</span> <code class="ed-neg-code">${safe(neg.source)}</code>` : ""}</p>
-                `).join("")}
-              </div>
-            `).join("")}
-          </div>
+        <div id="ed-subview-body"><p>제목별 의미 주제를 불러오는 중…</p></div>
+        <details id="ed-taxonomy-details"><summary>주제 분류(40개)와 계산 방법</summary>
+          <div id="ed-taxonomy-body"></div>
         </details>
       </section>
       <div class="ed-pair">
@@ -1232,7 +1236,7 @@
       const idx = [];
       for (let i = 0; i < cov.length; i++) if (cov[i] === 0) idx.push(i);
       const titles = idx.map(i => titleData[id][i]);
-      showModal(`${venueLabel(id)} · 미분류 제목 · ${fmt(idx.length)}건`, `<p>40개 주제어 중 어느 주제에도 매칭되지 않은 제목입니다. (${fmt(v.count)}건 중 ${pct(idx.length, v.count)})</p>${links}`, titles, `${id}-${editions.get(id)}-unclassified`);
+      showModal(`${venueLabel(id)} · 미분류 제목 · ${fmt(idx.length)}건`, `<p>40개 의미 주제 중 임계값 이상으로 분류되지 않은 제목입니다. (${fmt(v.count)}건 중 ${pct(idx.length, v.count)})</p>${links}`, titles, `${id}-${editions.get(id)}-unclassified`);
       return;
     }
 
@@ -1525,8 +1529,35 @@
     });
   }
 
-  async function getJSON(name) {
-    const r = await fetch("eda/" + name + ".json?v=20261227-41");
+  function renderTaxonomyDetails() {
+    const semDesc = new Map((semanticData?.topics || []).map(t => [t.label, t.desc]));
+    const usingSem = !!semanticData?.venues && snapshot.venues.some(v => semanticData.venues[v.id]?.length === v.count);
+    const modelName = semanticData?.model || "Qwen/Qwen3-Embedding-0.6B";
+    html("ed-taxonomy-body", `
+      <div class="ed-method-notes">
+        <p><b>① 의미 임베딩 분류 (${safe(usingSem ? modelName : "정규식 대체")})</b> · 단순 키워드 일치 대신 각 논문 제목을 1,024차원 의미 벡터로 임베딩하고, 주제별 <b>다중 프로토타입</b>(긍정 정의)과의 최대 코사인 유사도를 계산합니다. <code>Contrastive/Spatial Alignment</code>나 <code>Control Barrier Functions</code>가 <code>AI 정렬·안전·해석</code>에 섞이거나, <code>AR</code>(Autoregressive)·<code>Multi-Head Attention</code>이 <code>XR·가상환경</code>에 섞이는 동음이의어 오탐을 막기 위해 <b>대조 제외(Negative Confounder)</b> 프로토타입과 하드 거부(Veto)를 함께 적용합니다.</p>
+        <p><b>② 주제별 Z-점수 보정 &amp; 다중 라벨</b> · 주제마다 유사도 분포가 다르므로 전체 코퍼스 기준 Z-점수로 표준화한 뒤, 절대 유사도 하한과 경쟁 마진을 통과한 주제만 <b>논문당 최대 3개</b>까지 부여합니다. 사전 미포함 학회는 정규식 규칙으로 자동 대체합니다.</p>
+        <p><b>③ 특화도 (Lift)</b> · <code>(학회 내 주제 비중) ÷ (기준 전체 주제 비중)</code>입니다. 선택 학회가 2곳 이상이면 선택 학회 전체 평균을, 1곳이면 전체 ${snapshot.venues.length}개 학회 평균을 기준으로 삼습니다. 1.0×는 평균, 2.0× 이상은 해당 학회에 강하게 집중된 주제입니다. 표본이 3건 미만이면 색 강도를 낮춰 과장을 줄입니다.</p>
+        <p><b>④ 주제 융합 · 특징 구문 · 유사 학회</b> · 융합 조합은 같은 제목에 두 의미 주제가 함께 부여된 빈도와 기대값 대비 Lift입니다. 학회별 특징 구문은 나머지 ${snapshot.venues.length - 1}개 학회 대비 <b>평활화 로그-오즈 Z점수</b>로 자동 추출한 2단어 구문이며, 유사 학회는 40개 주제 비중 벡터의 <b>코사인 유사도</b>입니다.</p>
+      </div>
+      <div class="ed-taxonomy-list">
+        ${familyOrder.map(fk => `
+          <div class="ed-tax-group">
+            <h3>${swatch(fk === "ai" ? "ml" : fk === "robot" ? "robotics" : fk === "space" ? "geospatial" : fk)}${safe(topicFamilies[fk])}</h3>
+            ${topics.filter(t => t[0] === fk).map(([, label, pos, neg]) => {
+              const desc = semDesc.get(label);
+              return desc && usingSem
+                ? `<p><b>${safe(label)}</b> · ${safe(desc)}</p>`
+                : `<p><b>${safe(label)}</b> <code>${safe(pos.source)}</code>${neg ? `<span class="ed-neg-tag">제외</span> <code class="ed-neg-code">${safe(neg.source)}</code>` : ""}</p>`;
+            }).join("")}
+          </div>
+        `).join("")}
+      </div>
+    `);
+  }
+
+  async function getJSON(name, ver = "20261227-41") {
+    const r = await fetch("eda/" + name + ".json?v=" + ver);
     if (!r.ok) throw Error(r.status);
     return r.json();
   }
@@ -1542,12 +1573,18 @@
     layout(); wire();
     $("ed-export").disabled = true;
     overview();
-    titleData = await getJSON("titles");
+    const [loadedTitles, loadedTopics] = await Promise.all([
+      getJSON("titles"),
+      getJSON("topics", "20261227-sem1").catch(() => null)
+    ]);
+    titleData = loadedTitles;
+    semanticData = loadedTopics;
     for (const v of snapshot.venues) {
       if (titleData[v.id]?.length !== v.count) throw Error("Data mismatch");
       titleKeys.set(v.id, titleData[v.id].map(norm));
     }
     buildIndex();
+    renderTaxonomyDetails();
     $("ed-export").disabled = false;
     ranking();
     matrix();
