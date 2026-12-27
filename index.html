@@ -628,6 +628,14 @@ a.acceptance-note:hover { color: var(--accent); text-decoration-color: var(--acc
   *, *::before, *::after { transition: none !important; }
 }
 </style>
+<link rel="stylesheet" href="eda/eda.css">
+<script>
+if (new URLSearchParams(location.search).get("view") === "eda" || location.hash === "#eda") {
+  document.documentElement.classList.add("eda-mode");
+  document.title = "2026 학회 통계 · EDA — APRL DGIST";
+}
+</script>
+<script defer src="eda/eda.js"></script>
 </head>
 <body>
 <header class="aprl">
@@ -643,7 +651,8 @@ a.acceptance-note:hover { color: var(--accent); text-decoration-color: var(--acc
       <span><strong>APRL</strong><small>Conference Explorers</small></span>
     </a>
     <nav class="links" aria-label="Primary">
-      <a href="#explorers" aria-current="page">Explorers</a>
+      <a href="#explorers" id="list-link" aria-current="page">Explorers</a>
+      <a href="?view=eda" id="eda-link" lang="ko"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M3 13V9M8 13V3M13 13V6"/></svg>통계 · EDA</a>
       <a href="https://gisbi-kim.github.io/robopaper-atlas/" target="_blank" rel="noopener">RoboPaper Atlas ↗</a>
       <a href="https://github.com/gisbi-kim/conference-explorers" target="_blank" rel="noopener">GitHub ↗</a>
       <a class="nav-cta" href="https://gisbi-kim.github.io/conference-timeline/" target="_blank" rel="noopener noreferrer">Conference Timeline ↗</a>
@@ -651,6 +660,9 @@ a.acceptance-note:hover { color: var(--accent); text-decoration-color: var(--acc
   </div>
 </header>
 <main class="wrap">
+  <section id="eda" lang="ko" aria-label="학회 통계">
+    <p class="loading">학회별 통계를 불러오는 중입니다…</p>
+  </section>
   <section class="hero">
     <div>
       <div class="hero-eyebrow">APRL Research Launchpad · 2026</div>
@@ -661,7 +673,7 @@ a.acceptance-note:hover { color: var(--accent); text-decoration-color: var(--acc
     <div class="summary">
       <div class="stat"><div class="n">23</div><div class="l">Conference Entries</div></div>
       <div class="stat"><div class="n">2026</div><div class="l">Conference Year</div></div>
-      <div class="stat"><div class="n">Static</div><div class="l">GitHub Pages</div></div>
+      <a class="stat stats-entry" href="?view=eda" lang="ko"><div class="n">EDA ↗</div><div class="l">학회별 통계</div></a>
       <div class="stat"><div class="n">Open</div><div class="l">Public Repos</div></div>
     </div>
   </section>
@@ -863,8 +875,10 @@ a.acceptance-note:hover { color: var(--accent); text-decoration-color: var(--acc
         <div>
           <div class="title">ECCV 2026 Paper Explorer</div>
           <div class="acceptance" aria-label="ECCV 2026 public acceptance information">
-            <div class="acceptance-stat"><strong>2,865</strong>Accepted papers listed</div>
-            <a class="acceptance-note" href="https://eccv.ecva.net/Conferences/2026/AcceptedPapers">Official accepted papers list · Submissions/rate not published ↗</a>
+            <div class="acceptance-stat"><strong>2,864</strong>Indexed papers</div>
+            <div class="acceptance-stat"><strong>2,834</strong>Proceedings papers</div>
+            <div class="acceptance-stat rate"><strong>27.1%</strong>Acceptance rate</div>
+            <a class="acceptance-note" href="https://link.springer.com/book/10.1007/978-3-032-37132-4">August explorer snapshot · Springer reports 10,473 submissions ↗</a>
           </div>
         </div>
       </div>
@@ -985,6 +999,7 @@ a.acceptance-note:hover { color: var(--accent); text-decoration-color: var(--acc
         <div class="mark ifac">IFAC</div>
         <div>
           <div class="title">IFAC 2026 Paper Explorer</div>
+          <div class="acceptance"><div class="acceptance-stat"><strong>2,588</strong>Distinct programme titles</div><div class="acceptance-stat"><strong>3,010</strong>Programme entries</div></div>
         </div>
       </div>
       <div class="card-side">
@@ -1054,6 +1069,7 @@ a.acceptance-note:hover { color: var(--accent); text-decoration-color: var(--acc
         <div class="mark icros">ICROS</div>
         <div>
           <div class="title">ICROS 2026 Explorer</div>
+          <div class="acceptance"><div class="acceptance-stat"><strong>578</strong>Indexed papers</div></div>
         </div>
       </div>
       <div class="card-side">

@@ -6,10 +6,13 @@ Live index:
 
 This repository collects links to the public 2026 conference explorer sites.
 
+The [통계 · EDA tab](https://gisbi-kim.github.io/conference-explorers/?view=eda) compares 23 venues. Search 38,842 paper and presentation titles, inspect the records behind each research topic and export a filtered CSV. See the [data dictionary, coverage notes and refresh instructions](eda/README.md).
+
 ## Explorers
 
 | Conference | Explorer | Repository |
 |---|---|---|
+| NeurIPS 2026 | [Paper Explorer](neurips2026/) · [Card View](neurips2026/card.html) | Included in this repository |
 | HRI 2026 | [Programme Explorer](https://gisbi-kim.github.io/hri2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/hri2026-explorer/#trends) | [hri2026-explorer](https://github.com/gisbi-kim/hri2026-explorer) |
 | IV 2026 | [Paper Explorer](https://gisbi-kim.github.io/iv2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/iv2026-explorer/#trends) | [iv2026-explorer](https://github.com/gisbi-kim/iv2026-explorer) |
 | BMVC 2026 | [Paper Explorer](https://gisbi-kim.github.io/bmvc2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/bmvc2026-explorer/#trends) | [bmvc2026-explorer](https://github.com/gisbi-kim/bmvc2026-explorer) |
@@ -35,18 +38,21 @@ This repository collects links to the public 2026 conference explorer sites.
 
 ## Official 2026 acceptance statistics
 
-These figures cover contributed paper submissions, as reported in the official conference emails.
+ICRA and IROS counts come from official conference emails for contributed submissions. Other rows follow the scope of the linked source. The statistics tab calculates the share accepted from these counts and displays one decimal place. The original cards retain the precision of the conference reports.
 
 | Conference | Submissions | Accepted | Acceptance rate |
 | --- | ---: | ---: | ---: |
 | ICRA 2026 | 4,947 | 1,882 | 38.04% |
 | IROS 2026 | 4,348 | 1,585 | 36% |
-| CoRL 2026 | 2,094 active | 687 | 32.8% |
-| ICLR 2026 | 19,525 | 5,355 | 27.4% |
-| ICML 2026 | 24,661 | 6,552 | 26.6% |
-| CVPR 2026 | 16,092 | 4,089 | 25.4% |
+| [CoRL 2026](https://x.com/corl_conf/status/2095971635593404733) | 2,094 active | 687 | 32.8% |
+| [ICLR 2026](https://blog.iclr.cc/2026/03/31/a-retrospective-on-the-iclr-2026-review-process/) | 19,525 | 5,355 | 27.4% |
+| [ICML 2026](https://www.linkedin.com/posts/icmlconf_icml2026-icml2026-activity-7480284281848741888-a9np) | 24,661 | 6,552 | 26.6% |
+| [CVPR 2026](https://cvpr.thecvf.com/Conferences/2026/News/Best_Papers) | 16,092 | 4,089 | 25.4% |
+| [ECCV 2026 proceedings](https://link.springer.com/book/10.1007/978-3-032-37132-4) | 10,473 | 2,834 | 27.1% |
+| [WACV 2026, programme p. 4](https://media.eventhosts.cc/Conferences/WACV2026/wacv_2026_program_v18_Digital.pdf#page=4) | 2,550 | 832 | 32.6% |
+| [NeurIPS 2026 main track](https://blog.neurips.cc/2026/12/04/reflections-on-the-neurips-2026-main-track-review-process/) | 30,709 | 7,899 | 25.7% |
 
-ECCV 2026 and RSS 2026 publish accepted-paper lists (2,865 and 210 papers respectively), but no official submission totals or acceptance rates were found.
+The August ECCV explorer snapshot contains 2,864 titles. The WACV explorer lists 831 papers and the October NeurIPS snapshot lists 6,696 current papers. Programme snapshots and final decisions may cover different dates, tracks and presentation formats. RSS lists 210 accepted papers without a verified submission denominator in this dataset.
 
 The site is a static `index.html` hosted with GitHub Pages. When adding new conferences or updating the landing page, follow the APRL design and single-row card layout guidelines in [`AGENTS.md`](AGENTS.md).
 
