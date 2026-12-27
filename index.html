@@ -349,6 +349,23 @@ h1 {
   align-items: center;
   gap: 10px;
 }
+#directory-year {
+  appearance: auto;
+  min-height: 36px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .9);
+  border: 1px solid var(--line);
+  padding: 6px 9px;
+  color: var(--ink);
+  font: 650 13px var(--font);
+  cursor: pointer;
+}
+#directory-year:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.scope-tab:disabled { opacity: .46; cursor: default; }
+@media (max-width: 850px) {
+  .toolbar-right { flex-wrap: wrap; }
+  .toolbar-right .sort-label { display: none; }
+}
 .sort-controls {
   display: inline-flex;
   gap: 3px;
@@ -629,14 +646,14 @@ a.acceptance-note:hover { color: var(--accent); text-decoration-color: var(--acc
   *, *::before, *::after { transition: none !important; }
 }
 </style>
-<link rel="stylesheet" href="eda/eda.css?v=20261227c">
+<link rel="stylesheet" href="eda/eda.css?v=20261227-years">
 <script>
 if (new URLSearchParams(location.search).get("view") === "eda" || location.hash === "#eda") {
   document.documentElement.classList.add("eda-mode");
-  document.title = "2026 학회 통계 · EDA — APRL DGIST";
+  document.title = "학회 통계 · EDA — APRL DGIST";
 }
 </script>
-<script defer src="eda/eda.js?v=20261227c"></script>
+<script defer src="eda/eda.js?v=20261227-years"></script>
 </head>
 <body>
 <header class="aprl">
@@ -666,14 +683,14 @@ if (new URLSearchParams(location.search).get("view") === "eda" || location.hash 
   </section>
   <section class="hero">
     <div>
-      <div class="hero-eyebrow">APRL Research Launchpad · 2026</div>
+      <div class="hero-eyebrow">APRL Research Launchpad · 2025–2026</div>
       <h1>Conference paper <span class="spectrum">explorers</span> in one place.</h1>
-      <p class="lede">Explore 2026 papers in robotics, control, mobility, computer vision, graphics, remote sensing and machine learning. Compare conferences by topic in the statistics tab.</p>
-      <div class="venue-line">ICRA · IROS · CoRL · NeurIPS · RSS · CVPR · ECCV · WACV · ICROS · ICLR · ICML · IFAC · iSpaRo · SSRR · ICCAS · RiTA · WAFR · UR · Humanoids · ITSC · BMVC · IV · HRI · ACCV · 3DV · SIGGRAPH Asia · ISPRS · ISRR · MFI · ISMAR · ROBIO · RoboSoft · OCEANS Sanya · IEEE CASE · OCEANS Monterey · AAAI · AIM · IEEE VR · AAMAS · ION GNSS+</div>
+      <p class="lede">Browse 2026 conferences and ICCV 2025 across robotics, computer vision, AI, navigation and related fields. Compare paper counts and research topics in the statistics tab.</p>
+      <div class="venue-line">ICRA · IROS · CoRL · NeurIPS · RSS · CVPR · ECCV · WACV · ICROS · ICLR · ICML · IFAC · iSpaRo · SSRR · ICCAS · RiTA · WAFR · UR · Humanoids · ITSC · BMVC · IV · HRI · ACCV · 3DV · SIGGRAPH Asia · ISPRS · ISRR · MFI · ISMAR · ROBIO · RoboSoft · OCEANS Sanya · IEEE CASE · OCEANS Monterey · AAAI · AIM · IEEE VR · AAMAS · ION GNSS+ · ICCV 2025</div>
     </div>
     <div class="summary">
-      <div class="stat"><div class="n">40</div><div class="l">Conference Entries</div></div>
-      <div class="stat"><div class="n">2026</div><div class="l">Conference Year</div></div>
+      <div class="stat"><div class="n">41</div><div class="l">Conference Entries</div></div>
+      <div class="stat"><div class="n">2</div><div class="l">Conference Years</div></div>
       <a class="stat stats-entry" href="?view=eda" lang="ko"><div class="n">EDA ↗</div><div class="l">학회별 통계</div></a>
       <div class="stat"><div class="n">Open</div><div class="l">Public Repos</div></div>
     </div>
@@ -681,11 +698,14 @@ if (new URLSearchParams(location.search).get("view") === "eda" || location.hash 
 
   <div class="toolbar" id="explorers" aria-label="Conference filter and sorting">
     <div class="scope-tabs" role="tablist" aria-label="Conference scope">
-      <button type="button" class="scope-tab" role="tab" data-scope="all" aria-selected="true">All <span class="tab-count" data-count="all">40</span></button>
-      <button type="button" class="scope-tab" role="tab" data-scope="international" aria-selected="false">International <span class="tab-count" data-count="international">39</span></button>
+      <button type="button" class="scope-tab" role="tab" data-scope="all" aria-selected="true">All <span class="tab-count" data-count="all">41</span></button>
+      <button type="button" class="scope-tab" role="tab" data-scope="international" aria-selected="false">International <span class="tab-count" data-count="international">40</span></button>
       <button type="button" class="scope-tab" role="tab" data-scope="domestic" aria-selected="false">Domestic (KR) <span class="tab-count" data-count="domestic">1</span></button>
     </div>
     <div class="toolbar-right">
+      <select id="directory-year" aria-label="Conference year">
+        <option value="">All years</option>
+      </select>
       <span class="sort-label">Sort</span>
       <div class="sort-controls" role="group" aria-label="Sort explorers">
         <button type="button" class="sort-btn active" data-sort="date" aria-pressed="true">Time</button>
@@ -699,6 +719,24 @@ if (new URLSearchParams(location.search).get("view") === "eda" || location.hash 
        keep .tags (2-4 short tags) and .actions (2-4 concise pills, .btn.primary first, no venue name repetition)
        fitting on a single row above 640px; sync hero count & .venue-line. -->
   <section class="grid" aria-label="Conference explorer links">
+    <article class="card" data-scope="international" data-title="ICCV 2025 Paper Explorer" data-date="2025-10-19">
+      <div class="card-head">
+        <div class="mark cvpr">ICCV</div>
+        <div>
+          <div class="title">ICCV 2025 Paper Explorer</div>
+          <div class="acceptance"><div class="acceptance-stat"><strong>2,701</strong>Papers</div><div class="acceptance-stat"><strong>64</strong>Oral</div><div class="acceptance-stat"><strong>263</strong>Highlights</div><span class="acceptance-note">2,701 of 11,239 valid submissions · 24.0% · ICCV 2025</span></div>
+        </div>
+      </div>
+      <div class="card-side">
+        <div class="when">October 19–23, 2025 · Honolulu, USA</div>
+        <div class="tags"><span class="tag">Computer Vision</span><span class="tag">Sessions</span><span class="tag">Search &amp; CSV</span></div>
+        <div class="actions">
+          <a class="btn primary" href="https://gisbi-kim.github.io/iccv2025-explorer/">Open Explorer</a>
+          <a class="btn" href="https://gisbi-kim.github.io/iccv2025-explorer/#trends">Research Trends</a>
+          <a class="btn" href="https://github.com/gisbi-kim/iccv2025-explorer" target="_blank" rel="noopener">Repository</a>
+        </div>
+      </div>
+    </article>
     <article class="card" data-scope="international" data-title="ION GNSS+ 2026 Paper Explorer" data-date="2026-09-14">
       <div class="card-head">
         <div class="mark cvpr siggraph-asia">ION GNSS+</div>
@@ -1432,15 +1470,23 @@ const sortButtons = [...document.querySelectorAll('.sort-btn')];
 const grid = document.querySelector('.grid');
 const cards = [...document.querySelectorAll('.card[data-title][data-date]')];
 
-const counts = {
-  all: cards.length,
-  international: cards.filter(c => (c.dataset.scope || 'international') === 'international').length,
-  domestic: cards.filter(c => c.dataset.scope === 'domestic').length,
-};
-document.querySelectorAll('[data-count]').forEach(el => {
-  const key = el.dataset.count;
-  if (key in counts) el.textContent = String(counts[key]);
-});
+const yearPicker = document.getElementById('directory-year');
+const years = [...new Set(cards.map(card => card.dataset.date.slice(0, 4)))].sort().reverse();
+years.forEach(year => yearPicker.add(new Option(year, year)));
+const inYear = card => !yearPicker.value || card.dataset.date.startsWith(yearPicker.value + '-');
+
+function updateScopeCounts() {
+  const current = cards.filter(inYear);
+  for (const tab of scopeTabs) {
+    const scope = tab.dataset.scope;
+    const n = scope === 'all' ? current.length : current.filter(c => c.dataset.scope === scope).length;
+    tab.querySelector('[data-count]').textContent = String(n);
+    tab.disabled = n === 0;
+  }
+  const eda = new URL('?view=eda', location.href);
+  if (yearPicker.value) eda.searchParams.set('year', yearPicker.value);
+  document.querySelectorAll('#eda-link, .stats-entry').forEach(a => a.href = eda.href);
+}
 
 let activeScope = 'all';
 let activeSort = 'date';
@@ -1455,22 +1501,24 @@ function applyView() {
 
   sorted.forEach(card => {
     const scope = card.dataset.scope || 'international';
-    card.hidden = activeScope !== 'all' && scope !== activeScope;
+    card.hidden = !inYear(card) || (activeScope !== 'all' && scope !== activeScope);
     grid.appendChild(card);
   });
 }
 
 function setScope(scope, updateUrl = false) {
-  if (!['all', 'international', 'domestic'].includes(scope)) scope = 'all';
+  if (!scopeTabs.some(tab => tab.dataset.scope === scope && !tab.disabled)) scope = 'all';
   activeScope = scope;
   scopeTabs.forEach(tab => {
     tab.setAttribute('aria-selected', tab.dataset.scope === scope ? 'true' : 'false');
   });
   if (updateUrl) {
     const u = new URL(location.href);
+    if (yearPicker.value) u.searchParams.set('year', yearPicker.value);
+    else u.searchParams.delete('year');
     if (scope === 'all') u.searchParams.delete('scope');
     else u.searchParams.set('scope', scope);
-    history.replaceState(history.state, '', u);
+    if (u.href !== location.href) history.pushState(history.state, '', u);
   }
   applyView();
 }
@@ -1488,9 +1536,21 @@ function setSort(mode) {
 scopeTabs.forEach(tab => tab.addEventListener('click', () => setScope(tab.dataset.scope, true)));
 sortButtons.forEach(button => button.addEventListener('click', () => setSort(button.dataset.sort)));
 
-const initialScope = new URL(location.href).searchParams.get('scope') || 'all';
-setScope(initialScope, false);
-setSort('date');
+function restoreDirectory() {
+  const query = new URL(location.href).searchParams;
+  yearPicker.value = years.includes(query.get('year')) ? query.get('year') : '';
+  updateScopeCounts();
+  setScope(query.get('scope') || 'all');
+}
+yearPicker.addEventListener('change', () => {
+  updateScopeCounts();
+  setScope(activeScope, true);
+});
+if (!document.documentElement.classList.contains('eda-mode')) {
+  restoreDirectory();
+  window.addEventListener('popstate', restoreDirectory);
+  window.addEventListener('pageshow', restoreDirectory);
+}
 </script>
 </body>
 </html>

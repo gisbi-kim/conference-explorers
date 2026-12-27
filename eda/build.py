@@ -1,4 +1,4 @@
-"""Refresh the title index from public 2026 Explorer payloads. Python 3.10+."""
+"""Refresh the title index from public Explorer metadata. Python 3.10+."""
 import argparse
 import gzip
 import json
@@ -19,6 +19,7 @@ HUB = "https://gisbi-kim.github.io/conference-explorers/"
 README = "https://github.com/gisbi-kim/conference-explorers#official-2026-acceptance-statistics"
 # Rows before title deduplication. Require manual reconciliation on upstream changes.
 COVERAGE = {
+    "ICCV": ("vision", 2701, "2025년 본회의 채택 논문입니다. 구두 발표 64편을 포함한 모든 논문을 포스터 세션별로 한 번만 셌습니다."),
     "ION GNSS+": ("mobility", 262, "본 논문집 1–3,647쪽의 262편입니다. 현장 발표 예정 190편, 예비 발표 34편, 온디맨드 38편입니다."),
     "AAMAS": ("ml", 647, "정규 연구 논문 338편과 확장 초록 185편을 포함한 647건입니다. 제목이 같은 정규 논문과 박사과정 발표는 제목 통계에서 하나로 합치고 저자 수 통계에서는 제외했습니다."),
     "IEEE VR": ("graphics", 247, "통합 심사 채택 228편은 TVCG 특집호 160편과 학회 논문집 68편입니다. 별도 저널 발표 19편을 합쳐 247편을 수록했습니다."),
@@ -62,6 +63,7 @@ COVERAGE = {
 }
 # Denominators are venue-specific. Never infer acceptances from scheduled appearances.
 OFFICIAL = {
+    "ICCV": [11239, 2701, "2025년 유효 투고", "https://media.eventhosts.cc/Conferences/ICCV2025/iccv25_main_program.pdf#page=3"],
     "IEEE VR": [775, 228, "통합 심사 · 일본VR학회 보고서", "https://vrsj.org/report/13562/"],
     "RoboSoft": [251, 140, "일반 투고 논문만 포함", "https://www.robosoft2026.org/wp-content/uploads/2026/04/RoboSoft_2026_Digest_V1.8_o.pdf#page=3"],
     "SIGGRAPH Asia": [1315, 322, "철회 2편 포함 전체 투고", "https://doi.org/10.1145/3842938"],
@@ -197,7 +199,7 @@ def main():
     with ThreadPoolExecutor(5) as pool:
         venues = list(pool.map(build, sorted(items)))
     print([(v["id"], v["rows"], v["count"]) for v in venues])
-    assert sum(v["count"] for v in venues) == 49167
+    assert sum(v["count"] for v in venues) == 51868
     titles = {v["id"]: v.pop("titles") for v in venues}
     for path, data in [("summary.json", {"asOf": args.date, "venues": venues}), ("titles.json", titles)]:
         (HERE / path).write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n",

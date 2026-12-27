@@ -27,6 +27,9 @@ html:not(.eda-mode) #eda,.eda-mode main>.hero,.eda-mode main>.grid,.eda-mode mai
 .ed-controls small{margin-right:7px}
 #eda #ed-export,#eda #ed-save,#eda #ed-apply{color:white;border:0;background:linear-gradient(115deg,#1566c9,#4456c6);padding:9px 17px}
 #eda #ed-export:disabled{opacity:.55}
+#eda #ed-year{width:auto;min-height:36px;border:1px solid var(--ed-line);border-radius:12px;background:#fff;padding:6px 10px;color:var(--ink);font-weight:700;cursor:pointer}
+#eda .ed-filters [hidden],#eda .ed-sim-compare[hidden]{display:none}
+#eda .ed-bar b,#eda .ed-team-row b,#ed-options span{overflow-wrap:anywhere;line-height:1.25}
 #eda .ed-filters{gap:6px;margin-bottom:18px}
 #eda .ed-filters button{border-radius:999px;padding:7px 15px;background:#ffffffb8;color:#475571}
 #eda .ed-filters [aria-pressed=true]{background:var(--aprl-navy);color:white;border-color:var(--aprl-navy)}

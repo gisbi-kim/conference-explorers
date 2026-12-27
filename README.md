@@ -4,9 +4,9 @@ Live index:
 
 - https://gisbi-kim.github.io/conference-explorers/
 
-This repository collects links to the public 2026 conference explorer sites.
+This directory indexes 40 conferences from [2026](https://gisbi-kim.github.io/conference-explorers/?year=2026) and [ICCV 2025](https://gisbi-kim.github.io/conference-explorers/?year=2025). Use the year selector to view one edition year in the directory or in EDA.
 
-The [통계 · EDA tab](https://gisbi-kim.github.io/conference-explorers/?view=eda) compares 40 venues. Search 49,167 paper and presentation titles, inspect the records behind each research topic and export a filtered CSV. See the [data dictionary, coverage notes and refresh instructions](eda/README.md).
+The [통계 · EDA tab](https://gisbi-kim.github.io/conference-explorers/?view=eda) compares 41 venues. Search 51,868 paper and presentation titles, inspect the records behind each research topic and export a filtered CSV. See the [data dictionary, coverage notes and refresh instructions](eda/README.md).
 
 Use **학회 직접 선택** to combine venues from different fields in one comparison. Try [seven robotics, vision, graphics and spatial research conferences](https://gisbi-kim.github.io/conference-explorers/?view=eda&venues=3DV,ACCV,ISMAR,ISPRS,ISRR,MFI,SIGGRAPH+Asia&family=space) or [compare SLAM across HRI, WAFR, Humanoids, UR, BMVC, ITSC and IV](https://gisbi-kim.github.io/conference-explorers/?view=eda&venues=HRI,WAFR,Humanoids,UR,BMVC,ITSC,IV&topic=SLAM).
 
@@ -14,6 +14,7 @@ Use **학회 직접 선택** to combine venues from different fields in one comp
 
 | Conference | Explorer | Repository |
 |---|---|---|
+| ICCV 2025 | [Paper Explorer](https://gisbi-kim.github.io/iccv2025-explorer/) · [Research Trends](https://gisbi-kim.github.io/iccv2025-explorer/#trends) | [iccv2025-explorer](https://github.com/gisbi-kim/iccv2025-explorer) |
 | ION GNSS+ 2026 | [Paper Explorer](https://gisbi-kim.github.io/iongnss2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/iongnss2026-explorer/#trends) | [iongnss2026-explorer](https://github.com/gisbi-kim/iongnss2026-explorer) |
 | AAMAS 2026 | [Paper Explorer](https://gisbi-kim.github.io/aamas2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/aamas2026-explorer/#trends) | [aamas2026-explorer](https://github.com/gisbi-kim/aamas2026-explorer) |
 | IEEE VR 2026 | [Paper Explorer](https://gisbi-kim.github.io/ieeevr2026-explorer/) · [Research Trends](https://gisbi-kim.github.io/ieeevr2026-explorer/#trends) | [ieeevr2026-explorer](https://github.com/gisbi-kim/ieeevr2026-explorer) |
@@ -81,6 +82,12 @@ SIGGRAPH Asia received 1,315 complete submissions. Two were withdrawn before sor
 The August ECCV explorer snapshot contains 2,864 titles. The WACV explorer lists 831 papers and the October NeurIPS snapshot lists 6,696 current papers. Programme snapshots and final decisions may cover different dates, tracks and presentation formats. RSS lists 210 accepted papers without a verified submission denominator in this dataset.
 
 The site is a static `index.html` hosted with GitHub Pages. When adding new conferences or updating the landing page, follow the APRL design and single-row card layout guidelines in [`AGENTS.md`](AGENTS.md).
+
+## Official 2025 acceptance statistics
+
+| Conference | Submissions | Accepted | Acceptance rate |
+|---|---:|---:|---:|
+| [ICCV 2025, main programme p. 3](https://media.eventhosts.cc/Conferences/ICCV2025/iccv25_main_program.pdf#page=3) | 11,239 | 2,701 | 24.0% |
 
 ## WACV 2026 programme
 

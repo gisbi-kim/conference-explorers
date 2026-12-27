@@ -152,6 +152,14 @@
   const pairModes = {count: "동시 출현 건수순", lift: "결합 강도순 (Lift)"};
   const venueSorts = {size: "규모순", cov: "분류율순", lift: "특화 집중도순"};
 
+  let activeYear, years, editions;
+  const venueLabel = id => {
+    const year = editions.get(id);
+    return year && year !== years[0] ? `${id} ${year}` : id;
+  };
+  const rangeText = () => activeYear || [years.at(-1), years[0]].filter((y,i,a) => a.indexOf(y) === i).join("–");
+  const availableFields = () => Object.fromEntries(Object.entries({all: "전체", core: "로봇 주요 4개", ...fields})
+    .filter(([key]) => key === "all" || snapshot.venues.some(v => key === "core" ? core.includes(v.id) : key === v.group)));
   let page, params, field, metric, term, topic, rankBy, subview, family, measure, scaleMode, sortCol, sortDir, pickedMonth, custom, customKws, pairMode;
   let trendFamily = "all", showAllTopics = false, venueSort = "size", venueFilter = "";
 
@@ -161,7 +169,7 @@
     const valid = (key, options, fallback) => options.includes(params.get(key)) ? params.get(key) : fallback;
     const requested = new Set((params.get("venues") || "").split(",").map(s => s.trim().toLowerCase()));
     custom = snapshot.venues.filter(v => requested.has(v.id.toLowerCase())).map(v => v.id);
-    field = custom.length ? "all" : valid("field", ["all", "core", ...Object.keys(fields)], "all");
+    field = custom.length ? "all" : valid("field", Object.keys(availableFields()), "all");
     if (custom.length === snapshot.venues.length) custom = [];
     metric = valid("metric", Object.keys(modes), "titles");
     term = (params.get("q") || "").trim().slice(0, 100);
@@ -220,6 +228,7 @@
 
   const updateURL = () => {
     params.set("view", "eda");
+    if (activeYear) params.set("year", activeYear); else params.delete("year");
     if (custom.length) params.set("venues", custom.join(",")); else params.delete("venues");
     page.hash = ["#ed-accept", "#ed-team", "#ed-matrix"].includes(location.hash) ? location.hash : "";
     if (pickedMonth) params.set("month", pickedMonth); else params.delete("month");
@@ -270,7 +279,7 @@
       venueCovered.set(v.id, cov);
       venueTopicCounts.set(v.id, counts);
     }
-    // 40-topic cosine similarity across all 30 venues
+    // 40-topic cosine similarity within the chosen year range
     const vecs = new Map();
     const norms = new Map();
     for (const v of snapshot.venues) {
@@ -305,6 +314,7 @@
     if (venuePhrases) return;
     venuePhrases = new Map();
     venuePhraseIndices = new Map();
+    if (snapshot.venues.length < 2) return;
     const globalDf = new Map();
     const venueDf = new Map();
     const surfaceForms = new Map();
@@ -532,16 +542,21 @@
   }
 
   function layout() {
-    $("list-link").href = "./";
+    $("list-link").href = activeYear ? `?year=${activeYear}#explorers` : "./#explorers";
     $("list-link").removeAttribute("aria-current");
     $("eda-link").setAttribute("aria-current", "page");
     html("eda", `
       <div class="ed-head">
-        <div><div class="ed-kicker">APRL &nbsp;/&nbsp; CONFERENCE DATA &nbsp;·&nbsp; 2026</div>
+        <div><div class="ed-kicker">APRL &nbsp;/&nbsp; CONFERENCE DATA &nbsp;·&nbsp; ${rangeText()}</div>
         <h1>학회별 <span class="spectrum">논문 통계</span></h1></div>
         <div class="ed-controls"><small>${snapshot.asOf} 기준</small><button id="ed-share">링크 복사</button><button id="ed-export">CSV ↓</button></div>
       </div>
-      <div class="ed-flex ed-filters" aria-label="분야별 필터">${menu("field", {all: "전체", core: "로봇 주요 4개", ...fields})}
+      <div class="ed-flex ed-filters" aria-label="개최 연도와 분야 필터">
+        <select id="ed-year" aria-label="개최 연도">
+          <option value="">전체 연도</option>
+          ${years.map(y => `<option value="${y}" ${y === activeYear ? "selected" : ""}>${y}년</option>`).join("")}
+        </select>
+        ${menu("field", availableFields())}
         <button id="ed-choose" aria-haspopup="dialog" aria-controls="ed-picker">학회 직접 선택 ＋</button>
       </div>
       <div id="ed-kpis" class="ed-kpis" aria-live="polite"></div>
@@ -630,7 +645,7 @@
           <button id="ed-select-all">전체 선택</button><button id="ed-select-none">선택 해제</button>
         </div>
         <div id="ed-options">
-          ${snapshot.venues.map(v => `<label><input type="checkbox" value="${safe(v.id)}"><span>${safe(v.id)}</span><small>${fmt(v.count)}</small></label>`).join("")}
+          ${snapshot.venues.map(v => `<label><input type="checkbox" value="${safe(v.id)}"><span>${safe(venueLabel(v.id))}</span><small>${fmt(v.count)}</small></label>`).join("")}
         </div>
         <div class="ed-flex between"><strong id="ed-picked" role="status"></strong><button id="ed-apply">통계 보기</button></div>
       </dialog>
@@ -646,10 +661,10 @@
     const leading = chosen.slice(0, 3);
     const dg = chosen.filter(v => v.withAff);
     const metrics = [
-      ["선택 학회", fmt(chosen.length), "전체 " + snapshot.venues.length + "개 학회 중"],
+      ["선택 학회", fmt(chosen.length), (activeYear ? activeYear + "년 " : "전체 ") + snapshot.venues.length + "개 학회 중"],
       ["학회별 제목 수 합계", fmt(n), "같은 학회 안에서 중복 제외"],
       ["학회당 중앙값", fmt(median(chosen.map(v => v.count))), "평균 " + fmt(Math.round(n / chosen.length)) + "건"],
-      [chosen.length > 3 ? "규모 상위 3곳 비중" : "가장 큰 학회 비중", pct(chosen.length > 3 ? sum(leading, v => v.count) : chosen[0].count, n), chosen.length > 3 ? leading.map(v => v.id).join(" · ") : chosen[0].id]
+      [chosen.length > 3 ? "규모 상위 3곳 비중" : "가장 큰 학회 비중", pct(chosen.length > 3 ? sum(leading, v => v.count) : chosen[0].count, n), chosen.length > 3 ? leading.map(v => venueLabel(v.id)).join(" · ") : venueLabel(chosen[0].id)]
     ];
     html("ed-kpis", metrics.map(([label, num, sub]) => `<div><span>${label}</span><b>${num}</b><small>${sub}</small></div>`).join(""));
     const groups = Object.entries(fields).map(([g, label]) => {
@@ -665,9 +680,10 @@
     showMonth(pickedMonth || months.indexOf(max) + 1);
     const ratesKnown = chosen.filter(v => v.official).length;
     html("ed-method", `<p><b>${fmt(sum(chosen, v => v.rows))}건</b> 중 같은 학회에서 반복된 제목 ${fmt(sum(chosen, v => v.rows) - n)}건을 한 번씩만 셌습니다. 초청 발표·워크숍·영상도 일부 목록에 포함됩니다.</p>
-      <p>${ratesKnown ? ratesKnown + "곳은 공식 투고 수와 채택 수를 확인했습니다." : "이 범위에서는 공식 투고 수와 채택 수를 함께 확인할 수 없습니다."} 채택률은 두 수치가 모두 있는 경우에만 표시합니다.</p>
+      <p>${ratesKnown ? ratesKnown + "곳은 공개된 투고 수와 채택 수를 확인했습니다." : "이 범위에서는 공개된 투고 수와 채택 수를 함께 확인할 수 없습니다."} 채택률은 두 수치가 모두 있는 경우에만 표시합니다.</p>
       ${dg.length ? `<button data-metric="dgist" class="ed-dgist">DGIST 소속 표기 ${fmt(sum(dg, v => v.dgist.length))}건 보기 →</button>` : "<p>선택한 학회에 공개된 소속 정보가 없습니다.</p>"}`);
     mark("field", custom.length ? "custom" : field);
+    $("ed-choose").hidden = snapshot.venues.length < 2;
     $("ed-choose").setAttribute("aria-pressed", String(!!custom.length));
     $("ed-choose").textContent = custom.length ? "직접 선택 " + custom.length + "곳 · 변경" : "학회 직접 선택 ＋";
     ranking();
@@ -680,7 +696,7 @@
   function showMonth(m) {
     mark("month", String(m));
     html("ed-dates", chosen.filter(v => month(v) === m).sort((a, b) => a.day.localeCompare(b.day)).map(v =>
-      `<a href="${safe(v.explorer)}"><b>${v.day.slice(5).replace("-", "/")}</b> ${v.id} ↗</a>`).join(""));
+      `<a href="${safe(v.explorer)}"><b>${(activeYear ? v.day.slice(5) : v.day).replaceAll("-", "/")}</b> ${v.id} ↗</a>`).join(""));
   }
 
   function matching(v, category = "", query = "") {
@@ -712,7 +728,7 @@
     $("ed-scope").textContent = {
       titles: "학회 안에서 중복을 제거한 논문·발표 제목입니다. 막대를 누르면 목록이 열립니다.",
       rows: "Explorer별 수록 건수입니다. 같은 논문을 여러 세션에서 발표한 경우 중복될 수 있습니다.",
-      official: "투고·채택 수가 확인된 학회만 비교합니다. 막대를 누르면 공식 통계 출처가 열립니다.",
+      official: "투고·채택 수가 확인된 학회만 비교합니다. 막대를 누르면 통계 출처가 열립니다.",
       dgist: "DGIST·대구경북과학기술원·영문 정식 명칭이 소속에 나온 제목입니다. 분모는 소속이 있는 제목 수입니다. iSpaRo는 발표자 기준입니다."
     }[metric];
     ranked = filtered.map(v => {
@@ -729,7 +745,7 @@
       `${fmt(found)} / ${fmt(total)}건 · ${pct(found, total)}` : `${ranked.length}개 학회 · ${fmt(found)}${metric === "official" ? "편" : "건"}`;
     html("ed-bars", !ranked.length ? "<p>이 범위에 공개된 자료가 없습니다.</p>" : waiting ? "" :
       ranked.map(({v, n, denom, x}, i) => {
-        const text = `<small>${i + 1}</small><b>${v.id}</b><span class="ed-track"><i class="tone-${v.group}" style="width:${x / peak * 100}%"></i></span><strong>${fmt(n)}</strong>${relative ? `<span>${pct(n, denom)}</span>` : ""}`;
+        const text = `<small>${i + 1}</small><b>${venueLabel(v.id)}</b><span class="ed-track"><i class="tone-${v.group}" style="width:${x / peak * 100}%"></i></span><strong>${fmt(n)}</strong>${relative ? `<span>${pct(n, denom)}</span>` : ""}`;
         const base = `class="ed-bar ${relative ? "relative" : ""}" title="${v.id} · ${fmt(n)}${relative ? " / " + fmt(denom) : ""}"`;
         return metric === "official" ? `<a ${base} href="${safe(v.official[3])}" target="_blank" rel="noopener">${text}</a>` :
           `<button ${base} data-open="${v.id}" ${!titleData || !n ? "disabled" : ""}>${text}</button>`;
@@ -743,7 +759,7 @@
     } else if (relative) {
       const number = [...ranked].sort((a, b) => b.n - a.n)[0];
       const share = [...ranked].sort((a, b) => b.n / b.denom - a.n / a.denom)[0];
-      note = `건수 최다 <b>${number.v.id} ${fmt(number.n)}건</b> · 비중 최고 <b>${share.v.id} ${pct(share.n, share.denom)}</b> (${share.n}/${fmt(share.denom)}).${metric === "dgist" ? " 소속 자료가 없는 학회는 제외했습니다." : ""}`;
+      note = `건수 최다 <b>${venueLabel(number.v.id)} ${fmt(number.n)}건</b> · 비중 최고 <b>${venueLabel(share.v.id)} ${pct(share.n, share.denom)}</b> (${share.n}/${fmt(share.denom)}).${metric === "dgist" ? " 소속 자료가 없는 학회는 제외했습니다." : ""}`;
     } else if (metric === "rows") {
       note = `같은 학회 안에서 중복된 수록 항목은 <b>${fmt(found - total)}건</b>입니다. 막대에서 중복을 합친 제목 목록을 확인할 수 있습니다.`;
     } else if (metric === "official") {
@@ -752,7 +768,7 @@
       note = safe(ranked[0].v.note);
     } else {
       const mid = median(ranked.map(r => r.n));
-      note = `<b>${ranked[0].v.id}</b>의 수록 제목 수는 선택한 학회 중앙값의 <b>${(ranked[0].n / mid).toFixed(1)}배</b>입니다. 연구 주제는 학회 내 비중·특화도로도 비교해 보세요.`;
+      note = `<b>${venueLabel(ranked[0].v.id)}</b>의 수록 제목 수는 선택한 학회 중앙값의 <b>${(ranked[0].n / mid).toFixed(1)}배</b>입니다. 연구 주제는 학회 내 비중·특화도로도 비교해 보세요.`;
     }
     html("ed-finding", note);
     updateURL();
@@ -763,8 +779,8 @@
     html("ed-rates", rows.length ? `<table><thead><tr><th>학회·출처</th><th>투고</th><th>채택</th><th>채택률</th></tr></thead>
       <tbody>${rows.map(v => {
         const [sub, acc, kind, link] = v.official;
-        return `<tr><th>${external(link, v.id)}<small>${kind}</small></th><td>${fmt(sub)}</td><td>${fmt(acc)}</td><td class="ed-rate"><b>${pct(acc, sub)}</b><div class="ed-track"><i class="tone-${v.group}" style="width:${ratio(acc, sub)}%"></i></div></td></tr>`;
-      }).join("")}</tbody></table><p class="hint">공식 집계에는 제목 검색을 적용하지 않습니다. 반올림 방식에 따라 학회 발표 비율과 소수점 차이가 날 수 있습니다.</p>` : "<p>투고·채택 수를 함께 확인한 학회가 없습니다.</p>");
+        return `<tr><th>${external(link, venueLabel(v.id))}<small>${kind}</small></th><td>${fmt(sub)}</td><td>${fmt(acc)}</td><td class="ed-rate"><b>${pct(acc, sub)}</b><div class="ed-track"><i class="tone-${v.group}" style="width:${ratio(acc, sub)}%"></i></div></td></tr>`;
+      }).join("")}</tbody></table><p class="hint">채택률 집계에는 제목 검색을 적용하지 않습니다. 반올림 방식에 따라 학회 발표 비율과 소수점 차이가 날 수 있습니다.</p>` : "<p>투고·채택 수를 함께 확인한 학회가 없습니다.</p>");
   }
 
   function teams() {
@@ -773,12 +789,12 @@
       const t = v.team;
       const detail = t.bins.map(n => fmt(n)).join(" / ");
       return `<button class="ed-team-row" data-all="${v.id}" title="${v.id} · ${detail}건 · 평균 ${t.mean}명">
-        <b>${v.id}</b><span class="ed-stack">${t.bins.map((n, i) => `<i class="band${i}" style="width:${ratio(n, t.n)}%"></i>`).join("")}</span><span>${t.median}명</span></button>`;
+        <b>${venueLabel(v.id)}</b><span class="ed-stack">${t.bins.map((n, i) => `<i class="band${i}" style="width:${ratio(n, t.n)}%"></i>`).join("")}</span><span>${t.median}명</span></button>`;
     }).join("") + "<p class='hint'>행을 선택하면 저자 수 구간별 건수와 평균을 볼 수 있습니다.</p>" : "<p>이 분야는 비교 가능한 저자 목록이 없습니다.</p>");
   }
 
   function sources() {
-    html("ed-sources", chosen.map(v => `<details><summary>${swatch(v.group)}${v.id} · 수록 ${fmt(v.rows)}건 · 제목 ${fmt(v.count)}개</summary>
+    html("ed-sources", chosen.map(v => `<details><summary>${swatch(v.group)}${venueLabel(v.id)} · 수록 ${fmt(v.rows)}건 · 제목 ${fmt(v.count)}개</summary>
       <p>${safe(v.note)} ${v.withAff ? "소속 표기가 있는 제목 " + fmt(v.withAff) + "개 중 DGIST " + fmt(v.dgist.length) + "개." : "소속 자료 없음."}</p>
       <p>${external(v.explorer, "Explorer")} &nbsp; ${external(v.source, "수록 원자료")} ${v.official ? " &nbsp; " + external(v.official[3], "채택 통계") : ""}</p></details>`).join(""));
   }
@@ -786,7 +802,7 @@
   function renderInsightStrip(stats) {
     const top = stats.topicRank[0];
     const topPair = [...stats.pairs].sort((a, b) => b.count - a.count || b.lift - a.lift)[0];
-    const spec = stats.bestSpec;
+    const spec = snapshot.venues.length > 1 ? stats.bestSpec : null;
     html("ed-topic-summary", `
       <div class="ed-insight-card">
         <span class="ed-ins-label">주제 분류율</span>
@@ -805,8 +821,8 @@
       </button>
       <button type="button" class="ed-insight-card ed-ins-btn" ${spec ? `data-cell="${safe(spec.vid)}" data-label="${safe(spec.label)}"` : "disabled"}>
         <span class="ed-ins-label">최고 특화 학회</span>
-        <b class="ed-ins-value">${spec ? `${safe(spec.vid)} · ${safe(spec.label)}` : "—"}</b>
-        <small>${spec ? `${spec.lift.toFixed(1)}× (${spec.n}/${fmt(spec.denom)}건)` : "데이터 없음"}</small>
+        <b class="ed-ins-value">${spec ? `${safe(venueLabel(spec.vid))} · ${safe(spec.label)}` : "—"}</b>
+        <small>${spec ? `${spec.lift.toFixed(1)}× (${spec.n}/${fmt(spec.denom)}건)` : snapshot.venues.length === 1 ? "다른 연도와 함께 선택하면 비교할 수 있습니다." : "데이터 없음"}</small>
       </button>
     `);
   }
@@ -961,7 +977,7 @@
             </tr>
             ${rows.map(({v, cells, cov}) => `
               <tr>
-                <th><span class="ed-venue-cell">${swatch(v.group)}<span class="ed-venue-name">${safe(v.id)}</span><small>${fmt(v.count)}</small></span></th>
+                <th><span class="ed-venue-cell">${swatch(v.group)}<span class="ed-venue-name">${safe(venueLabel(v.id))}</span><small>${fmt(v.count)}</small></span></th>
                 ${cells.map((cell, j) => {
                   const liftStr = cell.lift ? cell.lift.toFixed(2) + "×" : "—";
                   const hint = `${v.id} · ${cell.col.label} · ${fmt(cell.n)} / ${fmt(v.count)}건 (${pct(cell.n, v.count)}) · 특화도 ${liftStr}`;
@@ -1033,7 +1049,7 @@
                   <span class="ed-tpct">${pct(t.count, stats.totalTitles)}</span>
                 </button>
                 <div class="ed-tvenues">
-                  ${t.topVenues.map(tv => `<button type="button" class="ed-mini-badge" data-cell="${safe(tv.id)}" data-label="${safe(t.label)}" title="${safe(tv.id)} · ${safe(t.label)} ${tv.n}건">${safe(tv.id)} <span>${(tv.share * 100).toFixed(1)}%</span></button>`).join("")}
+                  ${t.topVenues.map(tv => `<button type="button" class="ed-mini-badge" data-cell="${safe(tv.id)}" data-label="${safe(t.label)}" title="${safe(tv.id)} · ${safe(t.label)} ${tv.n}건">${safe(venueLabel(tv.id))} <span>${(tv.share * 100).toFixed(1)}%</span></button>`).join("")}
                 </div>
               </div>
             `).join("")}
@@ -1078,7 +1094,7 @@
       const repTopics = topics.map(([, label], idx) => ({
         label, family: topics[idx][0], n: vc[idx], share: v.count ? vc[idx] / v.count : 0
       })).filter(t => t.n > 0).sort((a, b) => b.share - a.share || b.n - a.n).slice(0, 3);
-      const specTopics = topics.map(([, label], idx) => {
+      const specTopics = snapshot.venues.length === 1 ? [] : topics.map(([, label], idx) => {
         const n = vc[idx];
         const bShare = globalTopicTotals[idx] / allTotal;
         const lift = bShare > 0 ? (n / v.count) / bShare : 0;
@@ -1091,7 +1107,7 @@
     });
 
     const filtered = q ? cards.filter(c =>
-      norm(c.v.id).includes(q) ||
+      norm(venueLabel(c.v.id)).includes(q) ||
       norm(fields[c.v.group]).includes(q) ||
       c.repTopics.some(t => norm(t.label).includes(q)) ||
       c.specTopics.some(t => norm(t.label).includes(q)) ||
@@ -1111,7 +1127,7 @@
         ${filtered.length ? filtered.map(({v, cov, repTopics, specTopics, phrases, sims}) => `
           <article class="ed-venue-card">
             <div class="ed-vc-head">
-              <div class="ed-vc-title">${swatch(v.group)}<h3>${safe(v.id)}</h3><small>${fmt(v.count)}건</small></div>
+              <div class="ed-vc-title">${swatch(v.group)}<h3>${safe(venueLabel(v.id))}</h3><small>${fmt(v.count)}건</small></div>
               <div class="ed-vc-pills">
                 <span class="ed-vc-field">${safe(fields[v.group])}</span>
                 <button type="button" class="ed-vc-cov" data-unclass="${safe(v.id)}" ${cov.unclass ? "" : "disabled"} title="클릭하면 미분류 제목 보기">분류율 ${pct(cov.covered, v.count)}</button>
@@ -1138,9 +1154,10 @@
             <div class="ed-sim-row">
               <span class="ed-vc-label">유사 학회</span>
               <div class="ed-sim-list">
-                ${sims.map(s => `<span class="ed-sim-tag">${safe(s.id)} <small>${Math.round(s.score * 100)}%</small></span>`).join("")}
+                ${!sims.length ? "<small>비교할 다른 학회가 없습니다.</small>" : ""}
+                ${sims.map(s => `<span class="ed-sim-tag">${safe(venueLabel(s.id))} <small>${Math.round(s.score * 100)}%</small></span>`).join("")}
               </div>
-              <button type="button" class="ed-sim-compare" data-compare="${safe([v.id, ...sims.map(s => s.id)].join(","))}">비교 →</button>
+              <button type="button" class="ed-sim-compare" ${sims.length ? "" : "hidden"} data-compare="${safe([v.id, ...sims.map(s => s.id)].join(","))}">비교 →</button>
             </div>
           </article>
         `).join("") : `<p class="hint">필터 조건에 맞는 학회가 없습니다.</p>`}
@@ -1215,14 +1232,14 @@
       const idx = [];
       for (let i = 0; i < cov.length; i++) if (cov[i] === 0) idx.push(i);
       const titles = idx.map(i => titleData[id][i]);
-      showModal(`${id} · 미분류 제목 · ${fmt(idx.length)}건`, `<p>40개 주제어 중 어느 주제에도 매칭되지 않은 제목입니다. (${fmt(v.count)}건 중 ${pct(idx.length, v.count)})</p>${links}`, titles, `${id}-2026-unclassified`);
+      showModal(`${venueLabel(id)} · 미분류 제목 · ${fmt(idx.length)}건`, `<p>40개 주제어 중 어느 주제에도 매칭되지 않은 제목입니다. (${fmt(v.count)}건 중 ${pct(idx.length, v.count)})</p>${links}`, titles, `${id}-${editions.get(id)}-unclassified`);
       return;
     }
 
     if (kind === "kw") {
       const idx = kwIndices(id, category);
       const titles = idx.map(i => titleData[id][i]);
-      showModal(`${id} · 키워드 “${category}” · ${fmt(idx.length)}건`, `<p>${safe(v.note)}</p>${links}`, titles, `${id}-2026-kw`);
+      showModal(`${venueLabel(id)} · 키워드 “${category}” · ${fmt(idx.length)}건`, `<p>${safe(v.note)}</p>${links}`, titles, `${id}-${editions.get(id)}-kw`);
       return;
     }
 
@@ -1233,10 +1250,10 @@
     const titles = idx.map(i => titleData[id][i]);
     const subtitle = [dg ? "DGIST" : label, q].filter(Boolean).join(" · ");
     showModal(
-      `${id}${subtitle ? " · " + subtitle : ""} · ${fmt(idx.length)}건`,
+      `${venueLabel(id)}${subtitle ? " · " + subtitle : ""} · ${fmt(idx.length)}건`,
       `<p>${safe(v.note)}</p>${teamSummary}${links}`,
       titles,
-      `${id}-2026-titles`
+      `${id}-${editions.get(id)}-titles`
     );
   }
 
@@ -1248,10 +1265,10 @@
     const idx = venuePhraseIndices.get(vid)?.get(canon) || [];
     const titles = idx.map(i => titleData[vid][i]);
     showModal(
-      `${vid} · 특징 구문 “${label}” · ${fmt(idx.length)}건`,
+      `${venueLabel(vid)} · 특징 구문 “${label}” · ${fmt(idx.length)}건`,
       `<p>나머지 ${snapshot.venues.length - 1}개 학회 대비 평활화 로그-오즈 Z점수로 추출된 고유 구문입니다. (단·복수형 통합 매칭)</p><p>${external(v.explorer, "Explorer 열기")} &nbsp; ${external(v.source, "수록 원자료")}</p>`,
       titles,
-      `${vid}-2026-phrase`
+      `${vid}-${editions.get(vid)}-phrase`
     );
   }
 
@@ -1269,12 +1286,12 @@
       for (const i of idx) items.push({venue: v.id, title: titleData[v.id][i]});
     }
     counts.sort((a, b) => b.n - a.n);
-    const breakdown = counts.slice(0, 8).map(c => `${safe(c.id)} ${fmt(c.n)}`).join(" · ") + (counts.length > 8 ? ` 외 ${counts.length - 8}곳` : "");
+    const breakdown = counts.slice(0, 8).map(c => `${safe(venueLabel(c.id))} ${fmt(c.n)}`).join(" · ") + (counts.length > 8 ? ` 외 ${counts.length - 8}곳` : "");
     showModal(
       `선택 학회 전체 · ${resolved} · ${fmt(items.length)}건`,
       `<p><b>학회별 분포:</b> ${breakdown || "없음"}</p>`,
       items,
-      `topics-2026-${resolved.replace(/[^\w가-힣]+/g, "_")}`
+      `topics-${rangeText()}-${resolved.replace(/[^\w가-힣]+/g, "_")}`
     );
   }
 
@@ -1292,12 +1309,12 @@
       for (const i of both) items.push({venue: v.id, title: titleData[v.id][i]});
     }
     counts.sort((a, b) => b.n - a.n);
-    const breakdown = counts.slice(0, 8).map(c => `${safe(c.id)} ${fmt(c.n)}`).join(" · ") + (counts.length > 8 ? ` 외 ${counts.length - 8}곳` : "");
+    const breakdown = counts.slice(0, 8).map(c => `${safe(venueLabel(c.id))} ${fmt(c.n)}`).join(" · ") + (counts.length > 8 ? ` 외 ${counts.length - 8}곳` : "");
     showModal(
       `융합 주제 · ${labelA} × ${labelB} · ${fmt(items.length)}건`,
       `<p>두 주제가 제목에 동시에 매칭된 논문입니다. <b>학회별 분포:</b> ${breakdown || "없음"}</p>`,
       items,
-      `pair-2026-intersection`
+      `pair-${rangeText()}-intersection`
     );
   }
 
@@ -1309,7 +1326,7 @@
     ol.insertAdjacentHTML("beforeend", batch.map(item =>
       typeof item === "string"
         ? `<li>${safe(item)}</li>`
-        : `<li><span class="ed-modal-venue">${safe(item.venue)}</span>${safe(item.title)}</li>`
+        : `<li><span class="ed-modal-venue">${safe(venueLabel(item.venue))}</span>${safe(item.title)}</li>`
     ).join(""));
     renderedCount += batch.length;
     $("ed-page").textContent = renderedCount < selected.length
@@ -1347,7 +1364,7 @@
 
   function exportStats() {
     const cols = ["학회", "분야", "개막일", "수록 건수", "중복 제외 제목", "투고", "채택", "채택률", "소속 수록", "DGIST 표기", "저자 수록", "저자 중앙값", "저자 평균", "1-2명", "3-5명", "6-9명", "10명 이상", "선택 지표", "검색 조건", "선택 지표 값", "집계 범위", "Explorer", "출처", "채택 출처", ...topics.map(([, l]) => l + " 제목 수")];
-    csv("conference-eda-2026", [cols, ...chosen.map(v => {
+    csv(`conference-eda-${rangeText()}`, [cols, ...chosen.map(v => {
       const t = v.team, o = v.official;
       return [v.id, fields[v.group], v.day, v.rows, v.count, o?.[0], o?.[1], o ? pct(o[1], o[0]) : "", v.withAff || "", v.withAff ? v.dgist.length : "", t?.n, t?.median, t?.mean, ...(t?.bins || ["", "", "", ""]), modes[metric], metric === "titles" ? [topic, term].filter(Boolean).join(" · ") : "", ranked.find(r => r.v === v)?.n, v.note, v.explorer, v.source, o?.[3], ...topics.map((_, idx) => venueTopicCounts.get(v.id)?.[idx] ?? 0)];
     })]);
@@ -1408,6 +1425,19 @@
   }
 
   function wire() {
+    // A different year also changes the reference population for topic and peer comparisons.
+    $("ed-year").value = activeYear;
+    window.addEventListener("pageshow", () => { $("ed-year").value = activeYear; });
+    $("ed-year").onchange = e => {
+      const next = new URL(location.href);
+      if (e.target.value) next.searchParams.set("year", e.target.value);
+      else next.searchParams.delete("year");
+      const query = $("ed-query").value.trim().slice(0, 100);
+      if (query) next.searchParams.set("q", query); else next.searchParams.delete("q");
+      next.searchParams.delete("month");
+      next.hash = "";
+      location.assign(next.href);
+    };
     wirePicker();
     $("ed-query").oninput = e => {
       term = e.target.value.trim();
@@ -1496,13 +1526,18 @@
   }
 
   async function getJSON(name) {
-    const r = await fetch("eda/" + name + ".json");
+    const r = await fetch("eda/" + name + ".json?v=20261227-41");
     if (!r.ok) throw Error(r.status);
     return r.json();
   }
 
   async function init() {
     snapshot = await getJSON("summary");
+    editions = new Map(snapshot.venues.map(v => [v.id, v.day.slice(0, 4)]));
+    years = [...new Set(editions.values())].sort().reverse();
+    const requestedYear = new URLSearchParams(location.search).get("year");
+    activeYear = years.includes(requestedYear) ? requestedYear : "";
+    if (activeYear) snapshot.venues = snapshot.venues.filter(v => editions.get(v.id) === activeYear);
     readURL();
     layout(); wire();
     $("ed-export").disabled = true;
