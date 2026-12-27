@@ -202,7 +202,7 @@
   const jumpTo = location.hash.slice(1);
   const BATCH_SIZE = 100;
   const DEFAULT_EMB_URL = "https://github.com/gisbi-kim/conference-explorers/releases/download/embeddings-2026-12-27/conference-embeddings-qwen3-0.6b-fp16.npz";
-  let titleData, semanticData = null, snapshot, chosen, ranked, selected, currentList, currentVenue, currentIsCross = false, renderedCount = 0, filterTimer;
+  let titleData, semanticData = null, linkData = null, linkPromise = null, snapshot, chosen, ranked, selected, currentList, currentVenue, currentIsCross = false, renderedCount = 0, filterTimer;
   const titleKeys = new Map();
   const hits = new Map();
   const venueCovered = new Map();
@@ -1211,8 +1211,43 @@
     else if ($("ed-kw-input")) $("ed-kw-input").value = "";
   }
 
-  function showModal(title, detailHtml, listItems, exportName) {
-    currentIsCross = listItems.length > 0 && typeof listItems[0] === "object";
+  function getPaperUrl(vid, idx) {
+    const entry = linkData?.venues?.[vid]?.[idx];
+    if (!entry) return "";
+    if (Array.isArray(entry)) {
+      const pref = linkData.prefixes?.[entry[0]] || "";
+      const full = pref + entry[1];
+      return /^https?:\/\//i.test(full) ? full : "";
+    }
+    return typeof entry === "string" && /^https?:\/\//i.test(entry) ? entry : "";
+  }
+
+  function linkBadge(url) {
+    try {
+      const host = new URL(url).hostname.toLowerCase();
+      if (host.includes("openreview.net")) return "OpenReview";
+      if (host.includes("arxiv.org")) return "arXiv";
+      if (host.includes("doi.org")) return "DOI";
+      if (host.includes("papercept.net")) return "Papercept";
+      if (host.includes("ojs.aaai.org")) return "AAAI";
+      if (host.includes("neurips.cc")) return "NeurIPS";
+      if (host.includes("ecva.net")) return "ECCV";
+      if (host.includes("thecvf.com")) return "CVF";
+      if (host.includes("copernicus.org")) return "ISPRS";
+      if (host.includes("bmva.org")) return "BMVC";
+      if (host.includes("roboticsconference.org")) return "RSS";
+      if (host.includes("icml.cc")) return "ICML";
+      if (host.includes("ieee")) return "IEEE";
+    } catch {}
+    return "원문";
+  }
+
+  function scholarUrl(title) {
+    return `https://scholar.google.com/scholar?q=${encodeURIComponent('"' + title + '"')}`;
+  }
+
+  function showModal(title, detailHtml, listItems, exportName, isCross = false) {
+    currentIsCross = isCross;
     currentList = listItems;
     $("ed-dialog-title").textContent = title;
     $("ed-detail").innerHTML = detailHtml;
@@ -1222,6 +1257,9 @@
     displayList();
     $("ed-modal").showModal();
     $("ed-modal").scrollTop = 0;
+    if (!linkData && linkPromise) {
+      linkPromise.then(() => { if ($("ed-modal").open) displayList(); });
+    }
   }
 
   function openList(id, kind, category) {
@@ -1236,15 +1274,15 @@
       const cov = venueCovered.get(v.id);
       const idx = [];
       for (let i = 0; i < cov.length; i++) if (cov[i] === 0) idx.push(i);
-      const titles = idx.map(i => titleData[id][i]);
-      showModal(`${venueLabel(id)} · 미분류 제목 · ${fmt(idx.length)}건`, `<p>40개 의미 주제 중 임계값 이상으로 분류되지 않은 제목입니다. (${fmt(v.count)}건 중 ${pct(idx.length, v.count)})</p>${links}`, titles, `${id}-${editions.get(id)}-unclassified`);
+      const items = idx.map(i => ({venue: id, idx: i, title: titleData[id][i]}));
+      showModal(`${venueLabel(id)} · 미분류 제목 · ${fmt(idx.length)}건`, `<p>40개 의미 주제 중 임계값 이상으로 분류되지 않은 제목입니다. (${fmt(v.count)}건 중 ${pct(idx.length, v.count)})</p>${links}`, items, `${id}-${editions.get(id)}-unclassified`, false);
       return;
     }
 
     if (kind === "kw") {
       const idx = kwIndices(id, category);
-      const titles = idx.map(i => titleData[id][i]);
-      showModal(`${venueLabel(id)} · 키워드 “${category}” · ${fmt(idx.length)}건`, `<p>${safe(v.note)}</p>${links}`, titles, `${id}-${editions.get(id)}-kw`);
+      const items = idx.map(i => ({venue: id, idx: i, title: titleData[id][i]}));
+      showModal(`${venueLabel(id)} · 키워드 “${category}” · ${fmt(idx.length)}건`, `<p>${safe(v.note)}</p>${links}`, items, `${id}-${editions.get(id)}-kw`, false);
       return;
     }
 
@@ -1252,13 +1290,14 @@
     const label = kind === "rank" && metric === "titles" ? topic : category || "";
     const q = kind === "rank" && metric === "titles" ? term : "";
     const idx = dg ? v.dgist : matching(v, label, q);
-    const titles = idx.map(i => titleData[id][i]);
+    const items = idx.map(i => ({venue: id, idx: i, title: titleData[id][i]}));
     const subtitle = [dg ? "DGIST" : label, q].filter(Boolean).join(" · ");
     showModal(
       `${venueLabel(id)}${subtitle ? " · " + subtitle : ""} · ${fmt(idx.length)}건`,
       `<p>${safe(v.note)}</p>${teamSummary}${links}`,
-      titles,
-      `${id}-${editions.get(id)}-titles`
+      items,
+      `${id}-${editions.get(id)}-titles`,
+      false
     );
   }
 
@@ -1268,12 +1307,13 @@
     if (!v || !titleData) return;
     currentVenue = v;
     const idx = venuePhraseIndices.get(vid)?.get(canon) || [];
-    const titles = idx.map(i => titleData[vid][i]);
+    const items = idx.map(i => ({venue: vid, idx: i, title: titleData[vid][i]}));
     showModal(
       `${venueLabel(vid)} · 특징 구문 “${label}” · ${fmt(idx.length)}건`,
       `<p>나머지 ${snapshot.venues.length - 1}개 학회 대비 평활화 로그-오즈 Z점수로 추출된 고유 구문입니다. (단·복수형 통합 매칭)</p><p>${external(v.explorer, "Explorer 열기")} &nbsp; ${external(v.source, "수록 원자료")}</p>`,
-      titles,
-      `${vid}-${editions.get(vid)}-phrase`
+      items,
+      `${vid}-${editions.get(vid)}-phrase`,
+      false
     );
   }
 
@@ -1288,7 +1328,7 @@
       const idx = hits.get(v.id + "/" + resolved) || [];
       if (!idx.length) continue;
       counts.push({id: v.id, n: idx.length});
-      for (const i of idx) items.push({venue: v.id, title: titleData[v.id][i]});
+      for (const i of idx) items.push({venue: v.id, idx: i, title: titleData[v.id][i]});
     }
     counts.sort((a, b) => b.n - a.n);
     const breakdown = counts.slice(0, 8).map(c => `${safe(venueLabel(c.id))} ${fmt(c.n)}`).join(" · ") + (counts.length > 8 ? ` 외 ${counts.length - 8}곳` : "");
@@ -1296,7 +1336,8 @@
       `선택 학회 전체 · ${resolved} · ${fmt(items.length)}건`,
       `<p><b>학회별 분포:</b> ${breakdown || "없음"}</p>`,
       items,
-      `topics-${rangeText()}-${resolved.replace(/[^\w가-힣]+/g, "_")}`
+      `topics-${rangeText()}-${resolved.replace(/[^\w가-힣]+/g, "_")}`,
+      true
     );
   }
 
@@ -1311,7 +1352,7 @@
       const both = intersectSorted(a, b);
       if (!both.length) continue;
       counts.push({id: v.id, n: both.length});
-      for (const i of both) items.push({venue: v.id, title: titleData[v.id][i]});
+      for (const i of both) items.push({venue: v.id, idx: i, title: titleData[v.id][i]});
     }
     counts.sort((a, b) => b.n - a.n);
     const breakdown = counts.slice(0, 8).map(c => `${safe(venueLabel(c.id))} ${fmt(c.n)}`).join(" · ") + (counts.length > 8 ? ` 외 ${counts.length - 8}곳` : "");
@@ -1319,7 +1360,8 @@
       `융합 주제 · ${labelA} × ${labelB} · ${fmt(items.length)}건`,
       `<p>두 주제가 제목에 동시에 매칭된 논문입니다. <b>학회별 분포:</b> ${breakdown || "없음"}</p>`,
       items,
-      `pair-${rangeText()}-intersection`
+      `pair-${rangeText()}-intersection`,
+      true
     );
   }
 
@@ -1328,11 +1370,14 @@
     const ol = $("ed-title-ol");
     if (!ol) return;
     const batch = selected.slice(renderedCount, renderedCount + BATCH_SIZE);
-    ol.insertAdjacentHTML("beforeend", batch.map(item =>
-      typeof item === "string"
-        ? `<li>${safe(item)}</li>`
-        : `<li><span class="ed-modal-venue">${safe(venueLabel(item.venue))}</span>${safe(item.title)}</li>`
-    ).join(""));
+    ol.insertAdjacentHTML("beforeend", batch.map(item => {
+      const direct = getPaperUrl(item.venue, item.idx);
+      const href = direct || scholarUrl(item.title);
+      const tag = direct ? linkBadge(direct) : "Scholar";
+      const badge = `<span class="ed-link-tag${direct ? "" : " search"}">${safe(tag)} ↗</span>`;
+      const venuePill = currentIsCross ? `<span class="ed-modal-venue">${safe(venueLabel(item.venue))}</span>` : "";
+      return `<li>${venuePill}<a class="ed-paper-link" href="${safe(href)}" target="_blank" rel="noopener">${safe(item.title)} ${badge}</a></li>`;
+    }).join(""));
     renderedCount += batch.length;
     $("ed-page").textContent = renderedCount < selected.length
       ? `${fmt(renderedCount)} / ${fmt(selected.length)}건 표시 중 · 아래로 스크롤하면 계속 불러옵니다`
@@ -1343,8 +1388,9 @@
     const q = norm($("ed-in-list").value);
     selected = currentList.filter(item => {
       if (!q) return true;
-      if (typeof item === "string") return norm(item).includes(q);
-      return norm(item.venue + " " + item.title).includes(q);
+      return currentIsCross
+        ? norm(item.venue + " " + item.title).includes(q)
+        : norm(item.title).includes(q);
     });
     renderedCount = 0;
     $("ed-titles").scrollTop = 0;
@@ -1472,8 +1518,8 @@
     $("ed-top").onclick = () => $("ed-titles").scrollTo({top: 0, behavior: "smooth"});
     $("ed-save").onclick = () => {
       const fname = $("ed-save").dataset.filename || "titles";
-      const rows = selected.map(item => typeof item === "string" ? [currentVenue.id, item] : [item.venue, item.title]);
-      csv(fname, [["학회", "제목"], ...rows]);
+      const rows = selected.map(item => [item.venue, item.title, getPaperUrl(item.venue, item.idx) || scholarUrl(item.title)]);
+      csv(fname, [["학회", "제목", "링크"], ...rows]);
     };
     $("eda").addEventListener("click", e => {
       const b = e.target.closest("button");
@@ -1615,6 +1661,7 @@ titles, topics = data["titles"], data["topic_matrix"]  # (${emb?.count || 51851}
     $("ed-export").disabled = false;
     ranking();
     matrix();
+    linkPromise = getJSON("links", "20261227-1").then(d => { linkData = d; }).catch(() => null);
     if (["ed-accept", "ed-team", "ed-matrix"].includes(jumpTo)) $(jumpTo).scrollIntoView();
   }
 
