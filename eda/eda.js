@@ -876,7 +876,62 @@
   }
 
   // Narratives describe this exact title snapshot. Never reuse them for a fallback or a narrower set.
-  let cellNotes = null, expandNotes = false;
+  let cellNotes = null, cellTrends = null, expandNotes = false;
+
+  function trendFor(v, key, n) {
+    const r = cellTrends?.venues?.[v.id]?.[key];
+    if (!n || r?.n !== n || semanticData?.venues?.[v.id]?.length !== v.count) return null;
+    return r;
+  }
+
+  function trendCaption(r) {
+    return ({
+      focus: tr("Within this topic", "같은 주제에서 두드러진 동향"),
+      small: tr("Limited sample", "표본 부족"),
+      share: tr("Topic share", "비중 비교"),
+      lexical: tr("Title mentions", "제목 표현 비교"),
+      unmatched: tr("Limited comparison", "비교 제한")
+    })[r.status];
+  }
+
+  const priorText = r => r?.[isKo() ? "priorKo" : "priorEn"] || "";
+
+  function trendBlock(v, label, n) {
+    const r = trendFor(v, label, n);
+    if (!r) return "";
+    const year = editions.get(v.id);
+    const name = isKo() ? r.key : r.keyEn;
+    const old = priorText(r);
+    const proof = r.hits ? `<label class="ed-proof"><input type="checkbox" id="ed-proof">${safe(tr(
+      `Only show the ${fmt(r.hits.length)} matching “${name}” in this cell`,
+      `이 셀에서 ‘${name}’에 해당하는 ${fmt(r.hits.length)}건만 보기`))}</label>` : "";
+    const source = old ? external(cellTrends.references[v.id], tr("2025 source", "2025년 출처")) : "";
+    const peer = r.peerTotal && r.status === "focus"
+      ? tr(`Topic share in programme · ${v.id} ${pct(n,v.count)} vs. other 39 venues ${pct(r.peerN,r.peerTotal)}`,
+           `학회 전체 제목 중 이 셀의 비중 · ${v.id} ${pct(n,v.count)} / 다른 39곳 ${pct(r.peerN,r.peerTotal)}`)
+      : "";
+    return `<div class="ed-trend">
+      <b>${year} · ${trendCaption(r)}</b>
+      <p>${safe(r[getLang()])}</p>
+      ${peer ? `<small>${safe(peer)}</small>` : ""}
+      ${old ? `<div class="ed-prior">${safe(old)} ${source}</div>` : ""}
+      ${proof}
+    </div>`;
+  }
+
+  function trendMethod() {
+    const sources = Object.entries(cellTrends?.references || {})
+      .map(([name, url]) => external(url, safe(name))).join(" · ");
+    return `<details class="ed-method-note"><summary>${tr("How comparisons work", "동향 비교 기준")}</summary>
+      <p>${tr("For each 2026 venue, compare its share of tagged titles with the other 39 venues pooled, excluding the venue itself. The comparison stays fixed when you filter or sort. The coverage column compares untagged titles.",
+        "2026년에는 해당 학회를 뺀 나머지 39곳의 제목을 합쳐 비교합니다. 학회 필터와 정렬을 바꿔도 비교 기준은 같습니다. 분류율 열의 설명은 미분류 제목을 기준으로 합니다.")}</p>
+      <p>${tr("Within each topic we test 198 title expressions and co-occurring tags. We highlight one concentration when at least 4 of 8 or more titles match, the share is at least 1.5 times the reference share and 3 percentage points higher, and the adjusted one-sided Fisher p-value is at most 0.05. A highlight indicates concentration, not exclusivity.",
+        "같은 주제 안에서 제목 표현 198종과 함께 분류된 주제를 비교합니다. 해당 셀이 8건 이상이고 그중 4건 이상이 일치하며, 다른 학회보다 비율이 1.5배 이상이고 3%p 이상 높을 때 단측 Fisher 검정과 다중비교 보정(BH, 5%)을 통과한 특징 하나를 표시합니다. 다른 학회에도 같은 연구가 있을 수 있습니다.")}</p>
+      <p>${tr("Prior-year notes compare term frequencies in full programmes. Only marked increases are shown. ICCV 2025 uses a separate title comparison with CVPR and WACV 2025. Programme coverage, languages and tag errors can affect differences.",
+        "전년 비교는 두 해의 학회 전체 제목에서 해당 표현이 나온 비율입니다. 뚜렷한 증가가 확인된 경우에만 덧붙입니다. ICCV 2025는 같은 해 CVPR·WACV와 학회 전체 제목 표현만 비교합니다. 학회별 수록 범위와 언어, 자동 분류 오차가 결과에 영향을 줄 수 있습니다.")}</p>
+      <p>2025 · ${sources} · ${external("https://github.com/gisbi-kim/conference-explorers/tree/master/eda#venue-and-year-comparisons",tr("Method", "분석 방법"))}</p>
+    </details>`;
+  }
   const noMatches = () => tr("No titles matched this cell.", "이 조건에 해당하는 제목이 없습니다.");
 
   function titleExample(vid, i) {
@@ -928,9 +983,13 @@
     return `<section class="ed-note"><b>${safe(scope)}</b><p>${safe(text)}</p></section>`;
   }
 
-  function noteButton(attrs, hint, value, note, n) {
+  function noteButton(attrs, hint, value, note, n, r = null, year = "") {
+    const trend = r ? `${year} · ${trendCaption(r)}` : "";
+    const text = r ? [r[getLang()], priorText(r)].filter(Boolean).join("\n") : "";
+    const extra = r ? `<strong>${safe(trend)}</strong>${safe(text)}<strong>${tr("Research", "연구 내용")}</strong>` : "";
     return `<button type="button" ${attrs} data-note="${safe(note)}" data-hint="${safe(hint)}"
-      aria-label="${safe(hint + ". " + note)}" ${n ? 'aria-haspopup="dialog"' : "data-empty"}><span>${safe(value)}</span><span class="ed-note-text">${safe(note)}</span></button>`;
+      ${r ? `data-trend="${safe(text)}" data-caption="${safe(trend)}" data-status="${r.status}"` : ""}
+      aria-label="${safe([hint, trend, text, note].filter(Boolean).join(". "))}" ${n ? 'aria-haspopup="dialog"' : "data-empty"}><span>${safe(value)}</span><span class="ed-note-text">${extra}${safe(note)}</span></button>`;
   }
 
   function bindNotePreview() {
@@ -939,13 +998,17 @@
     function hide() { tip.hidden = true; }
     function show(button) {
       if (expandNotes || !button?.dataset.note || $("ed-modal").open) return;
-      tip.innerHTML = `<b>${safe(button.dataset.hint)}</b><p>${safe(button.dataset.note)}</p>`;
+      const d = button.dataset;
+      tip.innerHTML = `<b>${safe(d.hint)}</b>${d.trend ? `<div class="ed-preview-trend"><strong>${safe(d.caption)}</strong>${safe(d.trend)}</div><strong>${tr("Research", "연구 내용")}</strong>` : ""}<p>${safe(d.note)}</p>`;
       tip.hidden = false;
       const rect = button.getBoundingClientRect();
       const left = rect.left + (rect.width - tip.offsetWidth) / 2;
       const above = rect.top - tip.offsetHeight - 8;
       tip.style.left = clamp(left, 8, innerWidth - tip.offsetWidth - 8) + "px";
-      tip.style.top = (above >= 8 ? above : Math.min(rect.bottom + 8, innerHeight - tip.offsetHeight - 8)) + "px";
+      const below = rect.bottom + 8;
+      const headerBottom = document.querySelector("header.aprl")?.getBoundingClientRect().bottom || 0;
+      tip.style.top = clamp(above >= headerBottom || below + tip.offsetHeight > innerHeight ? above : below,
+        8, innerHeight - tip.offsetHeight - 8) + "px";
     }
     // Focus and pointer entry can trigger a scroll in the same frame.
     function preview(button) {
@@ -972,12 +1035,14 @@
 
   function exportCellNotes() {
     const headings = isKo()
-      ? ["연도", "학회", "분야", "주제", "제목 수", "학회 전체", "비중", "제목 기반 요약"]
-      : ["Year", "Venue", "Group", "Topic", "Titles", "Venue total", "Share", "Title-based summary"];
+      ? ["연도", "학회", "분야", "주제", "제목 수", "학회 전체", "비중", "제목 기반 요약", "그해의 특징", "전년 비교", "타 학회 주제 비중"]
+      : ["Year", "Venue", "Group", "Topic", "Titles", "Venue total", "Share", "Title-based summary", "Venue and year", "Prior year", "Peer share"];
     const fams = topicFamilies();
     const rows = chosen.flatMap(v => topics.map(([fk, key], i) => {
       const n = venueTopicCounts.get(v.id)[i];
-      return [editions.get(v.id), v.id, fams[fk], topicLabel(key), n, v.count, pct(n, v.count), venueNoteForCell(v, key, n)];
+      const r = trendFor(v, key, n);
+      return [editions.get(v.id), v.id, fams[fk], topicLabel(key), n, v.count, pct(n, v.count), venueNoteForCell(v, key, n),
+        r?.[getLang()] || "", priorText(r), r?.peerTotal ? pct(r.peerN, r.peerTotal) : ""];
     }));
     csv(`conference-topics-${rangeText()}-${getLang()}`, [headings, ...rows]);
   }
@@ -1106,9 +1171,10 @@
         </div>
       </div>
       <div class="ed-flex between ed-note-tools">
-        <label><input type="checkbox" id="ed-expand-notes" ${expandNotes ? "checked" : ""}>${tr("Show summaries in cells", "셀 안에 요약 표시")}</label>
-        <span>${tr("Hover to preview, or tap for the summary and titles.", "숫자 위에서 요약을 미리 보고, 눌러서 논문 제목을 확인하세요.")}</span>
-        <button type="button" id="ed-export-notes">${tr("All 40 topics · CSV ↓", "40개 주제 요약 CSV ↓")}</button>
+        <label><input type="checkbox" id="ed-expand-notes" ${expandNotes ? "checked" : ""}>${tr("Show trends and summaries in cells", "셀 안에 동향과 연구 내용 표시")}</label>
+        <span><i class="ed-flag"></i> ${tr("Distinctive subtheme · Hover or tap for details", "세부 동향이 두드러진 셀 · 숫자에 마우스를 올리거나 눌러 보세요.")}</span>
+        ${trendMethod()}
+        <button type="button" id="ed-export-notes">${tr("Trends · 40 topics CSV ↓", "40개 주제 동향 CSV ↓")}</button>
       </div>
       <div class="ed-flex between ed-scale">${scaleLegend}</div>
       <div class="ed-scroll" tabindex="0" aria-label="${tr("Conference by topic comparison matrix", "연구 주제별 학회 비교표")}">
@@ -1159,12 +1225,12 @@
                   const note = cell.col.kind === "kw" ? keywordNote([v], cell.col.kw) : venueNoteForCell(v, cell.col.label, cell.n);
                   const style = cellStyle(metricVal(cell), cell.n, colPeaks[j]);
                   const attrs = `${dataAttr} style="${style}"`;
-                  return `<td class="${cell.col.kind === "kw" ? "ed-kw-col" : ""}">${noteButton(attrs, hint, cellText(cell, v.count), note, cell.n)}</td>`;
+                  return `<td class="${cell.col.kind === "kw" ? "ed-kw-col" : ""}">${noteButton(attrs, hint, cellText(cell, v.count), note, cell.n, cell.col.kind === "topic" ? trendFor(v, cell.col.label, cell.n) : null, editions.get(v.id))}</td>`;
                 }).join("")}
                 <td class="ed-cov-col">
                   ${noteButton(`class="ed-cov-btn" data-unclass="${safe(v.id)}"`,
                     tr(`${venueLabel(v.id)} · tagged ${fmt(cov.covered)} / untagged ${fmt(cov.unclass)}`, `${venueLabel(v.id)} · 분류 ${fmt(cov.covered)}건 / 미분류 ${fmt(cov.unclass)}건`),
-                    pct(cov.covered, v.count), venueNoteForCell(v, "untagged", cov.unclass), cov.unclass)}
+                    pct(cov.covered, v.count), venueNoteForCell(v, "untagged", cov.unclass), cov.unclass, trendFor(v, "untagged", cov.unclass), editions.get(v.id))}
                 </td>
               </tr>
             `).join("")}
@@ -1429,12 +1495,17 @@
     return `https://scholar.google.com/scholar?q=${encodeURIComponent('"' + title + '"')}`;
   }
 
-  function showModal(title, detailHtml, listItems, exportName, isCross = false) {
+  let proofIds = null;
+
+  function showModal(title, detailHtml, listItems, exportName, isCross = false, trend = null) {
     $("ed-preview").hidden = true;
     currentIsCross = isCross;
     currentList = listItems;
     $("ed-dialog-title").textContent = title;
     $("ed-detail").innerHTML = detailHtml;
+    proofIds = trend?.hits ? new Set(trend.hits) : null;
+    if ($("ed-proof")) $("ed-proof").onchange = displayList;
+    $("ed-detail").scrollTop = 0;
     $("ed-save").dataset.filename = exportName;
     renderedCount = 0;
     $("ed-in-list").value = "";
@@ -1465,9 +1536,10 @@
       const items = idx.map(i => ({venue: id, idx: i, title: titleData[id][i]}));
       showModal(
         tr(`${venueLabel(id)} · Untagged titles · ${fmt(idx.length)}`, `${venueLabel(id)} · 미분류 제목 · ${fmt(idx.length)}건`),
+        trendBlock(v, "untagged", idx.length) +
         summaryBlock(venueNoteForCell(v, "untagged", idx.length), tr("Examples from untagged titles", "미분류 제목 요약")) +
         `<p>${tr(`Titles that did not pass the threshold for any of the 40 semantic topics (${pct(idx.length, v.count)} of ${fmt(v.count)}).`, `40개 의미 주제 중 임계값 이상으로 분류되지 않은 제목입니다. (${fmt(v.count)}건 중 ${pct(idx.length, v.count)})`)}</p>${links}`,
-        items, `${id}-${editions.get(id)}-unclassified`, false
+        items, `${id}-${editions.get(id)}-unclassified`, false, trendFor(v, "untagged", idx.length)
       );
       return;
     }
@@ -1493,14 +1565,14 @@
     showModal(
       tr(`${venueLabel(id)}${subtitle ? " · " + subtitle : ""} · ${fmt(idx.length)}`, `${venueLabel(id)}${subtitle ? " · " + subtitle : ""} · ${fmt(idx.length)}건`),
       label && !q && !dg && topicMap.has(label)
-        ? summaryBlock(venueNoteForCell(v, label, idx.length),
+        ? trendBlock(v, label, idx.length) + summaryBlock(venueNoteForCell(v, label, idx.length),
             tr(`Title-based summary · ${fmt(idx.length)} of ${fmt(v.count)} (${pct(idx.length, v.count)})`,
                `제목 기반 요약 · 학회 전체 ${fmt(v.count)}건 중 ${fmt(idx.length)}건 (${pct(idx.length, v.count)})`)) +
           `<details><summary>${tr("Venue scope and sources", "학회 집계 기준과 출처")}</summary><p>${safe(venueNote(v))}</p>${teamSummary}${links}</details>`
         : `<p>${safe(venueNote(v))}</p>${teamSummary}${links}`,
       items,
       `${id}-${editions.get(id)}-titles`,
-      false
+      false, !q && !dg ? trendFor(v, label, idx.length) : null
     );
   }
 
@@ -1608,7 +1680,9 @@
 
   function displayList() {
     const q = norm($("ed-in-list").value);
+    const proofOnly = proofIds && $("ed-proof")?.checked;
     selected = currentList.filter(item => {
+      if (proofOnly && !proofIds.has(item.idx)) return false;
       if (!q) return true;
       return currentIsCross
         ? norm(item.venue + " " + item.title).includes(q)
@@ -1927,7 +2001,8 @@ titles, topics = data["titles"], data["topic_matrix"]  # (${embCount}, 40)</code
     layout(); bindControls(); wireOnce();
     $("ed-export").disabled = true;
     overview();
-    const [notes, loadedTitles, loadedTopics] = await Promise.all([
+    const [trends, notes, loadedTitles, loadedTopics] = await Promise.all([
+      getJSON("cell-trends", "20261227-v2").catch(() => null),
       getJSON("cell-summaries", "20261227-1").catch(() => null),
       getJSON("titles"),
       getJSON("topics", "20261227-sem4b").catch(() => null)
@@ -1936,6 +2011,7 @@ titles, topics = data["titles"], data["topic_matrix"]  # (${embCount}, 40)</code
     semanticData = loadedTopics;
     if (notes && notes.asOf === snapshot.asOf && notes.asOf === semanticData?.asOf && notes.model === semanticData.model) {
       cellNotes = notes;
+      if (trends?.asOf === notes.asOf && trends.model === notes.model) cellTrends = trends;
     }
     for (const v of snapshot.venues) {
       if (titleData[v.id]?.length !== v.count) throw Error("Data mismatch");

@@ -1,0 +1,199 @@
+# Korean label, English label, token-bounded English regex, optional unspaced Korean regex (tab-separated)
+장문 맥락	long context	long (?:context|sequence)s?|context (?:extension|length)	장문맥|긴문맥
+언어 모델	language models	llms?|(?:large )?language models?	언어모델
+추론 과정	reasoning	reasoning|chain of thought|cot	추론과정
+수학 추론	mathematical reasoning	math(?:ematical)? reasoning|math problems?	수학추론
+시각 추론	visual reasoning	visual reasoning|multimodal reasoning	시각추론
+추론 시간 연산	test-time scaling	test time (?:scaling|compute)|inference time scaling
+코드 생성	code generation	code generation|program synthesis	코드생성
+검색 증강	retrieval augmentation	retrieval augmented|rag	검색증강
+멀티모달	multimodality	multi ?modal(?:ity)?	멀티모달
+비전·언어 모델	vision-language models	vlms?|mllms?|vision language models?	시각언어모델
+에이전트	AI agents	agents?|agentic	에이전트
+다중 에이전트	multiple agents	multi ?agents?	다중에이전트|멀티에이전트
+도구 사용	tool use	tool (?:use|using|learning|calling|selection)	도구사용
+게임 이론	game theory	games?|game theoretic|nash	게임이론
+보정	calibration	calibration|calibrating	신뢰도보정
+보상 모델	reward models	reward model(?:s|ing)?	보상모델
+오프라인 강화학습	offline RL	offline (?:rl|reinforcement learning)	오프라인강화학습
+강화학습	reinforcement learning	reinforcement learning|(?:offline |online )?rl|rlhf	강화학습
+검증 가능 보상	verifiable rewards	rlvr|verifiable rewards?
+정책 최적화	policy optimization	policy optimi[sz]ation|grpo	정책최적화
+밴딧	bandits	bandits?	밴딧
+확산 모델	diffusion	diffusion	확산모델
+확산 정책	diffusion policies	diffusion polic(?:ies|y)	확산정책
+플로우 매칭	flow matching	flow matching|rectified flow	플로우매칭
+확산 언어 모델	diffusion language models	diffusion (?:language models?|llms?)|d?llm diffusion
+워터마크	watermarking	watermark(?:s|ing)?	워터마크
+환각	hallucinations	hallucinat(?:e|es|ing|ion|ions)	환각
+적대적 공격	adversarial attacks	adversarial attacks?|jailbreak(?:ing|s)?	적대적공격
+머신 언러닝	unlearning	unlearning	언러닝
+프라이버시	privacy	privacy	프라이버시|개인정보
+공정성	fairness	fairness	공정성
+설명 가능성	interpretability	interpretability|interpretable|explainability|explainable	해석가능|설명가능
+경량화·압축	compression	compression|pruning|quantization	압축|양자화|가지치기
+지식 증류	distillation	distill(?:ing|ation)	증류
+미세 조정	fine-tuning	fine ?tun(?:ing|ed)|lora	미세조정|파인튜닝
+테스트 시점 적응	test-time adaptation	test time (?:adaptation|training)	테스트시점적응
+연합학습	federated learning	federated	연합학습
+학습 없는 적용	training-free methods	training free	학습없이
+제로샷	zero-shot methods	zero shot	제로샷
+소수 예시 학습	few-shot learning	few shot	퓨샷
+데이터셋	datasets	data ?sets?	데이터셋
+벤치마크	benchmarks	benchmarks?|benchmarking	벤치마크
+설문·문헌 검토	surveys and reviews	survey|literature review|systematic review	동향분석
+합성 데이터	synthetic data	synthetic (?:data|datasets?|images?)	합성데이터
+영역 적응	domain adaptation	domain adaptation	도메인적응
+동영상 생성	video generation	video (?:generation|synthesis)|text to video|image to video	동영상생성|비디오생성
+영상 편집	image or video editing	(?:image|video) editing	영상편집
+1인칭 영상	egocentric vision	egocentric|first person	1인칭
+행동 인식	action recognition	action recognition|activity recognition	행동인식|동작인식
+영상 질의응답	visual question answering	question answering|video qa|vqa	시각질의응답
+이상 탐지	anomaly detection	anomal(?:y|ies)|anomalous	이상탐지|이상검출
+변화 탐지	change detection	change detection	변화탐지
+인스턴스 분할	instance segmentation	instance segmentation	인스턴스분할
+의미 분할	semantic segmentation	semantic segmentation	의미분할
+개방형 어휘	open vocabulary	open vocabulary	개방어휘
+객체 탐지	object detection	object detection	객체탐지|객체검출
+깊이 추정	depth estimation	depth estimation|monocular depth	깊이추정
+자세 추정	pose estimation	pose estimation	자세추정
+사람 자세	human pose	human pose	인체자세
+다중 물체 추적	multi-object tracking	multi object tracking	다중객체추적
+광류	optical flow	optical flow	광류
+이벤트 카메라	event cameras	event cameras?|event based vision	이벤트카메라
+저조도	low light	low light	저조도
+초해상도	super-resolution	super resolution	초해상도
+노이즈 제거	denoising	denoising	노이즈제거
+다시점 영상	multiple views	multi ?view	다시점
+새 시점 합성	novel view synthesis	novel view	새시점
+가우시안 스플래팅	Gaussian splatting	gaussian splat(?:s|ting)?|[234]dgs	가우시안스플래팅
+신경 방사장	neural radiance fields	nerfs?|neural radiance fields?	신경방사장
+3D 복원	3D reconstruction	3d reconstruction|scene reconstruction	삼차원복원|3차원복원
+메시	meshes	mesh(?:es)?	메시
+분자·신약	molecules and drugs	molecular|molecules?|drugs?	분자|신약
+단백질	proteins	proteins?	단백질
+뇌파	EEG	eeg	뇌파
+의료 영상	medical imaging	medical imag(?:e|es|ing)|radiology|ultrasound|mri|histopathology|pathology	의료영상|초음파
+날씨·기후	weather and climate	climate|weather	기후|기상
+그래프 신경망	graph neural networks	gnns?|graph neural	그래프신경망
+시계열 예측	time-series forecasting	time series forecasting	시계열예측
+인과관계	causality	causal|causality	인과관계
+추천 시스템	recommendation	recommender|recommendation	추천시스템
+촉각	tactile sensing	(?:visuo ?)?tactile|touch sensing	촉각
+촉각 피드백	haptics	haptics?	햅틱
+힘 제어	force control	force (?:control|tracking|regulation)	힘제어
+파지	grasping	grasp(?:ing|s)?	파지
+그리퍼	grippers	grippers?	그리퍼
+정교한 조작	dexterity	dexterous|in hand manipulation	다지로봇손
+양팔 조작	bimanual manipulation	bi ?manual|dual arm	양팔|양손
+이동 조작	mobile manipulation	mobile manipulators?|mobile manipulation	이동형매니퓰레이터|이동조작
+변형 물체	deformable objects	deformable|cloth|garments?|cables?	변형체
+수술	surgery	surger(?:y|ies)|surgical|laparoscop(?:y|ic)|suturing	수술
+로봇팔	robot arms	robot(?:ic)? arms?|manipulators?	로봇팔|매니퓰레이터
+로봇 조작	robot manipulation	manipulation	로봇조작
+원격 조작	teleoperation	tele ?operat(?:ion|ed|ing)	원격조작
+시연	demonstrations	demonstrations?	시연|시범
+모방학습	imitation learning	imitation learning|behavio(?:u)?r(?:al)? cloning	모방학습
+시뮬레이션에서 실물로의 전이	sim-to-real transfer	sim ?2 ?real|sim(?:ulation)? to real	심투리얼
+시각·운동 연계	visuomotor methods	visuomotor	시각운동
+비전·언어·행동 모델	vision-language-action models	vlas?|vision language actions?	시각언어행동
+월드 모델	world models	world model(?:s|ing)?	월드모델
+장기 과제	long-horizon tasks	long horizon	장기과제
+로봇 기종 간 전이	cross-embodiment transfer	cross embodiment|multi embodiment|cross robot
+휴머노이드	humanoids	humanoids?	휴머노이드|인간형로봇
+사족보행	quadrupeds	quadruped(?:al|s)?	사족|4족
+이족보행	bipeds	biped(?:al|s)?	이족|2족
+전신 동작	whole-body motion	whole body	전신
+착용형 로봇·외골격	wearables and exoskeletons	wearables?|exoskeletons?|exosuits?	착용형|웨어러블|외골격
+보행	gait and walking	gait|walking	보행(?!자)
+재활	rehabilitation	rehabilitation	재활
+인체 동작	human motion	human motion	인체동작
+표정·얼굴	face and expression	facial|faces?	얼굴|표정
+시선	gaze	eye tracking|gaze	시선
+아바타	avatars	avatars?	아바타
+사회적 로봇	social robots	social robots?|socially assistive	소셜로봇
+사람과 로봇의 협업	human–robot collaboration	human robot collaboration|cobots?|collaborative robots?	협동로봇|인간로봇협업
+사용자 연구	user studies	user stud(?:y|ies)	사용자연구
+신뢰	trust	trust|trustworthiness	신뢰
+다중 로봇	multiple robots	multi ?robots?|robot teams?	다중로봇|멀티로봇
+군집	swarms	swarms?|swarming	군집
+소프트 로봇	soft robotics	soft (?:robot(?:s|ics?)?|actuators?|manipulators?|grippers?)	소프트로봇
+연속체 로봇	continuum robots	continuum	연속체로봇
+소형·마이크로 로봇	microrobots	micro ?robots?|micro ?robotic	마이크로로봇
+드론	drones	drones?|uavs?|quadrotors?|quadcopters?|aerial (?:robots?|robotic|vehicles?|manipulation)	드론|무인기
+수중 로봇·환경	underwater systems	underwater|auvs?|subsea	수중
+선박	ships and vessels	ships?|vessels?|maritime	선박|해상
+소나	sonar	sonars?	소나센서|소나영상
+달·행성 탐사	lunar and planetary exploration	lunar|planetary|mars|rovers?	달탐사|행성
+우주선·궤도	spacecraft and orbits	spacecraft|orbital|on orbit|space robots?	우주선|궤도상
+실내	indoor settings	indoor	실내
+실외·비포장 환경	outdoor and off-road settings	outdoor|off road|unstructured terrain	야외|비포장
+충돌·장애물 회피	collision and obstacle avoidance	obstacle avoidance|collision avoidance	충돌회피|장애물회피
+경로 계획	path planning	path planning|route planning	경로계획
+동작 계획	motion planning	motion planning	모션계획
+궤적 계획	trajectory planning	trajectory planning	궤적계획
+시각·언어 내비게이션	vision-language navigation	vision (?:and )?language navigation|vln	시각언어내비게이션
+장소 인식	place recognition	place recognition|loop closures?	장소인식|루프폐쇄
+이동량 추정	odometry	odometry|vio|lio	오도메트리
+관성 센서	inertial sensing	inertial|imus?	관성센서|관성항법
+라이다	LiDAR	lidars?	라이다
+레이더	radar	radars?	레이더
+위성항법	satellite navigation	gnss|gps|rtk	위성항법
+점군	point clouds	point ?clouds?	포인트클라우드|점군
+점군 정합	point cloud registration	point ?cloud registration	점군정합
+센서 융합	sensor fusion	sensor fusion|multi ?sensor	센서융합|다중센서
+지도 작성	mapping	robot mapping|semantic mapping|3d mapping|simultaneous locali[sz]ation and mapping	지도작성|지도구축
+SLAM	SLAM	slam|simultaneous locali[sz]ation and mapping
+모델 예측 제어	model predictive control	mpc|model predictive control	모델예측제어
+궤적 최적화	trajectory optimization	trajectory optimi[sz]ation	궤적최적화
+최적제어	optimal control	optimal control	최적제어
+제어 장벽 함수	control barrier functions	control barrier|cbfs?	제어장벽함수
+안정성	stability	stability|stabilization	안정성
+시간 지연	time delay	time delays?|delays?	시간지연
+비선형 시스템	nonlinear systems	nonlinear systems?	비선형시스템
+임피던스·어드미턴스	impedance and admittance	impedance|admittance	임피던스|어드미턴스
+외란 관측기	disturbance observers	disturbance observers?	외란관측기
+슬라이딩 모드	sliding modes	sliding mode	슬라이딩모드
+고장 탐지·진단	fault monitoring	faults?|failure detection	고장|결함진단
+칼만 필터	Kalman filtering	kalman|ekf|ukf	칼만
+시스템 식별	system identification	system identification	시스템식별
+협력 제어	cooperative control	cooperative control|formation control	협력제어|편대제어
+합의 제어	consensus	consensus	합의제어
+이벤트 기반 제어	event-triggered control	event triggered	이벤트트리거
+자율주행	autonomous driving	autonomous (?:driving|vehicles?)|automated (?:driving|vehicles?)|self driving	자율주행
+협력 인지	cooperative perception	cooperative perception|collaborative perception	협력인지
+엔드투엔드 주행	end-to-end driving	end to end (?:autonomous )?driving	종단간자율주행
+보행자	pedestrians	pedestrians?	보행자
+운전자	drivers	drivers?	운전자
+차로	traffic lanes	lanes?	차선|차로
+교차로	intersections	intersections?	교차로
+교통 신호	traffic signals	traffic (?:lights?|signals?)|signal control	교통신호
+교통량	traffic flow	traffic flow|traffic volume	교통량
+궤적 예측	trajectory prediction	trajectory (?:forecasting|prediction)|motion (?:forecasting|prediction)	궤적예측
+군집 주행	platooning	platoons?|platooning	군집주행
+철도	railways	rail|railways?|railroads?	철도
+도로	roads	roads?|roadway	도로
+제조	manufacturing	manufacturing	제조
+조립	assembly	assembly	조립
+일정 계획	scheduling	scheduling	스케줄링
+디지털 트윈	digital twins	digital twins?	디지털트윈
+배터리	batteries	batter(?:y|ies)	배터리
+전력망	power grids	power (?:grids?|systems?)|microgrids?|smart grids?	전력망|전력계통
+전기차	electric vehicles	electric vehicles?	전기차|전기자동차
+풍력	wind power	wind (?:turbines?|energy|power)	풍력
+위성 영상	satellite imagery	satellite (?:imagery|images?|data)	위성영상
+원격탐사	remote sensing	remote sensing	원격탐사
+초분광	hyperspectral imaging	hyperspectral	초분광
+산림	forests	forests?|forestry	산림
+건물	buildings	buildings?	건물
+도시	urban environments	urban|cities|city	도시
+문화유산	cultural heritage	heritage	문화유산
+가상현실	virtual reality	virtual reality|vr	가상현실
+증강현실	augmented reality	augmented reality	증강현실
+몰입형 경험	immersion	immersive	몰입형
+조명 변경	relighting	relighting	재조명
+광선 추적	ray tracing	ray tracing|path tracing	광선추적
+렌더링	rendering	rendering	렌더링
+음성	speech	speech	음성
+손동작	gestures	gestures?	제스처|손동작
+유체	fluids	fluids?	유체

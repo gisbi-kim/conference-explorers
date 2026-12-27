@@ -380,3 +380,36 @@ html[lang=ko] #eda .ed-expanded td.ed-cov-col .ed-note-text::before{content:"미
  #eda #ed-modal #ed-save{font-size:13px;padding:8px}
  #ed-titles ol{padding-left:32px}
 }
+
+/* Compare the same topic first, then describe the underlying work. */
+.ed-flag,#eda .ed-matrix button[data-status=focus]::after{display:inline-block;content:"";background:#ed741d;width:7px;height:7px;border:1px solid white;border-radius:50%;box-shadow:0 0 0 1px #9b48072b;vertical-align:1px}
+#eda .ed-matrix button[data-status=focus]{position:relative}
+#eda .ed-matrix button[data-status=focus]::after{position:absolute;right:4px;top:4px}
+#eda .ed-note-tools .ed-method-note{margin:0;padding:0;border:0;color:var(--ed-text);max-width:100%}
+#eda .ed-method-note[open]{order:2;flex-basis:100%;padding:8px 12px;background:#f6f9ff;border-radius:10px}
+#eda .ed-method-note summary{font-size:12px;color:var(--ed-blue);cursor:pointer}
+#eda .ed-expanded thead th:not(:first-child){width:clamp(180px,52vw,296px)}
+#eda .ed-expanded .ed-note-text strong,#ed-preview strong{display:block;color:#1556aa;font-weight:800;margin:6px 0 2px;font-size:12px}
+#eda .ed-expanded .ed-note-text strong:first-child,#ed-preview .ed-preview-trend strong{color:#9b4806;margin-top:0}
+#eda .ed-expanded td button[data-status=focus]{background:#fffaf1!important}
+#eda #ed-preview{width:min(430px,calc(100vw - 16px));max-height:calc(100dvh - 16px);padding:12px 15px}
+#eda #ed-preview p{margin-top:1px;line-height:1.45}
+.ed-preview-trend{margin:7px 0;padding:7px 0;border-block:1px solid var(--ed-line);white-space:pre-line;font-size:14px;font-weight:550;color:var(--ink)}
+#eda .ed-trend{border-radius:12px;border:1px solid #f7dbbb;padding:11px 14px;margin:10px 0;background:linear-gradient(115deg,#fff6eb,#fffdf9);line-height:1.5;overflow-wrap:anywhere}
+#eda .ed-trend b{color:#91410b;font-size:12px}
+#eda .ed-trend p{font-size:15px;font-weight:600;color:var(--ink);margin:3px 0}
+#eda .ed-trend small{font-size:12px;color:#5c5360}
+#eda .ed-prior{margin-top:6px;padding-top:6px;border-top:1px solid #f1dfc9;color:#6d401e}
+#eda .ed-proof{display:flex;align-items:center;gap:6px;margin:7px 0 0;color:#85410e;font-size:13px;font-weight:700;cursor:pointer}
+#eda .ed-proof input{width:15px;height:15px;margin:0;accent-color:#b9590a;flex:none}
+#eda #ed-detail:has(.ed-trend){overflow-y:auto;flex:0 0 auto;min-height:86px;max-height:52dvh;overscroll-behavior:contain}
+#eda #ed-detail .ed-trend+.ed-note{margin:8px 0;padding:9px 14px}
+#eda #ed-detail .ed-trend+.ed-note p{margin:2px 0;font-size:14px}
+#eda #ed-modal:has(.ed-trend) #ed-titles{min-height:min(14dvh,120px)}
+@media(max-width:640px){
+ #eda .ed-note-tools>span{order:1}
+ #eda .ed-note-tools .ed-method-note:not([open]){order:1}
+ #eda .ed-trend{padding:8px 11px}
+ #eda .ed-trend p{font-size:14px}
+ #eda .ed-matrix button[data-status=focus]::after{width:5px;height:5px;right:2px;top:2px}
+}

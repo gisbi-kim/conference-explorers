@@ -21,6 +21,11 @@ def check():
     venues = {v["id"]: v["count"] for v in summary["venues"]}
     if not (venues.keys() == titles.keys() == notes["venues"].keys() == tags["venues"].keys()):
         raise ValueError("Venue sets differ")
+    trends = load("cell-trends")
+    if trends["asOf"] != tags["asOf"] or trends["model"] != tags["model"]:
+        raise ValueError("Trend and tag snapshots differ")
+    if trends["venues"].keys() != venues.keys():
+        raise ValueError("Venue sets differ in trends")
     populated = untagged = 0
     for vid, total in venues.items():
         rows, entries = tags["venues"][vid], notes["venues"][vid]
@@ -29,7 +34,22 @@ def check():
         counts = Counter(label for row in rows for label in ([labels[t] for t in row] or ["untagged"]))
         if counts != {label: entry["n"] for label, entry in entries.items()} or counts.keys() != entries.keys():
             raise ValueError(f"Check counts and missing or extra summaries for {vid}")
+        comparisons = trends["venues"][vid]
+        if entries.keys() != comparisons.keys():
+            raise ValueError(f"Missing or extra comparisons for {vid}")
+        by_label = {label: i for i, label in labels.items()}
         for label, entry in entries.items():
+            r = comparisons[label]
+            if r["n"] != entry["n"] or not r["ko"].strip() or not r["en"].strip():
+                raise ValueError(f"Check trend for {vid} / {label}")
+            indices = r.get("hits", [])
+            if len(set(indices)) != len(indices) or any(
+                not 0 <= i < total or (bool(rows[i]) if label == "untagged" else by_label[label] not in rows[i])
+                for i in indices
+            ):
+                raise ValueError(f"Check supporting titles for {vid} / {label}")
+            if r.get("source") == "tag" and any(by_label[r["key"]] not in rows[i] for i in indices):
+                raise ValueError(f"Check co-occurrence for {vid} / {label}")
             for lang in ("ko", "en"):
                 text = entry.get(lang, "")
                 if not text.strip() or text != text.strip() or "\n" in text:
