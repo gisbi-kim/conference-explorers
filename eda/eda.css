@@ -26,6 +26,14 @@ html:not(.eda-mode) #eda,.eda-mode main>.hero,.eda-mode main>.grid,.eda-mode mai
 .ed-head{margin:3px 1px 19px;align-items:end}
 .ed-controls small{margin-right:7px}
 #eda #ed-export,#eda #ed-save,#eda #ed-apply{color:white;border:0;background:linear-gradient(115deg,#1566c9,#4456c6);padding:9px 17px}
+#eda a.ed-dl-btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--ed-line);background:#fff;color:var(--ed-blue);border-radius:10px;padding:8px 13px;font-weight:650;font-size:14px;line-height:1.5;text-decoration:none;white-space:nowrap}
+#eda a.ed-dl-btn:hover{border-color:#9abbe8;background:#f4f8ff;text-decoration:none}
+#eda a.ed-dl-btn.primary{color:#fff;border:0;background:linear-gradient(115deg,#1566c9,#4456c6);padding:8px 14px}
+#eda a.ed-dl-btn.primary:hover{filter:brightness(1.05);color:#fff}
+.ed-emb-box{background:linear-gradient(135deg,#f5f9ff,#fff8f3);border:1px solid rgba(36,116,219,.18);border-radius:13px;padding:13px 15px;margin:10px 0 12px;display:flex;flex-direction:column;gap:9px}
+.ed-emb-box b{display:block;font-size:14px;color:var(--ink)}
+.ed-emb-box pre{margin:0;background:#18243a;color:#e7eefc;border-radius:9px;padding:10px 12px;overflow-x:auto;font-size:12px;line-height:1.55}
+.ed-emb-box pre code{color:inherit;white-space:pre;overflow-wrap:normal;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
 #eda #ed-export:disabled{opacity:.55}
 #eda #ed-year{width:auto;min-height:36px;border:1px solid var(--ed-line);border-radius:12px;background:#fff;padding:6px 10px;color:var(--ink);font-weight:700;cursor:pointer}
 #eda .ed-filters [hidden],#eda .ed-sim-compare[hidden]{display:none}
@@ -274,7 +282,7 @@ body:has(#eda dialog[open]){overflow:hidden}
  #eda .ed-kw-form input{flex:1;width:auto;max-width:none;font-size:16px}
  #eda .ed-venue-tools input{width:100%;font-size:16px}
  #eda h2{font-size:19px}
- #eda .ed-controls button,#eda .ed-filters button{padding:6px 10px;font-size:13px}
+ #eda .ed-controls button,#eda .ed-controls a.ed-dl-btn,#eda .ed-filters button{padding:6px 10px;font-size:13px}
  #eda .ed-seg button{padding:6px 7px;font-size:12px}
  .ed-kpis>div,.ed-panel,#eda dialog:is(#ed-modal,#ed-picker){padding:14px;border-radius:15px}
  #eda .ed-kpis small{font-size:11px}

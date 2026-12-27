@@ -896,18 +896,59 @@ def run_audit(
                     print(f"    (z={zv:.2f} p={pv:.2f} n={nv:.2f}) {title}")
 
 
+def export_embeddings_npz(
+    summary: dict[str, Any],
+    titles_by_venue: dict[str, list[str]],
+    unique_titles: list[str],
+    title_to_uid: dict[str, int],
+    title_embs: np.ndarray,
+    assigned: list[list[int]],
+    out_path: Path,
+) -> float:
+    venue_ids: list[str] = []
+    entry_title_idx: list[int] = []
+    for v in summary["venues"]:
+        vid = v["id"]
+        for t in titles_by_venue[vid]:
+            venue_ids.append(vid)
+            entry_title_idx.append(title_to_uid[t])
+
+    topic_matrix = np.zeros((len(unique_titles), len(TOPICS)), dtype=np.uint8)
+    for uid, tids in enumerate(assigned):
+        for tid in tids:
+            topic_matrix[uid, tid] = 1
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(
+        out_path,
+        embeddings=title_embs.astype(np.float16),
+        titles=np.array(unique_titles, dtype=str),
+        venue_ids=np.array(venue_ids, dtype=str),
+        entry_title_idx=np.array(entry_title_idx, dtype=np.int32),
+        topic_labels=np.array([t["label"] for t in TOPICS], dtype=str),
+        topic_families=np.array([t["family"] for t in TOPICS], dtype=str),
+        topic_matrix=topic_matrix,
+        model=np.array(MODEL_ID),
+        as_of=np.array(summary["asOf"]),
+    )
+    size_mb = out_path.stat().st_size / (1024 * 1024)
+    print(f"Wrote {out_path} ({size_mb:.2f} MB)", flush=True)
+    return size_mb
+
+
 def write_topics_json(
     summary: dict[str, Any],
     titles_by_venue: dict[str, list[str]],
     title_to_uid: dict[str, int],
     assigned: list[list[int]],
     out_path: Path,
+    embeddings_meta: dict[str, Any] | None = None,
 ):
     venues_out = {}
     for v in summary["venues"]:
         vid = v["id"]
         venues_out[vid] = [assigned[title_to_uid[t]] for t in titles_by_venue[vid]]
-    payload = {
+    payload: dict[str, Any] = {
         "model": MODEL_ID,
         "method": "multi-prototype semantic cosine similarity with contrastive confounders and competition margin (max 3 topics/title)",
         "asOf": summary["asOf"],
@@ -917,6 +958,8 @@ def write_topics_json(
         ],
         "venues": venues_out,
     }
+    if embeddings_meta:
+        payload["embeddings"] = embeddings_meta
     text = json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n"
     out_path.write_text(text, encoding="utf-8", newline="\n")
     print(f"\nWrote {out_path} ({len(text.encode('utf-8')) / 1024:.1f} KB)")
@@ -930,6 +973,8 @@ def main():
     parser.add_argument("--batch-size", type=int, default=256)
     parser.add_argument("--rescore", action="store_true", help="Reuse cached title embeddings")
     parser.add_argument("--audit-only", action="store_true", help="Skip writing eda/topics.json")
+    parser.add_argument("--export-npz", type=Path, default=None, help="Export pickle-free compressed NPZ embedding bundle")
+    parser.add_argument("--embeddings-url", type=str, default=None, help="Public download URL for the NPZ bundle")
     parser.add_argument("--abs-floor", type=float, default=0.455)
     parser.add_argument("--neg-margin", type=float, default=0.025)
     parser.add_argument("--neg-penalty", type=float, default=1.0)
@@ -1002,8 +1047,25 @@ def main():
 
     run_audit(summary, titles_by_venue, unique_titles, title_to_uid, assigned, pos_sim, neg_sim, penalized, z)
 
+    embeddings_meta = None
+    if args.export_npz is not None:
+        size_mb = export_embeddings_npz(
+            summary, titles_by_venue, unique_titles, title_to_uid, title_embs, assigned, args.export_npz
+        )
+        embeddings_meta = {
+            "url": args.embeddings_url or args.export_npz.name,
+            "file": args.export_npz.name,
+            "sizeMB": round(size_mb, 1),
+            "count": int(title_embs.shape[0]),
+            "entries": int(sum(len(titles_by_venue[v["id"]]) for v in summary["venues"])),
+            "dim": int(title_embs.shape[1]),
+            "dtype": "float16",
+        }
+
     if not args.audit_only:
-        write_topics_json(summary, titles_by_venue, title_to_uid, assigned, HERE / "topics.json")
+        write_topics_json(
+            summary, titles_by_venue, title_to_uid, assigned, HERE / "topics.json", embeddings_meta=embeddings_meta
+        )
 
 
 if __name__ == "__main__":

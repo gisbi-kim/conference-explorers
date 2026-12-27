@@ -201,6 +201,7 @@
 
   const jumpTo = location.hash.slice(1);
   const BATCH_SIZE = 100;
+  const DEFAULT_EMB_URL = "https://github.com/gisbi-kim/conference-explorers/releases/download/embeddings-2026-12-27/conference-embeddings-qwen3-0.6b-fp16.npz";
   let titleData, semanticData = null, snapshot, chosen, ranked, selected, currentList, currentVenue, currentIsCross = false, renderedCount = 0, filterTimer;
   const titleKeys = new Map();
   const hits = new Map();
@@ -568,7 +569,7 @@
       <div class="ed-head">
         <div><div class="ed-kicker">APRL &nbsp;/&nbsp; CONFERENCE DATA &nbsp;·&nbsp; ${rangeText()}</div>
         <h1>학회별 <span class="spectrum">논문 통계</span></h1></div>
-        <div class="ed-controls"><small>${snapshot.asOf} 기준</small><button id="ed-share">링크 복사</button><button id="ed-export">CSV ↓</button></div>
+        <div class="ed-controls"><small>${snapshot.asOf} 기준</small><button id="ed-share">링크 복사</button><a id="ed-emb-btn" class="ed-dl-btn" href="${DEFAULT_EMB_URL}" target="_blank" rel="noopener" title="Qwen3-Embedding-0.6B 제목 임베딩 (.npz · 1,024차원 float16 · 95.8 MB)">임베딩 ↓</a><button id="ed-export">CSV ↓</button></div>
       </div>
       <div class="ed-flex ed-filters" aria-label="개최 연도와 분야 필터">
         <select id="ed-year" aria-label="개최 연도">
@@ -630,7 +631,7 @@
       </div>
       <section class="ed-panel"><h2>자료와 출처</h2><p class="hint">선택한 학회의 집계 내역입니다. 제목 검색은 위의 규모 차트에만 적용됩니다.</p>
         <div id="ed-sources"></div>
-        <p class="hint">${external("https://github.com/gisbi-kim/conference-explorers/tree/master/eda", "데이터 생성 방식과 한계")} · ${external("neurips2026/DATA_LICENSE.txt", "NeurIPS 데이터 라이선스")}</p>
+        <p class="hint">${external("https://github.com/gisbi-kim/conference-explorers/tree/master/eda", "데이터 생성 방식과 한계")} · <a id="ed-emb-footer" href="${DEFAULT_EMB_URL}" target="_blank" rel="noopener">Qwen3 임베딩 (.npz) ↓</a> · <a href="eda/topics.json" download="topics.json">주제 분류 JSON ↓</a> · ${external("neurips2026/DATA_LICENSE.txt", "NeurIPS 데이터 라이선스")}</p>
       </section>
       <dialog id="ed-modal" aria-labelledby="ed-dialog-title">
         <div class="ed-flex between"><h2 id="ed-dialog-title"></h2><button id="ed-close" aria-label="닫기">닫기 ×</button></div>
@@ -1533,7 +1534,33 @@
     const semDesc = new Map((semanticData?.topics || []).map(t => [t.label, t.desc]));
     const usingSem = !!semanticData?.venues && snapshot.venues.some(v => semanticData.venues[v.id]?.length === v.count);
     const modelName = semanticData?.model || "Qwen/Qwen3-Embedding-0.6B";
+    const emb = semanticData?.embeddings;
+    const embUrl = emb?.url || DEFAULT_EMB_URL;
+    const embSize = emb?.sizeMB ? `${emb.sizeMB} MB` : "95.8 MB";
+    const embBtn = $("ed-emb-btn");
+    if (embBtn) {
+      embBtn.href = embUrl;
+      embBtn.title = `${modelName} 전체 ${fmt(emb?.count || 51851)}개 고유 제목 임베딩 · ${fmt(emb?.dim || 1024)}차원 ${emb?.dtype || "float16"} (.npz · ${embSize})`;
+    }
+    const embFoot = $("ed-emb-footer");
+    if (embFoot) embFoot.href = embUrl;
     html("ed-taxonomy-body", `
+      <div class="ed-emb-box">
+        <div class="ed-flex between">
+          <div>
+            <b>임베딩 · 분류 파일 내려받기</b>
+            <small>전체 ${fmt(emb?.count || 51851)}개 고유 제목 · ${fmt(emb?.dim || 1024)}차원 ${safe(emb?.dtype || "float16")} (L2 정규화, pickle-free)</small>
+          </div>
+          <div class="ed-flex">
+            <a class="ed-dl-btn primary" href="${safe(embUrl)}" target="_blank" rel="noopener">임베딩 받기 (.npz · ${safe(embSize)}) ↓</a>
+            <a class="ed-dl-btn" href="eda/topics.json" download="topics.json">주제 분류 JSON ↓</a>
+          </div>
+        </div>
+        <pre><code>import numpy as np
+data = np.load("${safe(emb?.file || "conference-embeddings-qwen3-0.6b-fp16.npz")}", allow_pickle=False)
+embs = data["embeddings"].astype(np.float32)  # (${emb?.count || 51851}, ${emb?.dim || 1024})
+titles, topics = data["titles"], data["topic_matrix"]  # (${emb?.count || 51851}, 40)</code></pre>
+      </div>
       <div class="ed-method-notes">
         <p><b>① 의미 임베딩 분류 (${safe(usingSem ? modelName : "정규식 대체")})</b> · 단순 키워드 일치 대신 각 논문 제목을 1,024차원 의미 벡터로 임베딩하고, 주제별 <b>다중 프로토타입</b>(긍정 정의)과의 최대 코사인 유사도를 계산합니다. <code>Contrastive/Spatial Alignment</code>나 <code>Control Barrier Functions</code>가 <code>AI 정렬·안전·해석</code>에 섞이거나, <code>AR</code>(Autoregressive)·<code>Multi-Head Attention</code>이 <code>XR·가상환경</code>에 섞이는 동음이의어 오탐을 막기 위해 <b>대조 제외(Negative Confounder)</b> 프로토타입과 하드 거부(Veto)를 함께 적용합니다.</p>
         <p><b>② 주제별 Z-점수 보정 &amp; 다중 라벨</b> · 주제마다 유사도 분포가 다르므로 전체 코퍼스 기준 Z-점수로 표준화한 뒤, 절대 유사도 하한과 경쟁 마진을 통과한 주제만 <b>논문당 최대 3개</b>까지 부여합니다. 사전 미포함 학회는 정규식 규칙으로 자동 대체합니다.</p>
@@ -1575,7 +1602,7 @@
     overview();
     const [loadedTitles, loadedTopics] = await Promise.all([
       getJSON("titles"),
-      getJSON("topics", "20261227-sem1").catch(() => null)
+      getJSON("topics", "20261227-sem2").catch(() => null)
     ]);
     titleData = loadedTitles;
     semanticData = loadedTopics;

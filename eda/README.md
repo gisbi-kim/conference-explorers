@@ -21,6 +21,19 @@ Choose **학회 직접 선택** to compare specific conferences across fields. F
 - **DGIST.** Look for the standalone acronym, 대구경북과학기술원 or the English name with “and” or “&” in published affiliation labels. Count each matching title once. The denominator includes only titles with usable affiliation labels. Across 30 venues this gives 127 matches among 45,545 titles. The joint iSpaRo programme lists speaker affiliations. Affiliation coverage varies and these matches cannot measure institutional output. A blank means unavailable.
 - **Exports.** The summary CSV preserves the first 24 venue columns (including the current ranking value, sources and coverage notes) and appends the 40 topic counts. The title dialog exports all rows matching its local search for single-venue, unclassified, custom-keyword, distinctive-phrase, cross-venue topic, and co-occurrence intersection views. Bookmarks and account data are never read. Copy link includes the search phrase and active topic view settings (`subview`, `family`, `unit`, `scale`, `column`, `dir`, `kw`, `pair`).
 
+## Embeddings download
+
+Precomputed `Qwen/Qwen3-Embedding-0.6B` title embeddings (`51,851 × 1,024`, `float16`, L2-normalized, pickle-free `.npz`, 95.8 MB) are published as a GitHub Release asset: [embeddings-2026-12-27](https://github.com/gisbi-kim/conference-explorers/releases/tag/embeddings-2026-12-27).
+
+```python
+import numpy as np
+
+data = np.load("conference-embeddings-qwen3-0.6b-fp16.npz", allow_pickle=False)
+embs = data["embeddings"].astype(np.float32)  # (51851, 1024)
+titles = data["titles"]
+topics = data["topic_matrix"]  # (51851, 40)
+```
+
 ## Refresh and validation
 
 From the repository root, use Python 3.10+, Requests and Beautiful Soup.
