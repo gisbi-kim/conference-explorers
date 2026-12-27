@@ -25,14 +25,14 @@ html:not(.eda-mode) #eda,.eda-mode main>.hero,.eda-mode main>.grid,.eda-mode mai
 .ed-head,.between{justify-content:space-between}
 .ed-head{margin:3px 1px 19px;align-items:end}
 .ed-controls small{margin-right:7px}
-#eda #ed-export,#eda #ed-save{color:white;border:0;background:linear-gradient(115deg,#1566c9,#4456c6);padding:9px 17px}
+#eda #ed-export,#eda #ed-save,#eda #ed-apply{color:white;border:0;background:linear-gradient(115deg,#1566c9,#4456c6);padding:9px 17px}
 #eda #ed-export:disabled{opacity:.55}
 #eda .ed-filters{gap:6px;margin-bottom:18px}
 #eda .ed-filters button{border-radius:999px;padding:7px 15px;background:#ffffffb8;color:#475571}
 #eda .ed-filters [aria-pressed=true]{background:var(--aprl-navy);color:white;border-color:var(--aprl-navy)}
 .ed-kpis,.ed-overview,.ed-pair{display:grid;gap:16px;align-items:start;margin-bottom:18px}
 .ed-kpis{grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch}
-.ed-kpis>div,.ed-panel,dialog#ed-modal{background:var(--glass-bg-strong);box-shadow:var(--glass-shadow-sm);border:1px solid white;border-radius:20px;padding:23px;min-width:0}
+.ed-kpis>div,.ed-panel,dialog:is(#ed-modal,#ed-picker){background:var(--glass-bg-strong);box-shadow:var(--glass-shadow-sm);border:1px solid white;border-radius:20px;padding:23px;min-width:0}
 .ed-kpis>div{padding:17px 22px;color:var(--ed-text);font-weight:650;display:flex;flex-direction:column}
 .ed-kpis>div:nth-child(2){background:linear-gradient(118deg,#145ac6,#5049bd);color:white;border-color:transparent}
 #eda .ed-kpis>div:nth-child(2) :is(small,b){color:white}
@@ -108,9 +108,9 @@ html:not(.eda-mode) #eda,.eda-mode main>.hero,.eda-mode main>.grid,.eda-mode mai
 #eda .ed-team-row{grid-template-columns:105px minmax(0,1fr) 43px}
 #eda .ed-team-row .ed-stack{height:13px}
 #ed-sources{display:grid;grid-template-columns:1fr 1fr;gap:0 25px;align-items:start}
-#eda dialog#ed-modal{max-width:760px;width:94vw;max-height:90dvh;background:#fff;color:var(--ink);box-shadow:var(--glass-shadow-lg)}
-#ed-modal::backdrop{background:rgba(21,33,65,.44);backdrop-filter:blur(3px)}
-body:has(#ed-modal[open]){overflow:hidden}
+#eda dialog:is(#ed-modal,#ed-picker){max-width:760px;width:94vw;max-height:90dvh;background:#fff;color:var(--ink);box-shadow:var(--glass-shadow-lg)}
+:is(#ed-modal,#ed-picker)::backdrop{background:rgba(21,33,65,.44);backdrop-filter:blur(3px)}
+body:has(#eda dialog[open]){overflow:hidden}
 #ed-detail{font-size:13px}
 #ed-titles{max-height:43dvh;overflow:auto;overscroll-behavior:contain;margin:12px 0 17px}
 #ed-titles ol{padding-left:39px;margin:0}
@@ -139,7 +139,7 @@ body:has(#ed-modal[open]){overflow:hidden}
  #eda h2{font-size:19px}
  #eda .ed-controls button,#eda .ed-filters button{padding:6px 10px;font-size:13px}
  #eda .ed-seg button{padding:6px 7px;font-size:12px}
- .ed-kpis>div,.ed-panel,#eda dialog#ed-modal{padding:14px;border-radius:15px}
+ .ed-kpis>div,.ed-panel,#eda dialog:is(#ed-modal,#ed-picker){padding:14px;border-radius:15px}
  #eda .ed-kpis small{font-size:11px}
  .ed-kpis{gap:8px}
  #eda .ed-bar{grid-template-columns:16px 72px minmax(0,1fr) 41px}
@@ -164,3 +164,22 @@ body:has(#ed-modal[open]){overflow:hidden}
  .aprl .links a.nav-cta{padding-inline:8px;font-size:11px}
  #eda .ed-filters button{font-size:12px;padding-inline:8px}
 }
+#eda #ed-choose[aria-pressed=false]{color:var(--ed-blue);border-color:#aabfe1}
+#eda #ed-picker[open]{display:flex;flex-direction:column;max-width:850px}
+#eda #ed-picker .hint{margin-bottom:9px}
+#eda .ed-picker-actions button{font-size:13px;padding:5px 10px}
+#ed-options{overflow:auto;overscroll-behavior:contain;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:4px 5px;margin:10px -5px 14px}
+#ed-options label{cursor:pointer;display:flex;align-items:center;gap:8px;border-radius:11px;border:1px solid var(--ed-line);min-height:44px;padding:9px 11px;line-height:1.3;font-weight:650}
+#ed-options label:has(:checked){border-color:#93b8ef;background:#edf5ff;color:#184d9a}
+#ed-options label:focus-within{outline:2px solid var(--ed-blue)}
+#ed-options label:hover{border-color:#93b8ef}
+#eda #ed-options input{accent-color:var(--ed-blue);margin:0;flex:none;width:16px;height:16px;cursor:pointer;padding:0}
+#ed-options small{margin-left:auto}
+#ed-picked{color:var(--ed-blue)}
+#eda #ed-apply:disabled{opacity:.45}
+@media(max-width:700px){
+ #ed-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ #ed-options label{padding:6px;gap:5px;font-size:12px}
+ #eda #ed-options small{font-size:11px}
+}
+@media(max-width:365px){#ed-options{grid-template-columns:1fr}}

@@ -4,6 +4,8 @@
 
 This Korean-language view is part of the existing static conference index. Its December 27, 2026 snapshot covers 30 explorers and 41,398 indexed programme records. It loads the summary and title list only when the statistics view opens. The directory still works independently of these data files.
 
+Choose **학회 직접 선택** to compare specific conferences across fields. For example, [compare 3DV, ACCV, ISMAR, ISPRS, ISRR, MFI and SIGGRAPH Asia](https://gisbi-kim.github.io/conference-explorers/?view=eda&venues=3DV,ACCV,ISMAR,ISPRS,ISRR,MFI,SIGGRAPH+Asia&family=space). Selection applies to all charts, the source list and the summary CSV. The share link records the selection in the `venues` parameter. Use **전체** to return to the full directory. Back and Forward restore the previous comparison.
+
 ## What the numbers represent
 
 - **Titles.** Each venue counts a title once after Unicode NFC normalization, case folding and whitespace cleanup. Titles remain separate across conferences. This removes 422 repeat appearances at IFAC, five at ICRA and three at HRI, leaving 40,968 titles. Matching titles can occasionally refer to different works. Different wordings can refer to the same work.

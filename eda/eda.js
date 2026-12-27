@@ -44,23 +44,29 @@
     ["디지털 트윈",/\bdigital twins?\b|디지털\s?트윈/]
   ];
   const modes = {titles:"제목 수", rows:"수록 건수", official:"채택 수", dgist:"DGIST 소속"};
-  const page = new URL(location.href);
-  const params = page.searchParams;
-  const valid = (key,options,otherwise) => options.includes(params.get(key))?params.get(key):otherwise;
-  let field = valid("field",["all","core",...Object.keys(fields)],"all");
-  let metric = valid("metric",Object.keys(modes),"titles");
-  let term = (params.get("q")||"").trim().slice(0,100);
-  let topic = valid("topic",topics.map(t=>t[0]),"");
-  let rankBy = valid("rank",["number","share"],"number");
   const families = {robot:"로봇·주행",ai:"AI·비전",space:"공간·센싱"};
-  let family = valid("family",Object.keys(families),"robot");
-  let measure = valid("unit",["pct","n"],"pct");
-  let sortCol = valid("column",topics.map(t=>t[0]),"");
-  let pickedMonth=Number(params.get("month"))||0;
+  let page, params, field, metric, term, topic, rankBy, family, measure, sortCol, pickedMonth, custom;
+  function readURL(){
+    page=new URL(location.href);
+    params=page.searchParams;
+    const valid=(key,options,fallback)=>options.includes(params.get(key))?params.get(key):fallback;
+    const requested=new Set((params.get("venues")||"").split(",").map(s=>s.trim().toLowerCase()));
+    custom=snapshot.venues.filter(v=>requested.has(v.id.toLowerCase())).map(v=>v.id);
+    field=custom.length?"all":valid("field",["all","core",...Object.keys(fields)],"all");
+    if(custom.length===snapshot.venues.length)custom=[];
+    metric=valid("metric",Object.keys(modes),"titles");
+    term=(params.get("q")||"").trim().slice(0,100);
+    topic=valid("topic",topics.map(t=>t[0]),"");
+    rankBy=valid("rank",["number","share"],"number");
+    family=valid("family",Object.keys(families),"robot");
+    measure=valid("unit",["pct","n"],"pct");
+    sortCol=valid("column",topics.map(t=>t[0]),"");
+    pickedMonth=Number(params.get("month"))||0;
+  }
   const jumpTo=location.hash.slice(1);
   let titleData, snapshot, chosen, ranked, selected, currentList, currentVenue, offset, filterTimer;
   const titleKeys=new Map(), hits=new Map();
-  const selection = () => snapshot.venues.filter(v=>field==="all" || (field==="core"?core.includes(v.id):v.group===field));
+  const selection = () => snapshot.venues.filter(v=>custom.length?custom.includes(v.id):field==="all" || (field==="core"?core.includes(v.id):v.group===field));
   const month = v => Number(v.day.slice(5,7));
   const swatch = g => `<i class="dot tone-${g}"></i>`;
   const topicOptions = topics.map(([label])=>`<option>${label}</option>`).join("");
@@ -68,6 +74,7 @@
   const mark = (id,val) => document.querySelectorAll(`[data-${id}]`).forEach(b=>b.setAttribute("aria-pressed",b.dataset[id]===val));
   const updateURL = () => {
     params.set("view","eda");
+    if(custom.length)params.set("venues",custom.join(","));else params.delete("venues");
     page.hash=["#ed-accept","#ed-team","#ed-matrix"].includes(location.hash)?location.hash:"";
     if(pickedMonth)params.set("month",pickedMonth);else params.delete("month");
     for(const [k,v,def] of [["field",field,"all"],["metric",metric,"titles"],["q",term,""],["topic",topic,""],["rank",rankBy,"number"],["family",family,"robot"],["unit",measure,"pct"],["column",sortCol,""]]) {
@@ -86,7 +93,9 @@
         <h1>학회별 <span class="spectrum">논문 통계</span></h1></div>
         <div class="ed-controls"><small>${snapshot.asOf} 기준</small><button id="ed-share">링크 복사</button><button id="ed-export">CSV ↓</button></div>
       </div>
-      <div class="ed-flex ed-filters" aria-label="분야별 필터">${menu("field",{all:"전체",core:"로봇 주요 4개",...fields})}</div>
+      <div class="ed-flex ed-filters" aria-label="분야별 필터">${menu("field",{all:"전체",core:"로봇 주요 4개",...fields})}
+        <button id="ed-choose" aria-haspopup="dialog" aria-controls="ed-picker">학회 직접 선택 ＋</button>
+      </div>
       <div id="ed-kpis" class="ed-kpis" aria-live="polite"></div>
       <div class="ed-overview">
         <section class="ed-panel ed-volume">
@@ -135,7 +144,7 @@
           <div id="ed-teams"></div>
         </section>
       </div>
-      <section class="ed-panel"><h2>자료와 출처</h2><p class="hint">선택한 분야의 학회별 집계 내역입니다. 제목 검색은 위의 규모 차트에만 적용됩니다.</p>
+      <section class="ed-panel"><h2>자료와 출처</h2><p class="hint">선택한 학회의 집계 내역입니다. 제목 검색은 위의 규모 차트에만 적용됩니다.</p>
         <div id="ed-sources"></div>
         <p class="hint">${external("https://github.com/gisbi-kim/conference-explorers/tree/master/eda","데이터 생성 방식과 한계")} · ${external("neurips2026/DATA_LICENSE.txt","NeurIPS 데이터 라이선스")}</p>
       </section>
@@ -145,6 +154,17 @@
         <div class="ed-search"><input type="search" id="ed-in-list" placeholder="목록 안에서 제목 검색" aria-label="목록 안에서 제목 검색"><button id="ed-save">제목 CSV ↓</button></div>
         <div id="ed-titles"></div>
         <div class="ed-flex between"><button id="ed-prev">← 이전</button><span id="ed-page"></span><button id="ed-next">다음 →</button></div>
+      </dialog>
+      <dialog id="ed-picker" aria-labelledby="ed-picker-title">
+        <div class="ed-flex between"><h2 id="ed-picker-title">비교할 학회 선택</h2><button id="ed-cancel" autofocus>취소</button></div>
+        <p class="hint">분야와 관계없이 선택할 수 있습니다. 숫자는 학회별로 중복을 제외한 제목 수입니다.</p>
+        <div class="ed-flex ed-picker-actions">
+          <button id="ed-select-all">전체 선택</button><button id="ed-select-none">선택 해제</button>
+        </div>
+        <div id="ed-options">
+          ${snapshot.venues.map(v=>`<label><input type="checkbox" value="${safe(v.id)}"><span>${safe(v.id)}</span><small>${fmt(v.count)}</small></label>`).join("")}
+        </div>
+        <div class="ed-flex between"><strong id="ed-picked" role="status"></strong><button id="ed-apply">통계 보기</button></div>
       </dialog>
       <div id="ed-toast" hidden role="status"></div>
     `);
@@ -175,10 +195,13 @@
     html("ed-months",months.map((c,i)=>`<button data-month="${i+1}" ${c?"":"disabled"} aria-label="${i+1}월 · ${c}개 학회"><span>${c||""}</span><i style="height:${c/max*84}px"></i><small>${i+1}</small></button>`).join(""));
     if(!months[pickedMonth-1])pickedMonth=0;
     showMonth(pickedMonth||months.indexOf(max)+1);
+    const ratesKnown=chosen.filter(v=>v.official).length;
     html("ed-method",`<p><b>${fmt(sum(chosen,v=>v.rows))}건</b> 중 같은 학회에서 반복된 제목 ${fmt(sum(chosen,v=>v.rows)-n)}건을 한 번씩만 셌습니다. 초청 발표·워크숍·영상도 일부 목록에 포함됩니다.</p>
-      <p>${chosen.filter(v=>v.official).length}곳은 투고와 채택 수를 따로 비교할 수 있습니다. 프로그램 수록 수에서 채택률을 추정하지 않습니다.</p>
-      <button data-metric="dgist" class="ed-dgist">DGIST 소속 표기 ${fmt(sum(dg,v=>v.dgist.length))}건 보기 →</button>`);
-    mark("field",field);
+      <p>${ratesKnown?ratesKnown+"곳은 공식 투고 수와 채택 수를 확인했습니다.":"이 범위에서는 공식 투고 수와 채택 수를 함께 확인할 수 없습니다."} 채택률은 두 수치가 모두 있는 경우에만 표시합니다.</p>
+      ${dg.length?`<button data-metric="dgist" class="ed-dgist">DGIST 소속 표기 ${fmt(sum(dg,v=>v.dgist.length))}건 보기 →</button>`:"<p>선택한 학회에 공개된 소속 정보가 없습니다.</p>"}`);
+    mark("field",custom.length?"custom":field);
+    $("ed-choose").setAttribute("aria-pressed",String(!!custom.length));
+    $("ed-choose").textContent=custom.length?"직접 선택 "+custom.length+"곳 · 변경":"학회 직접 선택 ＋";
     ranking();
     rates();
     teams();
@@ -239,8 +262,11 @@
       }).join(""));
     let note="";
     if(waiting)note="검색용 제목을 준비하고 있습니다.";
+    else if(!ranked.length)note="선택한 학회에는 이 지표의 자료가 없습니다.";
     else if(!found)note=relative?"일치하는 제목이 없습니다. 분야나 검색어를 바꿔 보세요.":"이 분야에는 집계 가능한 자료가 없습니다.";
-    else if(relative){
+    else if(relative && ranked.length===1){
+      note=ranked[0].v.id+"에서 "+fmt(ranked[0].denom)+"건 중 "+fmt(found)+"건이 일치합니다.";
+    }else if(relative){
       const number=[...ranked].sort((a,b)=>b.n-a.n)[0];
       const share=[...ranked].sort((a,b)=>b.n/b.denom-a.n/a.denom)[0];
       note=`건수 최다 <b>${number.v.id} ${fmt(number.n)}건</b> · 비중 최고 <b>${share.v.id} ${pct(share.n,share.denom)}</b> (${share.n}/${fmt(share.denom)}).${metric==="dgist"?" 소속 자료가 없는 학회는 제외했습니다.":""}`;
@@ -248,6 +274,8 @@
       note=`같은 학회 안에서 중복된 수록 항목은 <b>${fmt(found-total)}건</b>입니다. 막대에서 중복을 합친 제목 목록을 확인할 수 있습니다.`;
     }else if(metric==="official"){
       note="학회마다 유효 투고, 일반 투고, 메인 트랙 등 집계 범위가 다릅니다. 아래 표에서 분모를 확인하세요.";
+    }else if(ranked.length===1){
+      note=safe(ranked[0].v.note);
     }else{
       const mid=median(ranked.map(r=>r.n));
       note=`<b>${ranked[0].v.id}</b>의 수록 제목 수는 선택한 학회 중앙값의 <b>${(ranked[0].n/mid).toFixed(1)}배</b>입니다. 연구 주제는 학회 내 비중으로도 비교해 보세요.`;
@@ -354,7 +382,52 @@
     clearTimeout(toastTimer);
     toastTimer=setTimeout(()=>$("ed-toast").hidden=true,1800);
   }
+  function setScope(next,ids=[]){
+    if(next===field && custom.join(",")===ids.join(","))return;
+    updateURL();
+    history.pushState(null,"",location.href);
+    field=next;
+    custom=ids.length===snapshot.venues.length?[]:ids;
+    overview();
+  }
+  function wirePicker(){
+    const picker=$("ed-picker");
+    const inputs=[...picker.querySelectorAll('input[type=checkbox]')];
+    const current=()=>inputs.filter(e=>e.checked).map(e=>e.value);
+    function update(){
+      const n=current().length;
+      $("ed-picked").textContent=n+"곳 선택";
+      $("ed-apply").disabled=!n;
+    }
+    $("ed-choose").onclick=()=>{
+      const ids=field==="all"?custom:chosen.map(v=>v.id);
+      inputs.forEach(e=>e.checked=ids.includes(e.value));
+      update();
+      picker.showModal();
+      $("ed-options").scrollTop=0;
+    };
+    $("ed-options").onchange=update;
+    $("ed-cancel").onclick=()=>picker.close();
+    $("ed-select-all").onclick=()=>{inputs.forEach(e=>e.checked=true);update();};
+    $("ed-select-none").onclick=()=>{inputs.forEach(e=>e.checked=false);update();};
+    $("ed-apply").onclick=()=>{
+      const ids=current();
+      if(!ids.length)return;
+      picker.close();
+      setScope("all",ids);
+    };
+    window.addEventListener("popstate",()=>{
+      if(page.search===location.search)return;
+      for(const dialog of document.querySelectorAll("#eda dialog[open]"))dialog.close();
+      clearTimeout(filterTimer);
+      readURL();
+      $("ed-topic").value=topic;
+      $("ed-query").value=term;
+      overview();
+    });
+  }
   function wire(){
+    wirePicker();
     $("ed-query").oninput=e=>{
       term=e.target.value.trim();
       clearTimeout(filterTimer);
@@ -381,7 +454,7 @@
       if(!b)return;
       const d=b.dataset;
       if(d.field||d.group){
-        field=d.field||(field===d.group?"all":d.group); overview();
+        setScope(d.field||(field===d.group?"all":d.group));
       }else if(d.metric){
         metric=d.metric;ranking();
         if(b.classList.contains("ed-dgist"))document.querySelector(".ed-volume").scrollIntoView();
@@ -406,6 +479,7 @@
   }
   async function init(){
     snapshot=await getJSON("summary");
+    readURL();
     layout(); wire();
     $("ed-export").disabled=true;
     overview();
