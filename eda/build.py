@@ -194,7 +194,7 @@ def main():
     args = parser.parse_args()
     index = BeautifulSoup((ROOT / "index.html").read_text("utf-8"), "html.parser")
     items = [(c.select_one(".mark").get_text(strip=True), c["data-date"], urljoin(HUB, c.select_one("a.primary")["href"]))
-             for c in index.select("article.card[data-date]")]
+             for c in index.select("article.card[data-date]:not([data-eda=pending])")]
     assert len(items) == len(COVERAGE) and set(COVERAGE) == {x[0] for x in items}
     with ThreadPoolExecutor(5) as pool:
         venues = list(pool.map(build, sorted(items)))

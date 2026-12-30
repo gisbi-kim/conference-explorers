@@ -4,9 +4,9 @@ Live index:
 
 - https://gisbi-kim.github.io/conference-explorers/
 
-This directory indexes 40 conferences from [2026](https://gisbi-kim.github.io/conference-explorers/?year=2026) and [ICCV 2025](https://gisbi-kim.github.io/conference-explorers/?year=2025). Use the year selector to view one edition year in the directory or in EDA.
+This directory indexes [KRoC 2027](https://gisbi-kim.github.io/conference-explorers/?year=2027), 40 conferences from [2026](https://gisbi-kim.github.io/conference-explorers/?year=2026) and [ICCV 2025](https://gisbi-kim.github.io/conference-explorers/?year=2025). Use the year selector to view one edition year in the directory or in EDA.
 
-The [통계 · EDA tab](https://gisbi-kim.github.io/conference-explorers/?view=eda) compares 41 venues. Search 51,868 paper and presentation titles, inspect the records behind each research topic and export a filtered CSV. See the [data dictionary, coverage notes and refresh instructions](eda/README.md).
+The [통계 · EDA tab](https://gisbi-kim.github.io/conference-explorers/?view=eda) compares 41 venues from 2025–2026. [KRoC 2027 programme statistics](https://gisbi-kim.github.io/kroc-2027/#view=stats) are available separately. Search 51,868 paper and presentation titles, inspect the records behind each research topic and export a filtered CSV. See the [data dictionary, coverage notes and refresh instructions](eda/README.md).
 
 [Compare venue trends and summaries in the topic matrix](https://gisbi-kim.github.io/conference-explorers/?view=eda&family=robot&summaries=1#ed-matrix). Hover over a number or focus it with the keyboard to see what stands out that year alongside a title-based summary in English or Korean. An orange dot marks a concentrated subtheme. [See the CoRL comparison](https://gisbi-kim.github.io/conference-explorers/?view=eda&family=robot&cell=CoRL,17#ed-matrix) and [read the comparison criteria](eda/README.md#venue-and-year-comparisons). Select a cell for the underlying titles. The matrix CSV covers all 40 topics at every selected venue.
 
@@ -54,6 +54,7 @@ Use **학회 직접 선택** to combine venues from different fields in one comp
 | IFAC 2026 | https://gisbi-kim.github.io/ifac2026-explorer/ | https://github.com/gisbi-kim/ifac2026-explorer |
 | CVPR 2026 | https://gisbi-kim.github.io/cvpr2026-explorer/ | https://github.com/gisbi-kim/cvpr2026-explorer |
 | WACV 2026 | [Paper Explorer](wacv2026/) · [Oral papers](wacv2026/#oral) | Included in this repository |
+| KRoC 2027 | https://gisbi-kim.github.io/kroc-2027/ | https://github.com/gisbi-kim/kroc-2027 |
 | ICROS 2026 | https://gisbi-kim.github.io/icros2026-explorer/ | https://github.com/gisbi-kim/icros2026-explorer |
 | ICLR 2026 | https://gisbi-kim.github.io/iclr2026-explorer/ | https://github.com/gisbi-kim/iclr2026-explorer |
 | ICML 2026 | https://gisbi-kim.github.io/icml2026-explorer/ | https://github.com/gisbi-kim/icml2026-explorer |
